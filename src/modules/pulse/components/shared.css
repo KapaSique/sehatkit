@@ -1,0 +1,171 @@
+/* Widgets shared by the sensor modules (pulse / breath / colour). */
+.pulse-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pulse-lead__icon {
+  font-size: 2.2rem;
+  line-height: 1;
+  flex: none;
+}
+
+.pulse-lead__title {
+  flex: 1;
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.pulse-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+}
+
+.pulse-ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.pulse-ring__track {
+  stroke: var(--surface-2);
+}
+
+.pulse-ring__bar {
+  stroke: var(--brand);
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.pulse-ring__bar--urgent {
+  stroke: var(--urgent);
+}
+
+.pulse-ring__inner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.pulse-wave {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+/* Gauge */
+.pulse-gauge {
+  padding: 34px 0 4px;
+}
+
+.pulse-gauge__track {
+  position: relative;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.pulse-gauge__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pulse-gauge__zone:first-child {
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+}
+
+.pulse-gauge__zone:nth-last-child(2) {
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+
+.pulse-gauge__zone--pass {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.pulse-gauge__zone--monitor {
+  background: var(--monitor-soft);
+  color: var(--monitor);
+}
+
+.pulse-gauge__zone--refer {
+  background: var(--refer-soft);
+  color: var(--refer);
+}
+
+.pulse-gauge__zone--urgent {
+  background: var(--urgent-soft);
+  color: var(--urgent);
+}
+
+.pulse-gauge__zonelabel {
+  padding-inline: 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.pulse-gauge__marker {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 4px;
+  margin-inline-start: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.pulse-gauge__value {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+[dir='rtl'] .pulse-gauge__value {
+  transform: translateX(50%);
+}
+
+.pulse-gauge__ticks {
+  position: relative;
+  height: 1.3em;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.pulse-gauge__ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+[dir='rtl'] .pulse-gauge__ticks span {
+  transform: translateX(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring__bar {
+    transition: none;
+  }
+}

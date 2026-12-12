@@ -1,0 +1,263 @@
+/* Child breathing-rate module (prefix: breath-) */
+.breath-needs {
+  margin: 0;
+  font-weight: 600;
+}
+
+.breath-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.breath-sign {
+  font-size: 4rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.breath-signlist {
+  margin: 6px 0 0;
+  padding-inline-start: 1.1em;
+}
+
+.breath-advice {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breath-summary {
+  margin: 10px 0 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+/* Illustration */
+.breath-illu {
+  display: block;
+  width: min(100%, 320px);
+  margin-inline: auto;
+  height: auto;
+}
+
+.breath-illu__mat {
+  fill: var(--surface-2);
+}
+
+.breath-illu__skin {
+  fill: var(--accent-soft);
+  stroke: var(--ink-2);
+  stroke-width: 2.5;
+}
+
+.breath-illu__cloth {
+  fill: var(--brand-soft);
+  stroke: var(--ink-2);
+  stroke-width: 2.5;
+}
+
+.breath-illu__phone {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.breath-illu__line,
+.breath-illu__limb {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.breath-illu__limb {
+  stroke-width: 9;
+  stroke: var(--brand-soft);
+}
+
+.breath-illu__arrow path {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.breath-illu__belly {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breath-rise 1.6s ease-in-out infinite;
+}
+
+@keyframes breath-rise {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.12);
+  }
+}
+
+/* Method cards */
+.breath-method {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 16px;
+  text-align: start;
+  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.breath-method:hover {
+  border-color: var(--brand);
+}
+
+.breath-method__icon {
+  font-size: 2rem;
+  flex: none;
+}
+
+.breath-method__sub {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+
+/* Counter */
+.breath-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.breath-pad {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 216px;
+  height: 216px;
+  border-radius: 50%;
+  border: none;
+  background: var(--brand);
+  color: var(--brand-ink);
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.08s ease;
+}
+
+.breath-pad:active {
+  transform: scale(0.96);
+}
+
+.breath-pad__count {
+  position: relative;
+  font-size: 4.2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.breath-pad__label {
+  position: relative;
+  max-width: 160px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.breath-pad__ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--brand-ink);
+  opacity: 0;
+}
+
+.breath-pad__ripple.is-on {
+  animation: breath-ripple 0.35s ease-out;
+}
+
+@keyframes breath-ripple {
+  from {
+    opacity: 0.35;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+.breath-counter__time {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.breath-counter__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.breath-auto__big {
+  font-size: 3.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.breath-bigrate {
+  margin: 0;
+  text-align: center;
+  font-size: 3.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.breath-bigrate small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.breath-rv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breath-rv__danger {
+  margin: 0;
+  font-weight: 700;
+  color: var(--urgent);
+}
+
+.breath-rv__meta {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-illu__belly,
+  .breath-pad__ripple.is-on {
+    animation: none;
+  }
+}

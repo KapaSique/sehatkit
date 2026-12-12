@@ -1,0 +1,243 @@
+/* Heart-rate (camera PPG) module (prefix: pulse-). Shared widgets live in components/shared.css. */
+.pulse-needs {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pulse-note,
+.pulse-disclaimer {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+
+.pulse-hint {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 1.02rem;
+}
+
+.pulse-hint--warn {
+  color: var(--urgent);
+  font-weight: 700;
+}
+
+/* Finger illustration */
+.pulse-finger {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin-inline: auto;
+}
+
+.pulse-finger__phone {
+  fill: var(--surface-2);
+  stroke: var(--ink-2);
+  stroke-width: 3;
+}
+
+.pulse-finger__bump {
+  fill: var(--surface);
+  stroke: var(--ink-3);
+  stroke-width: 2;
+}
+
+.pulse-finger__lens {
+  fill: var(--ink);
+}
+
+.pulse-finger__flash {
+  fill: var(--accent);
+}
+
+.pulse-finger__skin {
+  fill: var(--accent-soft);
+  stroke: var(--ink-2);
+  stroke-width: 3;
+  opacity: 0.94;
+}
+
+.pulse-finger__nail {
+  fill: var(--surface);
+  stroke: var(--ink-3);
+  stroke-width: 2;
+}
+
+.pulse-finger__glow {
+  fill: var(--urgent);
+  opacity: 0.18;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-beat 1s ease-in-out infinite;
+}
+
+/* Measurement */
+.pulse-measure {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pulse-measure__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-cam {
+  display: block;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-2);
+  border: 3px solid var(--line);
+  transition:
+    width 0.3s var(--ease, ease),
+    height 0.3s var(--ease, ease);
+}
+
+.pulse-measure__inner--on .pulse-cam {
+  width: 72px;
+  height: 72px;
+}
+
+.pulse-measure__time {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-measure__time small {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-inline-start: 2px;
+}
+
+.pulse-heart {
+  display: inline-block;
+  font-size: 1.6rem;
+  vertical-align: middle;
+  animation: pulse-beat 1s ease-in-out infinite;
+}
+
+.pulse-estimate {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.pulse-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Rest timer */
+.pulse-rest__time {
+  margin: 0;
+  font-size: 2.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Symptoms */
+.pulse-symlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.pulse-symlist span {
+  display: inline-block;
+  inline-size: 1.6em;
+}
+
+/* Result */
+.pulse-bpm {
+  margin: 10px 0 0;
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-bpm small {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-inline-start: 8px;
+  color: var(--ink-2);
+}
+
+.pulse-summary {
+  margin: 10px 0 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.pulse-quality {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.pulse-advice {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Result view (history) */
+.pulse-rv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pulse-rv__none,
+.pulse-rv__meta {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.pulse-rv__irr {
+  margin: 0;
+  font-weight: 700;
+  color: var(--refer);
+}
+
+@keyframes pulse-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.18);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-heart,
+  .pulse-finger__glow {
+    animation: none;
+  }
+
+  .pulse-cam {
+    transition: none;
+  }
+}

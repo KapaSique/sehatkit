@@ -1,0 +1,115 @@
+/* Colour vision module (prefix: color-) */
+.color-plate {
+  display: block;
+  width: min(100%, 340px, 52dvh);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  /* plates are physical stimuli: keep them on a neutral ring even in high-contrast mode */
+  box-shadow: 0 0 0 6px #d9d4c8;
+}
+
+.color-plate--small {
+  width: 120px;
+  flex: none;
+  box-shadow: 0 0 0 4px #d9d4c8;
+}
+
+.color-intro {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+@media (max-width: 380px) {
+  .color-intro {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.color-needs {
+  margin: 0;
+  font-weight: 600;
+}
+
+.color-platehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.color-platehead__count {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.color-ask {
+  margin: 0;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.color-summary {
+  margin: 10px 0 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.color-advice {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.color-rv {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.color-rv__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.color-rv__label {
+  font-weight: 600;
+}
+
+.color-rv__type {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.color-marks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.color-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.color-mark--ok {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.color-mark--miss {
+  background: var(--refer-soft);
+  color: var(--refer);
+}
