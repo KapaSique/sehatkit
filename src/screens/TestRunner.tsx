@@ -1,16 +1,19 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { navigate } from '../core/router';
-import { getCurrent, saveResult } from '../core/store';
+import { getCurrent, saveResult, useCurrent } from '../core/store';
 import type { TestResult } from '../core/types';
 import { getModule } from '../modules/registry';
-import { useT } from '../i18n';
-import { Button, Screen } from '../ui';
+import { NotFound } from './NotFound';
 
-/** Hosts one screening module; saves its result and returns to the results screen. */
+/** Hosts one screening module; saves its result and opens the results screen with that test highlighted. */
 export function TestRunner({ testId }: { testId?: string }) {
   const mod = getModule(testId);
-  const t = useT();
-  const person = getCurrent().person;
+  const current = useCurrent();
+
+  // First ever visit straight to a test link: create the screening outside of render.
+  useEffect(() => {
+    if (!current) getCurrent();
+  }, [current]);
 
   const onComplete = useCallback((r: TestResult) => {
     saveResult(r);
@@ -18,13 +21,8 @@ export function TestRunner({ testId }: { testId?: string }) {
   }, []);
   const onExit = useCallback(() => navigate('/'), []);
 
-  if (!mod) {
-    return (
-      <Screen title="404" back="/">
-        <Button onClick={() => navigate('/')}>{t('back')}</Button>
-      </Screen>
-    );
-  }
+  if (!mod) return <NotFound />;
+  if (!current) return null;
   const C = mod.Component;
-  return <C key={mod.id} person={person} onComplete={onComplete} onExit={onExit} />;
+  return <C key={mod.id} person={current.person} onComplete={onComplete} onExit={onExit} />;
 }

@@ -56,6 +56,10 @@ export function getCurrent(): Screening {
 export function updatePerson(patch: Partial<Person>): void {
   const s = getCurrent();
   current = { ...s, person: { ...s.person, ...patch }, updatedAt: Date.now() };
+  // keep the register copy in sync when this screening is already registered
+  if (register.some((r) => r.id === current!.id)) {
+    register = register.map((r) => (r.id === current!.id ? current! : r));
+  }
   persist();
 }
 
