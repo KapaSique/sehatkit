@@ -1,0 +1,458 @@
+/* SehatKit design tokens + shared component styles (sk-*). Mobile-first, works down to 320px. */
+:root {
+  --bg: #fbf7f0;
+  --surface: #ffffff;
+  --surface-2: #f3ede2;
+  --ink: #16201f;
+  --ink-2: #4a5553;
+  --ink-3: #6f7a78;
+  --line: #e4dbcc;
+  --brand: #0e6b66;
+  --brand-2: #0a524e;
+  --brand-ink: #ffffff;
+  --brand-soft: #dcefec;
+  --accent: #e8952e;
+  --accent-soft: #fdf0dc;
+  --pass: #1e7b45;
+  --pass-soft: #e3f4e9;
+  --monitor: #8a5d00;
+  --monitor-soft: #fff4d4;
+  --refer: #b93c0b;
+  --refer-soft: #ffe9dc;
+  --urgent: #b42318;
+  --urgent-soft: #fee4e2;
+  --inconclusive: #55606e;
+  --inconclusive-soft: #eceff3;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 1px 2px rgb(22 32 31 / 6%), 0 10px 30px rgb(22 32 31 / 7%);
+  --focus: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', 'Noto Nastaliq Urdu',
+    'Noto Sans Devanagari', sans-serif;
+  --maxw: 600px;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-textsize='large'] {
+  font-size: 21px;
+}
+
+:root[data-contrast='high'] {
+  --bg: #000;
+  --surface: #000;
+  --surface-2: #111;
+  --ink: #fff;
+  --ink-2: #f2f2f2;
+  --ink-3: #e0e0e0;
+  --line: #fff;
+  --brand: #ffd400;
+  --brand-2: #ffe866;
+  --brand-ink: #000;
+  --brand-soft: #222;
+  --accent: #00e5ff;
+  --accent-soft: #002a30;
+  --pass: #6bff9b;
+  --pass-soft: #002a10;
+  --monitor: #ffd400;
+  --monitor-soft: #2a2300;
+  --refer: #ffb27a;
+  --refer-soft: #2e1400;
+  --urgent: #ff8a80;
+  --urgent-soft: #300;
+  --inconclusive: #ddd;
+  --inconclusive-soft: #222;
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 0.8em;
+}
+
+a {
+  color: var(--brand);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* RTL: mirror directional glyphs like arrows */
+[dir='rtl'] .sk-flip {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* ---------- Layout ---------- */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.sk-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100dvh - 140px);
+}
+
+.sk-screen__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.sk-screen__title {
+  font-size: 1.45rem;
+  margin: 0;
+}
+
+.sk-screen__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.sk-screen__footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 75%, transparent);
+}
+
+/* ---------- Buttons ---------- */
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  text-align: center;
+}
+
+.sk-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sk-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sk-btn--md {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.95rem;
+}
+
+.sk-btn--lg {
+  min-height: 56px;
+  padding: 12px 24px;
+  font-size: 1.05rem;
+}
+
+.sk-btn--block {
+  width: 100%;
+}
+
+.sk-btn--primary {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.sk-btn--primary:hover:not(:disabled) {
+  background: var(--brand-2);
+}
+
+.sk-btn--secondary {
+  background: var(--surface);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.sk-btn--ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.sk-btn--danger {
+  background: var(--urgent);
+  color: #fff;
+}
+
+.sk-btn__icon {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.sk-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+/* ---------- Cards ---------- */
+.sk-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.sk-card--brand {
+  background: var(--brand-soft);
+  border-color: transparent;
+}
+
+.sk-card--pass {
+  background: var(--pass-soft);
+  border-color: transparent;
+}
+
+.sk-card--monitor {
+  background: var(--monitor-soft);
+  border-color: transparent;
+}
+
+.sk-card--refer {
+  background: var(--refer-soft);
+  border-color: transparent;
+}
+
+.sk-card--urgent {
+  background: var(--urgent-soft);
+  border-color: transparent;
+}
+
+.sk-card--inconclusive {
+  background: var(--inconclusive-soft);
+  border-color: transparent;
+}
+
+/* ---------- Progress ---------- */
+.sk-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.sk-progress__bar {
+  height: 100%;
+  background: var(--brand);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Choices ---------- */
+.sk-choices {
+  display: grid;
+  gap: 12px;
+}
+
+.sk-choice {
+  min-height: 76px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+}
+
+.sk-choice:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+
+.sk-choice:active:not(:disabled) {
+  transform: scale(0.97);
+  background: var(--brand-soft);
+}
+
+.sk-choice:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Callouts & badges ---------- */
+.sk-callout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+.sk-callout--pass {
+  background: var(--pass-soft);
+}
+
+.sk-callout--monitor {
+  background: var(--monitor-soft);
+}
+
+.sk-callout--refer {
+  background: var(--refer-soft);
+}
+
+.sk-callout--urgent {
+  background: var(--urgent-soft);
+}
+
+.sk-callout--inconclusive {
+  background: var(--inconclusive-soft);
+}
+
+.sk-callout__icon {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.sk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sk-badge--pass {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.sk-badge--monitor {
+  background: var(--monitor-soft);
+  color: var(--monitor);
+}
+
+.sk-badge--refer {
+  background: var(--refer-soft);
+  color: var(--refer);
+}
+
+.sk-badge--urgent {
+  background: var(--urgent-soft);
+  color: var(--urgent);
+}
+
+.sk-badge--inconclusive {
+  background: var(--inconclusive-soft);
+  color: var(--inconclusive);
+}
+
+/* ---------- Steps ---------- */
+.sk-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sk-steps__item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.sk-steps__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
