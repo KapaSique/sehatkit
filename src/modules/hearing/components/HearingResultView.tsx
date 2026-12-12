@@ -1,0 +1,41 @@
+import type { TestResult } from '../../../core/types';
+import { useFormatNumber, useT } from '../../../i18n';
+import { decodeQuick, decodeThresholds } from '../logic/metrics';
+import { WHO_GRADES } from '../logic/grading';
+import { Audiogram } from './Audiogram';
+import { QuickGrid } from './QuickGrid';
+
+/**
+ * Compact view for the shared results screen, rebuilt only from the (QR-sized) metrics:
+ * audiogram for the full check, heard/missed grid for the quick screen.
+ */
+export function HearingResultView({ result }: { result: TestResult }) {
+  const t = useT('hearing');
+  const fmt = useFormatNumber();
+  const m = result.metrics;
+
+  if (m.m === 'f') {
+    const g = typeof m.g === 'number' ? WHO_GRADES[m.g]?.grade : undefined;
+    return (
+      <div className="hearing-rv">
+        <Audiogram R={decodeThresholds(m.rt)} L={decodeThresholds(m.lt)} compact />
+        <p className="hearing-small">
+          {typeof m.r === 'number' && typeof m.l === 'number' && (
+            <>
+              {t('result.avgShort', { r: fmt(m.r), l: fmt(m.l) })}
+              {g && <> · {t('result.grade', { grade: t(`grade.${g}`) })}</>}
+            </>
+          )}
+        </p>
+      </div>
+    );
+  }
+  if (m.m === 'q') {
+    return (
+      <div className="hearing-rv">
+        <QuickGrid R={decodeQuick(m.rt)} L={decodeQuick(m.lt)} compact />
+      </div>
+    );
+  }
+  return null;
+}
