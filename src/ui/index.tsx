@@ -101,7 +101,12 @@ export function ChoiceGrid({
           className="sk-choice"
           aria-label={o.ariaLabel}
           disabled={disabled}
-          onClick={() => onChoose(o.value)}
+          onClick={(e) => {
+            // Pointer taps: drop focus so the highlight doesn't carry over to the same slot on the next question
+            // (it could hint an answer). Keyboard activation (detail === 0) keeps focus for keyboard users.
+            if (e.detail > 0) e.currentTarget.blur();
+            onChoose(o.value);
+          }}
         >
           {o.label}
         </button>

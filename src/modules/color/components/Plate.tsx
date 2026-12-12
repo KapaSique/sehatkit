@@ -19,7 +19,7 @@ export function digitMask(digit: number): Mask {
   ctx.fillStyle = '#000';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `bold ${Math.round(S * 0.8)}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+  ctx.font = `bold ${Math.round(S * 0.92)}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
   const text = String(digit);
   const m = ctx.measureText(text);
   // centre the glyph's ink box vertically

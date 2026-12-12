@@ -47,7 +47,7 @@ export interface PackOptions {
   gap?: number;
 }
 
-const DEFAULT_SIZES = [0.05, 0.04, 0.032, 0.026, 0.021, 0.017, 0.014, 0.011];
+const DEFAULT_SIZES = [0.04, 0.032, 0.026, 0.021, 0.017, 0.014, 0.011, 0.009];
 
 /**
  * Random non-overlapping circle packing inside the unit disc, largest dots first (dense, organic look).
