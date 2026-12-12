@@ -1,6 +1,7 @@
 import type { TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Gauge } from '../../pulse/components/shared';
+import { ageLabel } from '../format';
 import { BORDERLINE, fastThreshold, isUnder5, slowThreshold } from '../logic/triage';
 import '../breath.css';
 
@@ -27,26 +28,32 @@ export function BreathGauge({ rate, ageMonths }: { rate: number; ageMonths: numb
   );
 }
 
-export function ageLabel(t: (k: string, p?: Record<string, string | number>) => string, ageMonths: number): string {
-  if (ageMonths < 1) return t('age.m0');
-  if (ageMonths < 12) return t('age.mAria', { n: ageMonths });
-  if (ageMonths >= 156) return t('age.adult');
-  return t('age.yAria', { n: Math.floor(ageMonths / 12) });
-}
+/** A metric that may be missing (e.g. dropped from a size-limited QR referral) — never default it to a fake value. */
+const num = (v: number | string | undefined): number | undefined => {
+  if (v === undefined || v === '') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+};
 
 export function BreathResultView({ result }: { result: TestResult }) {
   const t = useT('breath');
-  const br = result.metrics.br;
-  const am = Number(result.metrics.am ?? 0);
+  const br = num(result.metrics.br);
+  const am = num(result.metrics.am);
   const mode = String(result.metrics.mode ?? '');
+  const showMode = mode === 't' || mode === 'a';
   return (
     <div className="breath-rv">
       {result.metrics.ds === 1 && <p className="breath-rv__danger">⚠️ {t('rv.danger')}</p>}
-      {br !== undefined && <BreathGauge rate={Number(br)} ageMonths={am} />}
-      <p className="breath-rv__meta">
-        {t('rv.age', { age: ageLabel(t, am) })}
-        {mode === 't' || mode === 'a' ? ` · ${t(`rv.mode.${mode}`)}` : ''}
-      </p>
+      {/* the zones depend on age: without it only the plain rate is shown */}
+      {br !== undefined && am !== undefined && <BreathGauge rate={br} ageMonths={am} />}
+      {br !== undefined && am === undefined && <p className="breath-rv__meta">{t('gauge.value', { rate: br })}</p>}
+      {(am !== undefined || showMode) && (
+        <p className="breath-rv__meta">
+          {am !== undefined && t('rv.age', { age: ageLabel(t, am) })}
+          {am !== undefined && showMode && ' · '}
+          {showMode && t(`rv.mode.${mode}`)}
+        </p>
+      )}
     </div>
   );
 }

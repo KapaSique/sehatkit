@@ -15,4 +15,5 @@ export const colorModule: ScreeningModule = {
   strings,
   Component: ColorTest,
   ResultView: ColorResultView,
+  keyMetrics: ['ty', 'e', 't'],
 };

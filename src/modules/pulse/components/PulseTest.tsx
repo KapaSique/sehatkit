@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { updatePerson } from '../../../core/store';
 import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge, Steps } from '../../../ui';
@@ -10,7 +11,7 @@ import { PulseMeasure, type CamError, type Recording } from './PulseMeasure';
 import { Lead, Ring, Wave, buzz, useWakeLock } from './shared';
 import '../pulse.css';
 
-type Phase = 'intro' | 'rest' | 'resting' | 'howto' | 'measure' | 'camFail' | 'symptoms' | 'result';
+type Phase = 'intro' | 'age' | 'rest' | 'resting' | 'howto' | 'measure' | 'camFail' | 'symptoms' | 'result';
 
 /** AHA/ESC: resting heart rate is measured after about 5 minutes of quiet sitting. */
 const REST_S = 5 * 60;
@@ -20,6 +21,8 @@ const MIN_SAMPLES = 6 * PPG_FS;
 export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
   const t = useT('pulse');
   const [phase, setPhase] = useState<Phase>('intro');
+  // Normal ranges are age-specific (an infant's normal is an adult's "fast"): never guess — ask when unknown.
+  const [age, setAge] = useState<number | undefined>(person.age);
   const [resting, setResting] = useState(true);
   const [symptoms, setSymptoms] = useState(false);
   const [rec, setRec] = useState<Recording | null>(null);
@@ -37,9 +40,9 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
         irregular: est?.irregular ?? false,
         resting,
         symptoms,
-        ageYears: person.age,
+        ageYears: age,
       }),
-    [est, resting, symptoms, person.age],
+    [est, resting, symptoms, age],
   );
   const bpm = est?.bpm != null && tri.status !== 'inconclusive' ? Math.round(est.bpm) : null;
   const quality = Math.round(est?.quality ?? 0);
@@ -71,7 +74,7 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
         title={t('title')}
         onBack={onExit}
         footer={
-          <Button block onClick={() => setPhase('rest')}>
+          <Button block onClick={() => setPhase(age === undefined ? 'age' : 'rest')}>
             {t('common:start')}
           </Button>
         }
@@ -88,6 +91,20 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
         </Card>
         <p className="pulse-note">{t('intro.note')}</p>
       </Screen>
+    );
+  }
+
+  if (phase === 'age') {
+    return (
+      <AgeStep
+        onBack={() => setPhase('intro')}
+        onAge={(years) => {
+          setAge(years);
+          // keep it on the person so later tests (vision, breathing…) do not ask again
+          updatePerson({ age: years });
+          setPhase('rest');
+        }}
+      />
     );
   }
 
@@ -292,6 +309,81 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
       <p className="pulse-disclaimer">
         {t('result.limits')}
       </p>
+    </Screen>
+  );
+}
+
+const validYears = (n: number) => Number.isInteger(n) && n >= 1 && n <= 120;
+
+/** Age question (same pattern as the breathing check): baby → months, everyone else → years. */
+function AgeStep({ onAge, onBack }: { onAge: (years: number) => void; onBack: () => void }) {
+  const t = useT('pulse');
+  const [kind, setKind] = useState<'kind' | 'months' | 'years'>('kind');
+  const [input, setInput] = useState('');
+  const n = Number(input);
+  const ok = input !== '' && validYears(n);
+  const q = kind === 'kind' ? t('age.heading') : kind === 'months' ? t('age.months') : t('age.years');
+  return (
+    <Screen
+      title={t('title')}
+      onBack={() => (kind === 'kind' ? onBack() : setKind('kind'))}
+      footer={
+        kind === 'years' ? (
+          <Button block disabled={!ok} onClick={() => onAge(n)}>
+            {t('common:next')}
+          </Button>
+        ) : undefined
+      }
+    >
+      <Lead icon="🎂" title={q} speak={kind === 'kind' ? `${q} ${t('age.why')}` : q} />
+      {kind === 'kind' && (
+        <>
+          <p>{t('age.why')}</p>
+          <ChoiceGrid
+            columns={1}
+            options={[
+              { value: 'baby', label: `👶 ${t('age.baby')}` },
+              { value: 'older', label: `🧑 ${t('age.older')}` },
+            ]}
+            onChoose={(v) => setKind(v === 'baby' ? 'months' : 'years')}
+          />
+        </>
+      )}
+      {kind === 'months' && (
+        <ChoiceGrid
+          columns={4}
+          options={Array.from({ length: 12 }, (_, m) => ({
+            value: String(m),
+            label: m === 0 ? '<1' : m,
+            ariaLabel: m === 0 ? t('age.m0') : t('age.mAria', { n: m }),
+          }))}
+          // fractional years, same convention as the profile screen
+          onChoose={(v) => onAge(Math.round((Number(v) / 12) * 1000) / 1000)}
+        />
+      )}
+      {kind === 'years' && (
+        <>
+          <label className="pulse-field">
+            <span>{t('age.label')}</span>
+            <input
+              className="pulse-input"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={120}
+              value={input}
+              onChange={(e) => setInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+              aria-invalid={input !== '' && !ok}
+              autoFocus
+            />
+          </label>
+          {input !== '' && !ok && (
+            <p className="pulse-error" role="alert">
+              {t('age.invalid')}
+            </p>
+          )}
+        </>
+      )}
     </Screen>
   );
 }

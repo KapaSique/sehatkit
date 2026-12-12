@@ -35,7 +35,11 @@ export function tapsLookUneven(taps: number[], durationMs = COUNT_MS): boolean {
   return ir != null && r > 0 && Math.abs(ir - r) / r > 0.3;
 }
 
-/** Combine two counts (first + confirmation) into one rate: their mean. */
-export function combineCounts(a: number, b: number): number {
-  return Math.round((a + b) / 2);
+/**
+ * Rate to use after one or more counts. WHO IMCI: when the first count is uncertain (close to the cut-off, or the
+ * child moved), count again and use the REPEAT count — not an average, which would pull a truly fast second count
+ * back under the cut-off. Returns the latest count, or undefined when nothing was counted yet.
+ */
+export function recountRate(counts: readonly number[]): number | undefined {
+  return counts.length ? counts[counts.length - 1] : undefined;
 }

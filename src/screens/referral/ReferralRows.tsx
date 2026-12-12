@@ -1,7 +1,7 @@
 import { translate, useT } from '../../i18n';
 import { getModule } from '../../modules/registry';
 import { StatusBadge } from '../../ui';
-import { formatMetric, metricLabel, useLang } from '../format';
+import { metricRows, useLang } from '../format';
 import type { ReferralResult } from './codec';
 
 /** One row per test: icon, name, status (glyph + words, never colour only), one-line finding and key numbers. */
@@ -14,7 +14,7 @@ export function ReferralRows({ results }: { results: ReferralResult[] }) {
         const mod = getModule(r.testId);
         const ns = mod?.ns ?? r.testId;
         const summary = r.summary ? translate(lang, ns, r.summary, r.summaryParams) : '';
-        const metrics = Object.entries(r.metrics);
+        const metrics = metricRows(lang, ns, r.metrics, mod, r.status);
         return (
           <li key={r.testId} className={`sk-rrow sk-rrow--${r.status}`}>
             <span className="sk-rrow__icon" aria-hidden="true">
@@ -28,10 +28,10 @@ export function ReferralRows({ results }: { results: ReferralResult[] }) {
               {summary && summary !== r.summary && <p className="sk-rrow__summary" dir="auto">{summary}</p>}
               {metrics.length > 0 && (
                 <p className="sk-rrow__metrics">
-                  {metrics.map(([k, v], i) => (
-                    <span key={k}>
+                  {metrics.map((m, i) => (
+                    <span key={m.key}>
                       {i > 0 && <span aria-hidden="true"> · </span>}
-                      <span className="sk-rrow__mk">{metricLabel(lang, ns, k)}</span> <b>{formatMetric(v, lang)}</b>
+                      <span className="sk-rrow__mk">{m.label}</span> <b dir="auto">{m.value}</b>
                     </span>
                   ))}
                 </p>

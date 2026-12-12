@@ -6,6 +6,7 @@ import './index.css';
 import { SettingsProvider } from './core/settings';
 import { registerStrings } from './i18n';
 import { common } from './i18n/common';
+import { ErrorBoundary } from './screens/ErrorBoundary';
 import { markOfflineReady } from './screens/pwa';
 import App from './App';
 
@@ -17,7 +18,9 @@ registerSW({ immediate: true, onOfflineReady: markOfflineReady });
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SettingsProvider>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </SettingsProvider>
   </StrictMode>,
 );

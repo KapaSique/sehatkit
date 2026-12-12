@@ -1,5 +1,5 @@
 import { useSettings } from '../core/settings';
-import type { Lang, Person, Status } from '../core/types';
+import type { Lang, Person, ScreeningModule, Status } from '../core/types';
 import { translate } from '../i18n';
 import { ageLabel } from './triage';
 
@@ -20,23 +20,77 @@ export function formatDate(ms: number, lang: Lang, withTime = true): string {
   }
 }
 
-/**
- * Label for a metric key. Modules may register `metric.<key>` in their namespace for a readable label;
- * otherwise the short key itself is shown.
- */
-export function metricLabel(lang: Lang, ns: string, key: string): string {
-  const k = `metric.${key}`;
-  const s = translate(lang, ns, k);
-  return s === k ? key : s;
-}
+/** Most metrics shown per test: the rest stays in the QR code / CSV for health workers. */
+export const MAX_VISIBLE_METRICS = 3;
 
-export function formatMetric(v: number | string, lang: Lang): string {
-  if (typeof v === 'string') return v;
+export function formatNumber(v: number, lang: Lang): string {
   try {
     return new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(v);
   } catch {
     return String(v);
   }
+}
+
+export interface MetricRow {
+  key: string;
+  label: string;
+  value: string;
+}
+
+type MetricModule = Pick<ScreeningModule, 'keyMetrics' | 'formatMetric'>;
+
+/**
+ * Readable value of one metric: module formatter → `metric.<key>.<value>` label (codes, yes/no) → number with
+ * `metric.<key>.unit` ("{v} bpm", or a plain suffix) → the raw value.
+ */
+export function metricValue(
+  lang: Lang,
+  ns: string,
+  key: string,
+  metrics: Readonly<Record<string, number | string>>,
+  mod?: MetricModule,
+): string {
+  const v = metrics[key];
+  const tr = (k: string, p?: Record<string, string | number>) => translate(lang, ns, k, p);
+  const has = (k: string) => tr(k) !== k;
+  const custom = mod?.formatMetric?.(key, v, metrics, tr);
+  if (custom !== undefined) return custom;
+  const valueKey = `metric.${key}.${v}`;
+  if (has(valueKey)) return tr(valueKey);
+  const text = typeof v === 'number' ? formatNumber(v, lang) : v;
+  const unitKey = `metric.${key}.unit`;
+  if (!has(unitKey)) return text;
+  const unit = tr(unitKey);
+  return unit.includes('{v}') ? tr(unitKey, { v: text }) : `${text} ${unit}`;
+}
+
+/**
+ * The few labelled metrics people see for one result, most important first. A metric without a `metric.<key>`
+ * label in the module namespace is hidden (a raw key like "ty" means nothing to a patient), and so is every metric
+ * of an inconclusive result.
+ */
+export function metricRows(
+  lang: Lang,
+  ns: string,
+  metrics: Readonly<Record<string, number | string>>,
+  mod?: MetricModule,
+  status?: Status,
+  max = MAX_VISIBLE_METRICS,
+): MetricRow[] {
+  // numbers of a test that could not be completed are not reliable facts (e.g. colour type "normal" by default)
+  if (status === 'inconclusive') return [];
+  const keys = mod?.keyMetrics ?? Object.keys(metrics);
+  const rows: MetricRow[] = [];
+  for (const key of keys) {
+    if (rows.length >= max) break;
+    const v = metrics[key];
+    if (v === undefined || v === '') continue;
+    const labelKey = `metric.${key}`;
+    const label = translate(lang, ns, labelKey);
+    if (label === labelKey) continue;
+    rows.push({ key, label, value: metricValue(lang, ns, key, metrics, mod) });
+  }
+  return rows;
 }
 
 /** "Amina · 34 years · Female · Camp 4" — only the parts that are known. */

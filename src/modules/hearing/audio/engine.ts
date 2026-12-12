@@ -29,6 +29,7 @@ export class ToneEngine {
   private ctx: AudioContext | null = null;
   private merger: ChannelMergerNode | null = null;
   private active = new Set<OscillatorNode>();
+  private stateListeners = new Set<(running: boolean) => void>();
   /** Swap left/right in software when the user's earphones are reversed and they choose "fix it in the app". */
   swapped = false;
 
@@ -38,6 +39,17 @@ export class ToneEngine {
 
   get running(): boolean {
     return this.ctx?.state === 'running';
+  }
+
+  /**
+   * Called whenever audio starts or stops running: phone call, another app taking the audio, iOS "interrupted",
+   * the browser suspending the context. Returns the unsubscribe function.
+   */
+  onStateChange(listener: (running: boolean) => void): () => void {
+    this.stateListeners.add(listener);
+    return () => {
+      this.stateListeners.delete(listener);
+    };
   }
 
   /**
@@ -58,6 +70,12 @@ export class ToneEngine {
         ctx.destination.channelCount = Math.min(2, ctx.destination.maxChannelCount || 2);
         ctx.destination.channelInterpretation = 'discrete';
         merger.connect(ctx.destination);
+        // onstatechange (not addEventListener): also supported by older webkitAudioContext
+        ctx.onstatechange = () => {
+          if (this.ctx !== ctx) return;
+          const running = ctx.state === 'running';
+          this.stateListeners.forEach((l) => l(running));
+        };
         this.ctx = ctx;
         this.merger = merger;
       }

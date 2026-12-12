@@ -37,6 +37,8 @@ export function TestRun({
   const [ear, setEar] = useState<Ear>(() => proc.upcoming()?.ear ?? 'R');
   const [phase, setPhase] = useState<Phase>('ear');
   const [listening, setListening] = useState(false);
+  /** Audio stopped by the system (call, other app): the pause screen says so. */
+  const [interrupted, setInterrupted] = useState(false);
   const [prog, setProg] = useState(() => ({ ...proc.earProgress(), fraction: proc.progress().fraction }));
   const runner = useMemo(() => new TrialRunner(engine), [engine]);
   const earRef = useRef(ear);
@@ -53,6 +55,8 @@ export function TestRun({
     void (async () => {
       while (!cancelled) {
         if (!engine.running) {
+          setListening(false);
+          setInterrupted(true);
           setPhase('pause');
           return;
         }
@@ -70,8 +74,14 @@ export function TestRun({
         setProg({ ...proc.earProgress(), fraction: proc.progress().fraction });
         setListening(true);
         const resp = await runner.run(trial);
-        if (cancelled || !resp) return;
+        if (cancelled) return;
         setListening(false);
+        if (!resp) {
+          // audio was interrupted mid-trial: the trial is not scored and is presented again after resuming
+          setInterrupted(true);
+          setPhase('pause');
+          return;
+        }
         proc.record(resp);
         await sleep(uniform(rng, TIMING.itiMinMs, TIMING.itiMaxMs));
       }
@@ -98,6 +108,7 @@ export function TestRun({
   const start = () => {
     stopSpeaking();
     setListening(false);
+    setInterrupted(false);
     void engine.unlock().then(() => setPhase('run'));
   };
 
@@ -128,7 +139,7 @@ export function TestRun({
   if (phase === 'pause') {
     return (
       <Screen
-        title={t('test.paused')}
+        title={interrupted ? t('test.interrupted') : t('test.paused')}
         footer={
           <>
             <Button block onClick={start}>
@@ -141,9 +152,9 @@ export function TestRun({
         }
       >
         <div className="hearing-qicon" aria-hidden="true">
-          ⏸️
+          {interrupted ? '🔇' : '⏸️'}
         </div>
-        <Say text={t('test.pausedLead')} />
+        <Say text={interrupted ? t('test.interruptedLead') : t('test.pausedLead')} />
       </Screen>
     );
   }

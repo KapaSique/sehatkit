@@ -15,35 +15,48 @@ function Marks({ total, missed }: { total: number; missed: number }) {
   );
 }
 
-/** Plate-by-type summary used on the module's result screen and in the results list. */
-export function ColorSummary({ e, tr, trTotal, ty }: { e: number; tr: number; trTotal?: number; ty: string }) {
+/**
+ * Plate-by-type summary used on the module's result screen and in the results list.
+ * A missing value (e.g. dropped from a size-limited QR referral) hides its row instead of claiming "0 missed".
+ */
+export function ColorSummary({ e, tr, trTotal, ty }: { e?: number; tr?: number; trTotal?: number; ty?: string }) {
   const t = useT('color');
-  const total = trTotal && trTotal >= tr ? trTotal : undefined;
+  const total = tr !== undefined && trTotal && trTotal >= tr ? trTotal : undefined;
   return (
     <div className="color-rv">
-      <div className="color-rv__row">
-        <span className="color-rv__label">{t('rv.rg', { n: e, total: 6 })}</span>
-        <Marks total={6} missed={e} />
-      </div>
-      <div className="color-rv__row">
-        <span className="color-rv__label">
-          {total ? t('rv.by', { n: tr, total }) : t('rv.byMissed', { n: tr })}
-        </span>
-        {total ? <Marks total={total} missed={tr} /> : null}
-      </div>
-      {ty !== 'n' && <p className="color-rv__type">{t(`rv.type.${ty}`)}</p>}
+      {e !== undefined && (
+        <div className="color-rv__row">
+          <span className="color-rv__label">{t('rv.rg', { n: e, total: 6 })}</span>
+          <Marks total={6} missed={e} />
+        </div>
+      )}
+      {tr !== undefined && (
+        <div className="color-rv__row">
+          <span className="color-rv__label">
+            {total ? t('rv.by', { n: tr, total }) : t('rv.byMissed', { n: tr })}
+          </span>
+          {total ? <Marks total={total} missed={tr} /> : null}
+        </div>
+      )}
+      {(ty === 'p' || ty === 'd' || ty === 't') && <p className="color-rv__type">{t(`rv.type.${ty}`)}</p>}
     </div>
   );
 }
+
+const num = (v: number | string | undefined): number | undefined => {
+  if (v === undefined || v === '') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+};
 
 export function ColorResultView({ result }: { result: TestResult }) {
   const t = useT('color');
   if (result.status === 'inconclusive') return <p className="color-rv__type">{t('rv.notDone')}</p>;
   return (
     <ColorSummary
-      e={Number(result.metrics.e ?? 0)}
-      tr={Number(result.metrics.t ?? 0)}
-      ty={String(result.metrics.ty ?? 'n')}
+      e={num(result.metrics.e)}
+      tr={num(result.metrics.t)}
+      ty={result.metrics.ty === undefined ? undefined : String(result.metrics.ty)}
     />
   );
 }

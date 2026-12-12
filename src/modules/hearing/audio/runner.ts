@@ -10,6 +10,8 @@ import type { ToneEngine } from './engine';
 
 interface Active {
   trial: PlannedTrial;
+  /** Unsubscribes from engine state changes. */
+  off: () => void;
   t0: number;
   latency: number;
   early: number;
@@ -21,12 +23,20 @@ interface Active {
 /** Presses closer together than this are one press (pointerdown + click + key repeat). */
 const DEBOUNCE_MS = 250;
 
+/** What the runner needs from the audio engine (a fake in tests). */
+export type RunnerEngine = Pick<ToneEngine, 'running' | 'latencyMs' | 'playTone' | 'stopAll' | 'onStateChange'>;
+
+/**
+ * Audio interruptions (phone call, another app, iOS "interrupted" state) must never be scored as "not heard":
+ * if audio stops running while a trial is open, or is not running when its window closes, the trial is cancelled
+ * (resolved with null → not recorded, presented again after resuming).
+ */
 export class TrialRunner {
-  private engine: ToneEngine;
+  private engine: RunnerEngine;
   private active: Active | null = null;
   private lastPress = -Infinity;
 
-  constructor(engine: ToneEngine) {
+  constructor(engine: RunnerEngine) {
     this.engine = engine;
   }
 
@@ -39,7 +49,10 @@ export class TrialRunner {
       if (trial.kind === 'tone') {
         this.engine.playTone({ freq: trial.freq, dbHL: trial.level, route: trial.ear, delayMs: trial.onsetMs });
       }
-      const a: Active = { trial, t0, latency, early: 0, responded: false, timer: 0, resolve };
+      const a: Active = { trial, off: () => undefined, t0, latency, early: 0, responded: false, timer: 0, resolve };
+      a.off = this.engine.onStateChange((running) => {
+        if (!running && this.active === a) this.cancel();
+      });
       a.timer = window.setTimeout(() => this.finish(a, false), trialWindowMs(trial.onsetMs, latency));
       this.active = a;
     });
@@ -64,7 +77,13 @@ export class TrialRunner {
 
   private finish(a: Active, heard: boolean): void {
     if (this.active !== a) return;
+    // no sound could have been heard: do not score a silent window as "not heard"
+    if (!heard && !this.engine.running) {
+      this.cancel();
+      return;
+    }
     window.clearTimeout(a.timer);
+    a.off();
     this.active = null;
     a.resolve({ heard, earlyPresses: a.early });
   }
@@ -73,6 +92,7 @@ export class TrialRunner {
     const a = this.active;
     if (!a) return;
     window.clearTimeout(a.timer);
+    a.off();
     this.active = null;
     this.engine.stopAll();
     a.resolve(null);

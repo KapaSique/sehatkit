@@ -12,8 +12,12 @@ import type { Person, Screening, Status, TestId } from '../../core/types';
  *   { v: 1, n?: name, a?: age (years, ≤2 decimals), s?: 'f'|'m'|'x', p?: place, d: minutes since epoch,
  *     r: [[testCode, statusCode, metrics, summaryKey?, summaryParams?], ...] }
  * testCode / statusCode are single characters / small integers to keep the QR small (scannable at low resolution).
- * If the payload would exceed `maxLength`, detail is dropped step by step (summary → precision → metrics → long
- * names); the status of every test is always kept.
+ * If the payload would exceed `maxLength`, detail is dropped step by step (see `DETAIL_STEPS`):
+ *   summary → shorter name/place (display only) → coarser numbers → long string metrics → whole metric sets of the
+ *   least important tests (pass first, urgent last) → name/place.
+ * Medical values are never cut: a string metric (e.g. hearing thresholds "40/45/50/60n/70n") is either kept whole or
+ * dropped whole, and quarter-step values (reading-glasses power, +2.25 D) are never rounded. The status of every test
+ * is always kept.
  */
 
 export const REFERRAL_VERSION = 1;
@@ -114,36 +118,101 @@ const round = (n: number, digits: number) => {
   return Math.round(n * f) / f;
 };
 
+/** True for values on a 0.25 grid (e.g. dioptres) — those keep their exact value at any precision level. */
+const isQuarterStep = (n: number) => Math.abs(n * 4 - Math.round(n * 4)) < 1e-9;
+
+/**
+ * Round numbers and filter strings. A string longer than `maxStr` is DROPPED, never cut: a truncated code such as
+ * "40/45/50/6" would decode as a different (normal) measurement.
+ */
 function compactMetrics(m: Metrics, digits: number, maxStr: number): Metrics {
   const out: Metrics = {};
   for (const [k, v] of Object.entries(m)) {
     if (typeof v === 'number') {
-      if (Number.isFinite(v)) out[k] = round(v, digits);
-    } else if (typeof v === 'string' && maxStr > 0) {
-      out[k] = v.slice(0, maxStr);
+      if (Number.isFinite(v)) out[k] = isQuarterStep(v) ? v : round(v, digits);
+    } else if (typeof v === 'string' && v.length <= maxStr) {
+      out[k] = v;
     }
   }
   return out;
 }
 
-const clip = (s: string | undefined, max: number) => (s ? s.slice(0, max) : undefined);
+/** Cut display text by code points (never splits an emoji / surrogate pair) and mark the cut with "…". */
+export function clipText(s: string | undefined, max: number): string | undefined {
+  if (!s || max <= 0) return undefined;
+  const chars = Array.from(s);
+  return chars.length <= max ? s : `${chars.slice(0, max - 1).join('')}…`;
+}
 
-/** Detail levels, from richest to leanest. */
-function toWire(d: ReferralData, level: number): Wire {
-  const nameMax = level >= 5 ? 0 : level >= 4 ? 20 : 60;
+/** Longest string metric the decoder accepts (hearing thresholds are ≤ 24 characters). */
+const MAX_METRIC_STR = 40;
+
+/** One size-reduction step. `dropTests` = how many tests (least important first) lose their metrics. */
+interface Detail {
+  summary: boolean;
+  /** Max characters of name / place (0 = left out). */
+  nameMax: number;
+  placeMax: number;
+  digits: number;
+  maxStr: number;
+  dropTests: number;
+}
+
+const detail = (o: Partial<Detail>): Detail => ({
+  summary: false,
+  nameMax: 8,
+  placeMax: 0,
+  digits: 2,
+  maxStr: MAX_METRIC_STR,
+  dropTests: 0,
+  ...o,
+});
+
+/**
+ * Detail steps, from richest to leanest. Name and place are display-only, so they are shortened (and the place
+ * dropped) before any medical value is touched; the name goes completely only when nothing else is left.
+ */
+const DETAIL_STEPS: readonly Detail[] = [
+  detail({ summary: true, nameMax: 60, placeMax: 60 }),
+  detail({ nameMax: 60, placeMax: 60 }),
+  detail({ nameMax: 24, placeMax: 24 }),
+  detail({ nameMax: 16 }),
+  detail({}),
+  detail({ digits: 1 }),
+  // long per-frequency strings go (whole) before any test loses all of its numbers
+  detail({ digits: 1, maxStr: 8 }),
+  ...[1, 2, 3, 4, 5, 6].map((dropTests) => detail({ digits: 1, maxStr: 8, dropTests })),
+  detail({ nameMax: 0, digits: 1, maxStr: 8, dropTests: 6 }),
+];
+
+/** Least important first: a passed test's numbers matter least, an urgent one's most. */
+const DROP_ORDER: readonly Status[] = ['pass', 'inconclusive', 'monitor', 'refer', 'urgent'];
+
+/** Test ids whose metrics are dropped at a given step. */
+function droppedTests(results: ReferralResult[], n: number): Set<TestId> {
+  if (n <= 0) return new Set();
+  const order = results
+    .map((r, i) => ({ id: r.testId, rank: DROP_ORDER.indexOf(r.status), i }))
+    // later tests first among equals: home-screen order roughly follows importance
+    .sort((a, b) => a.rank - b.rank || b.i - a.i);
+  return new Set(order.slice(0, n).map((o) => o.id));
+}
+
+function toWire(d: ReferralData, step: Detail): Wire {
   const w: Wire = { v: REFERRAL_VERSION, d: Math.round(d.date / 60000), r: [] };
-  const n = clip(d.name, nameMax);
-  const p = clip(d.place, nameMax);
+  const n = clipText(d.name, step.nameMax);
+  const p = clipText(d.place, step.placeMax);
   if (n) w.n = n;
   if (d.age !== undefined && Number.isFinite(d.age)) w.a = round(d.age, 2);
   if (d.sex) w.s = d.sex;
   if (p) w.p = p;
+  const dropped = droppedTests(d.results, step.dropTests);
   for (const r of d.results) {
     const code = TEST_CODES[r.testId];
     const st = STATUS_CODES.indexOf(r.status);
     if (!code || st < 0) continue;
-    const metrics = level >= 3 ? {} : level >= 2 ? compactMetrics(r.metrics, 1, 10) : compactMetrics(r.metrics, 2, 24);
-    if (level === 0 && r.summary) {
+    const metrics = dropped.has(r.testId) ? {} : compactMetrics(r.metrics, step.digits, step.maxStr);
+    if (step.summary && r.summary) {
       const params = r.summaryParams && Object.keys(r.summaryParams).length ? r.summaryParams : undefined;
       w.r.push(params ? [code, st, metrics, r.summary, params] : [code, st, metrics, r.summary]);
     } else {
@@ -156,8 +225,8 @@ function toWire(d: ReferralData, level: number): Wire {
 /** Encode to a base64url payload no longer than `maxLength` (dropping detail if needed). */
 export function encodeReferral(d: ReferralData, maxLength = MAX_PAYLOAD): string {
   let out = '';
-  for (let level = 0; level <= 5; level++) {
-    out = toBase64Url(JSON.stringify(toWire(d, level)));
+  for (const step of DETAIL_STEPS) {
+    out = toBase64Url(JSON.stringify(toWire(d, step)));
     if (out.length <= maxLength) return out;
   }
   return out;
@@ -172,13 +241,17 @@ export function referralUrl(payload: string, loc: Pick<Location, 'origin' | 'pat
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const KEY_RE = /^[\w.-]{1,64}$/;
 
-function readFlat(x: unknown, maxStr: number): Record<string, number | string> | undefined {
+/**
+ * Flat key → number|string map. Over-long strings are cut for display params but DROPPED for metrics
+ * (`dropLong`), so a measurement code is never misread from a fragment.
+ */
+function readFlat(x: unknown, maxStr: number, dropLong = false): Record<string, number | string> | undefined {
   if (!isObj(x)) return undefined;
   const out: Record<string, number | string> = {};
   for (const [k, v] of Object.entries(x)) {
     if (!KEY_RE.test(k)) continue;
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
-    else if (typeof v === 'string') out[k] = v.slice(0, maxStr);
+    else if (typeof v === 'string' && !(dropLong && v.length > maxStr)) out[k] = v.slice(0, maxStr);
   }
   return out;
 }
@@ -205,7 +278,7 @@ export function decodeReferral(payload: string | undefined | null): ReferralData
     const status = Number.isInteger(item[1]) ? STATUS_CODES[item[1] as number] : undefined;
     if (!testId || !status) return null;
     if (results.some((r) => r.testId === testId)) continue;
-    const res: ReferralResult = { testId, status, metrics: readFlat(item[2], 40) ?? {} };
+    const res: ReferralResult = { testId, status, metrics: readFlat(item[2], MAX_METRIC_STR, true) ?? {} };
     if (typeof item[3] === 'string' && KEY_RE.test(item[3])) {
       res.summary = item[3];
       const params = readFlat(item[4], 60);

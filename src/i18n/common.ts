@@ -225,6 +225,10 @@ export const common: Strings = {
     'about.limits.3': 'In an emergency, do not use this app. Go to a clinic straight away.',
     'about.open.title': 'Free and open',
     'about.open.text': 'SehatKit is free, open source, and works offline on cheap phones. Anyone can share it, translate it and improve it. Made for Code for Humanity 2026.',
+    'storage.failed': 'This phone is not saving data right now. Results stay only until you close the app.',
+    'crash.title': 'Something went wrong',
+    'crash.text': 'Sorry, the app had a problem. Your saved results are safe. Please reload.',
+    'crash.reload': 'Reload',
   },
   // Urdu
   ur: {
@@ -444,6 +448,10 @@ export const common: Strings = {
     'about.limits.3': 'ہنگامی حالت میں یہ ایپ استعمال نہ کریں۔ فوراً کلینک جائیں۔',
     'about.open.title': 'مفت اور کھلا',
     'about.open.text': 'SehatKit مفت اور اوپن سورس ہے، اور سستے فونز پر انٹرنیٹ کے بغیر چلتا ہے۔ کوئی بھی اسے آگے بھیج سکتا ہے، اس کا ترجمہ کر سکتا ہے اور اسے بہتر بنا سکتا ہے۔ Code for Humanity 2026 کے لیے بنایا گیا۔',
+    'storage.failed': 'یہ فون ابھی ڈیٹا محفوظ نہیں کر رہا۔ نتائج صرف ایپ بند کرنے تک رہیں گے۔',
+    'crash.title': 'کچھ غلط ہو گیا',
+    'crash.text': 'معاف کیجیے، ایپ میں مسئلہ آ گیا۔ آپ کے محفوظ نتائج ٹھیک ہیں۔ براہ کرم دوبارہ لوڈ کریں۔',
+    'crash.reload': 'دوبارہ لوڈ کریں',
   },
   // Hindi
   hi: {
@@ -663,6 +671,10 @@ export const common: Strings = {
     'about.limits.3': 'आपात स्थिति में यह ऐप इस्तेमाल न करें। तुरंत क्लिनिक जाएँ।',
     'about.open.title': 'मुफ़्त और खुला',
     'about.open.text': 'SehatKit मुफ़्त है, ओपन सोर्स है, और सस्ते फ़ोन पर भी बिना इंटरनेट चलता है। कोई भी इसे शेयर, अनुवाद और बेहतर कर सकता है। Code for Humanity 2026 के लिए बनाया गया।',
+    'storage.failed': 'यह फ़ोन अभी डेटा सेव नहीं कर रहा। नतीजे सिर्फ़ ऐप बंद करने तक रहेंगे।',
+    'crash.title': 'कुछ गड़बड़ हो गई',
+    'crash.text': 'माफ़ कीजिए, ऐप में दिक़्क़त आई। आपके सेव किए नतीजे सुरक्षित हैं। कृपया फिर से लोड करें।',
+    'crash.reload': 'फिर से लोड करें',
   },
   // Arabic
   ar: {
@@ -882,6 +894,10 @@ export const common: Strings = {
     'about.limits.3': 'في حالة الطوارئ، لا تستخدم هذا التطبيق. اذهب إلى العيادة فورًا.',
     'about.open.title': 'مجاني ومفتوح',
     'about.open.text': 'SehatKit مجاني ومفتوح المصدر ويعمل بدون إنترنت على الهواتف الرخيصة. يمكن لأي شخص مشاركته وترجمته وتحسينه. صُنع من أجل Code for Humanity 2026.',
+    'storage.failed': 'هذا الهاتف لا يحفظ البيانات الآن. ستبقى النتائج فقط حتى تغلق التطبيق.',
+    'crash.title': 'حدث خطأ ما',
+    'crash.text': 'عذرًا، حدثت مشكلة في التطبيق. نتائجك المحفوظة سليمة. يرجى إعادة التحميل.',
+    'crash.reload': 'إعادة التحميل',
   },
   // Spanish
   es: {
@@ -1101,6 +1117,10 @@ export const common: Strings = {
     'about.limits.3': 'En una emergencia, no uses esta app. Ve de inmediato a una clínica.',
     'about.open.title': 'Gratis y abierta',
     'about.open.text': 'SehatKit es gratis, de código abierto y funciona sin internet en celulares baratos. Cualquiera puede compartirla, traducirla y mejorarla. Hecha para Code for Humanity 2026.',
+    'storage.failed': 'Este teléfono no está guardando datos ahora. Los resultados solo duran hasta que cierres la app.',
+    'crash.title': 'Algo salió mal',
+    'crash.text': 'Lo sentimos, la app tuvo un problema. Tus resultados guardados están a salvo. Vuelve a cargar.',
+    'crash.reload': 'Volver a cargar',
   },
   // French
   fr: {
@@ -1320,6 +1340,10 @@ export const common: Strings = {
     'about.limits.3': 'En cas d’urgence, n’utilisez pas cette application. Allez tout de suite à la clinique.',
     'about.open.title': 'Gratuit et ouvert',
     'about.open.text': 'SehatKit est gratuit, open source, et marche sans internet sur les téléphones bon marché. Tout le monde peut le partager, le traduire et l’améliorer. Créé pour Code for Humanity 2026.',
+    'storage.failed': 'Ce téléphone n’enregistre pas les données pour le moment. Les résultats restent seulement jusqu’à la fermeture de l’appli.',
+    'crash.title': 'Un problème est survenu',
+    'crash.text': 'Désolé, l’appli a eu un problème. Vos résultats enregistrés sont en sécurité. Veuillez recharger.',
+    'crash.reload': 'Recharger',
   },
   // Swahili
   sw: {
@@ -1539,5 +1563,9 @@ export const common: Strings = {
     'about.limits.3': 'Wakati wa dharura, usitumie programu hii. Nenda kliniki mara moja.',
     'about.open.title': 'Bure na wazi',
     'about.open.text': 'SehatKit ni bure, chanzo wazi, na inafanya kazi bila intaneti kwenye simu za bei nafuu. Kila mtu anaweza kuishiriki, kuitafsiri na kuiboresha. Imetengenezwa kwa Code for Humanity 2026.',
+    'storage.failed': 'Simu hii haihifadhi data sasa hivi. Matokeo yatabaki hadi utakapofunga programu tu.',
+    'crash.title': 'Kuna tatizo limetokea',
+    'crash.text': 'Samahani, programu imepata tatizo. Matokeo yako yaliyohifadhiwa yako salama. Tafadhali pakia upya.',
+    'crash.reload': 'Pakia upya',
   },
 };

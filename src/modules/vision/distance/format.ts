@@ -1,3 +1,4 @@
+import type { MetricFormatter } from '../../../core/types';
 import type { TFn } from '../../../i18n';
 import { snellen, whoCategory } from '../logic/acuity';
 import { decodeAcuity, effectiveLogMAR, type EyeAcuity } from '../logic/staircase';
@@ -15,6 +16,14 @@ export function acuityLong(e: EyeAcuity, t: TFn): string {
   if (e.capped) return t('vision:res.orBetter', { v: both });
   return both;
 }
+
+/** Eye metrics as "6/12 · logMAR 0.3" (Snellen for people, logMAR for health workers); others: generic. */
+export const formatDistanceMetric: MetricFormatter = (key, value) => {
+  if (key !== 'r' && key !== 'l' && key !== 'pr' && key !== 'pl') return undefined;
+  const e = decodeAcuity(value);
+  if (!e) return undefined;
+  return `${acuityText(e)} · logMAR ${e.worse ? '>' : ''}${e.logMAR.toFixed(1)}`;
+};
 
 /** Rows for the scale and a small fact list for health workers, from stored metrics. */
 export function distanceRows(
@@ -36,10 +45,13 @@ export function distanceRows(
   if (pr) rows.push(row(`${t('vision:eye.right')} · ${t('vision:pin.short')}`, pr));
   if (pl) rows.push(row(`${t('vision:eye.left')} · ${t('vision:pin.short')}`, pl));
   const fmt = (e: EyeAcuity) => (e.worse ? `>${e.logMAR.toFixed(1)}` : e.logMAR.toFixed(1));
-  const facts = [
-    { k: 'logMAR', v: `${t('vision:eye.rShort')} ${fmt(r)} · ${t('vision:eye.lShort')} ${fmt(l)}` },
-    { k: t('vision:res.distance'), v: `${m.d ?? 2} m` },
-    { k: t('vision:res.screen'), v: t(m.cal === 1 ? 'vision:res.calCard' : 'vision:res.calGuess') },
-  ];
+  // facts whose metric is missing (e.g. dropped from a size-limited QR referral) are left out, never guessed
+  const facts = [{ k: 'logMAR', v: `${t('vision:eye.rShort')} ${fmt(r)} · ${t('vision:eye.lShort')} ${fmt(l)}` }];
+  if (m.d !== undefined) {
+    facts.push({ k: t('vision:res.distance'), v: m.m1 === 1 ? `${m.d} m · ${t('vision:res.closer')}` : `${m.d} m` });
+  }
+  if (m.cal !== undefined) {
+    facts.push({ k: t('vision:res.screen'), v: t(m.cal === 1 ? 'vision:res.calCard' : 'vision:res.calGuess') });
+  }
   return { rows, facts };
 }

@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
+import { updatePerson } from '../../../core/store';
 import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, Card, ChoiceGrid, Progress, Screen, StatusBadge, Steps } from '../../../ui';
 import { Lead, Wave } from '../../pulse/components/shared';
 import type { BreathEstimate } from '../logic/accel';
-import { combineCounts, rateFromTaps, tapsLookUneven } from '../logic/taps';
+import { rateFromTaps, recountRate, tapsLookUneven } from '../logic/taps';
 import { fastThreshold, needsRecount, triageBreath } from '../logic/triage';
 import { AutoCounter, motionSupported, requestMotionPermission, type AutoFailure } from './AutoCounter';
 import { BreathGauge } from './BreathResultView';
@@ -53,7 +54,7 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
   const dangerSign = signs.some(Boolean);
   const age = ageMonths ?? 0;
   const limit = fastThreshold(age);
-  const tapRate = counts.length >= 2 ? combineCounts(counts[0], counts[1]) : counts[0];
+  const tapRate = recountRate(counts);
 
   const onTapDone = useCallback((taps: number[]) => {
     setCounts((c) => [...c, rateFromTaps(taps)].slice(-2));
@@ -139,6 +140,8 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
   if (phase === 'age') {
     const pick = (months: number) => {
       setAgeMonths(months);
+      // kept on the person so later tests (heart rate…) reuse it; "13+" is not an exact age, so it is not stored
+      if (months < 156) updatePerson({ age: Math.round((months / 12) * 1000) / 1000 });
       setPhase('danger');
     };
     const q = ageStep === 'kind' ? t('age.heading') : ageStep === 'months' ? t('age.months') : t('age.years');

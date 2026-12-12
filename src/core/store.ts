@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { safeRemoveItem, safeSetItem } from './safeStorage';
 import type { Person, Screening, TestId, TestResult } from './types';
 
 /**
@@ -25,10 +26,11 @@ function read<T>(key: string, fallback: T): T {
 let current: Screening | null = read<Screening | null>(CUR_KEY, null);
 let register: Screening[] = read<Screening[]>(REG_KEY, []);
 
+/** Save to localStorage when possible; the in-memory state stays the source of truth if storage is blocked/full. */
 function persist() {
-  if (current) localStorage.setItem(CUR_KEY, JSON.stringify(current));
-  else localStorage.removeItem(CUR_KEY);
-  localStorage.setItem(REG_KEY, JSON.stringify(register));
+  if (current) safeSetItem(CUR_KEY, JSON.stringify(current));
+  else safeRemoveItem(CUR_KEY);
+  safeSetItem(REG_KEY, JSON.stringify(register));
   emit();
 }
 

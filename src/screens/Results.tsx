@@ -8,7 +8,7 @@ import { MODULES } from '../modules/registry';
 import { Button, Screen, StatusBadge } from '../ui';
 import { startNextPerson } from './actions';
 import { Icon } from './parts';
-import { formatDate, formatMetric, metricLabel, personParts, STATUS_GLYPH } from './format';
+import { formatDate, metricRows, personParts, STATUS_GLYPH } from './format';
 import { worstStatus } from './triage';
 
 /** Results of the current screening: overall next step first, then one card per test. */
@@ -158,7 +158,7 @@ function ResultCard({ mod, r, highlight }: { mod: ScreeningModule; r: TestResult
   const t = useT(mod.ns);
   const lang = useSettings().settings.lang;
   const View = mod.ResultView;
-  const metrics = Object.entries(r.metrics);
+  const metrics = metricRows(lang, mod.ns, r.metrics, mod, r.status);
   return (
     <article id={`result-${mod.id}`} className={`sk-result sk-result--${r.status} ${highlight ? 'is-new' : ''}`} aria-labelledby={`rt-${mod.id}`}>
       <header className="sk-result__head">
@@ -191,10 +191,10 @@ function ResultCard({ mod, r, highlight }: { mod: ScreeningModule; r: TestResult
       )}
       {!View && metrics.length > 0 && (
         <dl className="sk-metrics">
-          {metrics.map(([k, v]) => (
-            <div key={k} className="sk-metrics__item">
-              <dt>{metricLabel(lang, mod.ns, k)}</dt>
-              <dd>{formatMetric(v, lang)}</dd>
+          {metrics.map((m) => (
+            <div key={m.key} className="sk-metrics__item">
+              <dt>{m.label}</dt>
+              <dd dir="auto">{m.value}</dd>
             </div>
           ))}
         </dl>

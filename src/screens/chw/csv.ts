@@ -3,7 +3,8 @@ import { needsReferral, screeningWorst } from '../triage';
 
 /**
  * CSV export of the community health worker register (RFC 4180).
- * One row per person; for each test a status column plus one column per metric key seen in the data.
+ * One row per person; for each test a status column plus one column per metric key seen in the data
+ * (hearing columns are split by test mode, see `csvMetrics`).
  * Column names stay in English so district spreadsheets / DHIS2 imports are stable whatever the UI language.
  */
 
@@ -35,13 +36,48 @@ export function formatDateTime(ms: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+type CsvMetrics = Record<string, Cell>;
+
+const HEARING_MODE: Record<string, string> = { q: 'quick', f: 'full', n: 'no_sound' };
+/** Quick-screen pattern "110" → "YYN" (heard/missed at 1, 2, 4 kHz): letters, so spreadsheets keep leading zeros. */
+const quickPattern = (v: Cell) => (typeof v === 'string' ? v.replace(/1/g, 'Y').replace(/0/g, 'N') : v);
+
+/**
+ * Metrics as CSV columns (without the `<test>_` prefix). Most metrics map 1:1. Hearing r/l/rt/lt mean different
+ * things per mode — beeps heard (of 3) and a heard/missed pattern in the quick screen, average threshold (dB HL est.)
+ * and per-frequency thresholds in the full check — so they get separate, explicitly named columns (the one that does
+ * not apply stays empty) plus a `mode` column.
+ */
+export function csvMetrics(testId: TestId, m: Readonly<Record<string, number | string>>): CsvMetrics {
+  if (testId !== 'hearing') return { ...m };
+  const { m: mode, r, l, rt, lt, ...rest } = m;
+  const quick = mode === 'q';
+  const full = mode === 'f';
+  return {
+    mode: mode === undefined ? undefined : (HEARING_MODE[mode] ?? mode),
+    r_pass_count: quick ? r : undefined,
+    l_pass_count: quick ? l : undefined,
+    r_pta_db: full ? r : undefined,
+    l_pta_db: full ? l : undefined,
+    r_quick_1k2k4k: quick ? quickPattern(rt) : undefined,
+    l_quick_1k2k4k: quick ? quickPattern(lt) : undefined,
+    r_thresholds_db: full ? rt : undefined,
+    l_thresholds_db: full ? lt : undefined,
+    ...rest,
+  };
+}
+
 export function registerToCsv(list: Screening[], testIds: readonly TestId[]): string {
-  // union of metric keys per test, in first-seen order
+  const cells = (s: Screening, id: TestId): CsvMetrics => {
+    const r = s.results[id];
+    return r ? csvMetrics(id, r.metrics) : {};
+  };
+  // union of metric columns per test, in first-seen order
   const metricKeys = new Map<TestId, string[]>(testIds.map((id) => [id, []]));
   for (const s of list) {
     for (const id of testIds) {
       const keys = metricKeys.get(id)!;
-      for (const k of Object.keys(s.results[id]?.metrics ?? {})) if (!keys.includes(k)) keys.push(k);
+      for (const k of Object.keys(cells(s, id))) if (!keys.includes(k)) keys.push(k);
     }
   }
 
@@ -67,9 +103,9 @@ export function registerToCsv(list: Screening[], testIds: readonly TestId[]): st
       Object.keys(s.results).length,
     ];
     for (const id of testIds) {
-      const r = s.results[id];
-      row.push(r?.status ?? '');
-      for (const k of metricKeys.get(id)!) row.push(r?.metrics[k]);
+      row.push(s.results[id]?.status ?? '');
+      const m = cells(s, id);
+      for (const k of metricKeys.get(id)!) row.push(m[k]);
     }
     rows.push(row);
   }

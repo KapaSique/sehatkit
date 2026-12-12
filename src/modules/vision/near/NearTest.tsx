@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { type Calibration, ESTIMATE, getCalibration } from '../../../core/calibration';
+import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge, Steps } from '../../../ui';
@@ -126,6 +127,8 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
               disabled={!ok}
               onClick={() => {
                 setAge(n);
+                // kept on the person so later tests do not ask again
+                updatePerson({ age: n });
                 setStep('glasses');
               }}
             >
@@ -408,10 +411,11 @@ export function NearDetails({ result }: { result: TestResult }) {
   const t = useT('near');
   const data = nearRows(result.metrics, t);
   if (!data) return null;
-  const p = formatAdd(data.add);
+  const add = data.add ?? 0;
+  const p = formatAdd(add);
   return (
     <>
-      {data.add > 0 && result.status !== 'inconclusive' && (
+      {add > 0 && result.status !== 'inconclusive' && (
         <Card tone="brand" className="vision-lens">
           <div className="vision-lens__badge" aria-hidden="true">
             <bdi>{p}</bdi>

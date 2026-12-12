@@ -14,11 +14,13 @@ export function HearingResultView({ result }: { result: TestResult }) {
   const fmt = useFormatNumber();
   const m = result.metrics;
 
+  // per-frequency strings can be dropped (whole) from a size-limited QR referral: then no empty chart is drawn
+  const hasDetail = m.rt !== undefined || m.lt !== undefined;
   if (m.m === 'f') {
     const g = typeof m.g === 'number' ? WHO_GRADES[m.g]?.grade : undefined;
     return (
       <div className="hearing-rv">
-        <Audiogram R={decodeThresholds(m.rt)} L={decodeThresholds(m.lt)} compact />
+        {hasDetail && <Audiogram R={decodeThresholds(m.rt)} L={decodeThresholds(m.lt)} compact />}
         <p className="hearing-small">
           {typeof m.r === 'number' && typeof m.l === 'number' && (
             <>
@@ -30,7 +32,7 @@ export function HearingResultView({ result }: { result: TestResult }) {
       </div>
     );
   }
-  if (m.m === 'q') {
+  if (m.m === 'q' && hasDetail) {
     return (
       <div className="hearing-rv">
         <QuickGrid R={decodeQuick(m.rt)} L={decodeQuick(m.lt)} compact />

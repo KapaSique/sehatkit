@@ -23,7 +23,7 @@
  *   still worse than N6 with readers on             → refer
  */
 import type { Status } from '../../../core/types';
-import { EPS, LOGMAR_6_12, LOGMAR_6_60, LOGMAR_6_9, r1 } from './acuity';
+import { EPS, LOGMAR_3_60, LOGMAR_6_12, LOGMAR_6_60, LOGMAR_6_9, r1 } from './acuity';
 import { estimateReadingAdd, PRESBYOPIA_MIN_AGE } from './readingAdd';
 import { effectiveLogMAR, type EyeAcuity } from './staircase';
 
@@ -185,4 +185,41 @@ export function triageNear(i: NearInput): NearTriage {
 /** Offer the pinhole re-test for an eye worse than 6/12 (WHO mild impairment or worse). */
 export function needsPinhole(e: EyeAcuity): boolean {
   return effectiveLogMAR(e) > LOGMAR_6_12 + EPS;
+}
+
+/**
+ * "Move closer" re-test (cf. clinical practice: an eye that cannot read the top line at the chart distance is
+ * re-tested at a shorter distance and recorded as e.g. 1/60).
+ * A phone cannot draw a 6/60 letter at 3 m on every screen: then the largest letter shown is smaller than 6/60 and a
+ * person who fails it could never reach "worse than 6/60" (urgent). Such an eye is re-tested at 1 m, where the same
+ * screen can draw much larger letters (logMAR scales with log10 of distance).
+ */
+export const CLOSER_DISTANCE_M = 1;
+
+/** Failed the largest letter shown, and that letter was smaller than 6/60 → offer the 1 m re-test. */
+export function needsCloserRetest(e: EyeAcuity, distanceM: number): boolean {
+  return e.worse && e.logMAR < LOGMAR_6_60 - EPS && distanceM > CLOSER_DISTANCE_M + EPS;
+}
+
+/** logMAR of the same physical letter seen from `toM` instead of `fromM` (closer → larger angle → higher logMAR). */
+export function logMARAtDistance(logMAR: number, fromM: number, toM: number): number {
+  return logMAR + Math.log10(fromM / toM);
+}
+
+/**
+ * First line of the 1 m re-test: the failed letter converted to 1 m, but at least 6/60 (so failing it means
+ * "worse than 6/60") and at most 3/60 (the blindness limit — no need to go larger).
+ */
+export function closerStart(failedLogMAR: number, distanceM: number): number {
+  const converted = logMARAtDistance(failedLogMAR, distanceM, CLOSER_DISTANCE_M);
+  return r1(Math.min(r1(LOGMAR_3_60), Math.max(LOGMAR_6_60, converted)));
+}
+
+/**
+ * Combine the full-distance result with the 1 m re-test. Never report the eye better than the full-distance test
+ * showed (a short-sighted eye sees better up close): the worse of the two wins; on a tie the 1 m result is kept
+ * because it is the more exact one.
+ */
+export function combineCloser(atDistance: EyeAcuity, atCloser: EyeAcuity): EyeAcuity {
+  return effectiveLogMAR(atCloser) >= effectiveLogMAR(atDistance) - EPS ? atCloser : atDistance;
 }

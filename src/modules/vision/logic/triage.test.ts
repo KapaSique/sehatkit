@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { EyeAcuity } from './staircase';
-import { pinholeImproves, triageDistance, triageNear } from './triage';
+import {
+  closerStart,
+  combineCloser,
+  logMARAtDistance,
+  needsCloserRetest,
+  pinholeImproves,
+  triageDistance,
+  triageNear,
+} from './triage';
 
 const eye = (logMAR: number, extra: Partial<EyeAcuity> = {}): EyeAcuity => ({
   logMAR,
@@ -175,5 +183,56 @@ describe('pinhole offer', () => {
     expect(needsPinhole(eye(0.3))).toBe(false);
     expect(needsPinhole(eye(0.4))).toBe(true);
     expect(needsPinhole(cantSee)).toBe(true);
+  });
+});
+
+describe('move closer to 1 m when the screen cannot draw a 6/60 letter', () => {
+  const tri = (r: EyeAcuity, l: EyeAcuity) => triageDistance({ right: r, left: l, calibrated: true, age: 40 });
+
+  it('the bug: failing a largest line smaller than 6/60 can never be urgent on its own', () => {
+    const small = eye(0.8, { worse: true }); // largest letter this phone draws at 3 m
+    expect(tri(small, small).status).toBe('refer');
+  });
+
+  it('offers the re-test only when the failed largest line is below 6/60 and we are further than 1 m', () => {
+    expect(needsCloserRetest(eye(0.8, { worse: true }), 3)).toBe(true);
+    expect(needsCloserRetest(eye(0.9, { worse: true }), 2)).toBe(true);
+    expect(needsCloserRetest(eye(1.0, { worse: true }), 3)).toBe(false); // 6/60 was shown: urgent reachable
+    expect(needsCloserRetest(eye(0.8), 3)).toBe(false); // passed something
+    expect(needsCloserRetest(eye(0.8, { worse: true }), 1)).toBe(false); // already at 1 m
+  });
+
+  it('scales logMAR with distance (the same letter from 3× closer is ~0.48 log units larger)', () => {
+    expect(logMARAtDistance(0.8, 3, 1)).toBeCloseTo(0.8 + Math.log10(3), 6);
+    expect(logMARAtDistance(1, 6, 3)).toBeCloseTo(1.3, 1);
+  });
+
+  it('starts the 1 m run at the converted failed line, between 6/60 and 3/60', () => {
+    expect(closerStart(0.8, 3)).toBe(1.3); // 1.277 → 1.3
+    expect(closerStart(0.7, 2)).toBe(1); // 1.0
+    expect(closerStart(0.5, 2)).toBe(1); // 0.8 → at least 6/60
+    expect(closerStart(0.9, 3)).toBe(1.3); // 1.38 → capped at 3/60
+  });
+
+  it('still failing at 1 m in both eyes → worse than 6/60 → urgent', () => {
+    const at3 = eye(0.8, { worse: true });
+    const at1 = eye(closerStart(0.8, 3), { worse: true });
+    const final = combineCloser(at3, at1);
+    expect(final).toEqual(at1);
+    const t = tri(final, final);
+    expect(t.status).toBe('urgent');
+    expect(t.summary).toBe('result.urgent');
+  });
+
+  it('reading 6/60 or better at 1 m is moderate impairment, not urgent', () => {
+    const final = combineCloser(eye(0.8, { worse: true }), eye(1.0));
+    expect(final.logMAR).toBe(1);
+    expect(tri(final, final).status).toBe('refer');
+  });
+
+  it('a 1 m result never makes the eye look better than at full distance (short sight)', () => {
+    const at3 = eye(0.8, { worse: true }); // effective 0.9
+    const better = eye(0.4);
+    expect(combineCloser(at3, better)).toEqual(at3);
   });
 });

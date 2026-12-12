@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { safeSetItem } from './safeStorage';
 import type { Lang } from './types';
 
 export interface Settings {
@@ -15,14 +16,15 @@ export interface Settings {
 
 export const RTL_LANGS: Lang[] = ['ur', 'ar'];
 
-export const LANGS: { code: Lang; native: string; english: string; bcp47: string }[] = [
-  { code: 'en', native: 'English', english: 'English', bcp47: 'en-US' },
-  { code: 'ur', native: 'اردو', english: 'Urdu', bcp47: 'ur-PK' },
-  { code: 'hi', native: 'हिन्दी', english: 'Hindi', bcp47: 'hi-IN' },
-  { code: 'ar', native: 'العربية', english: 'Arabic', bcp47: 'ar-SA' },
-  { code: 'es', native: 'Español', english: 'Spanish', bcp47: 'es-ES' },
-  { code: 'fr', native: 'Français', english: 'French', bcp47: 'fr-FR' },
-  { code: 'sw', native: 'Kiswahili', english: 'Swahili', bcp47: 'sw-KE' },
+/** `short`: compact native label for the header on narrow phones (the full name stays in the aria-label). */
+export const LANGS: { code: Lang; native: string; short: string; english: string; bcp47: string }[] = [
+  { code: 'en', native: 'English', short: 'EN', english: 'English', bcp47: 'en-US' },
+  { code: 'ur', native: 'اردو', short: 'اردو', english: 'Urdu', bcp47: 'ur-PK' },
+  { code: 'hi', native: 'हिन्दी', short: 'हिं', english: 'Hindi', bcp47: 'hi-IN' },
+  { code: 'ar', native: 'العربية', short: 'عربي', english: 'Arabic', bcp47: 'ar-SA' },
+  { code: 'es', native: 'Español', short: 'ES', english: 'Spanish', bcp47: 'es-ES' },
+  { code: 'fr', native: 'Français', short: 'FR', english: 'French', bcp47: 'fr-FR' },
+  { code: 'sw', native: 'Kiswahili', short: 'SW', english: 'Swahili', bcp47: 'sw-KE' },
 ];
 
 const KEY = 'sehatkit.settings.v1';
@@ -62,7 +64,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(load);
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(settings));
+    // never throws: settings keep working in memory when storage is blocked or full
+    safeSetItem(KEY, JSON.stringify(settings));
     const root = document.documentElement;
     root.lang = settings.lang;
     root.dir = RTL_LANGS.includes(settings.lang) ? 'rtl' : 'ltr';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fastThreshold, needsRecount, slowThreshold, triageBreath } from './triage';
-import { combineCounts, intervalRate, rateFromTaps, tapsLookUneven } from './taps';
+import { intervalRate, rateFromTaps, recountRate, tapsLookUneven } from './taps';
 import { estimateBreathRate, motionFraction, type MotionSample } from './accel';
 import { mulberry32 } from '../../color/logic/prng';
 import { gaussian } from '../../pulse/logic/testSignals';
@@ -93,7 +93,15 @@ describe('rate from taps', () => {
     expect(rateFromTaps([])).toBe(0);
   });
 
-  it('combines two counts by their mean', () => expect(combineCounts(48, 53)).toBe(51));
+  it('uses the repeat count after a recount (IMCI), not the average', () => {
+    expect(recountRate([])).toBeUndefined();
+    expect(recountRate([48])).toBe(48);
+    expect(recountRate([48, 53])).toBe(53);
+    // a fast second count must not be averaged back under the 50/min cut-off (2–11 months)
+    const rate = recountRate([46, 54])!;
+    expect(triageBreath({ rate, ageMonths: 6, dangerSign: false }).status).not.toBe('pass');
+    expect(recountRate([54, 46])).toBe(46);
+  });
 });
 
 /** Phone lying on a breathing belly: tilt oscillation mostly on y, a little on x/z, plus drift and noise. */

@@ -665,6 +665,7 @@ main[tabindex='-1']:focus {
   gap: 10px;
   min-height: 44px;
   min-width: 0;
+  flex: 1 1 auto;
   color: var(--ink);
   text-decoration: none;
   border-radius: 12px;
@@ -673,6 +674,7 @@ main[tabindex='-1']:focus {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
 }
 .sk-brand__name {
   font-family: var(--font-display);
@@ -685,13 +687,24 @@ main[tabindex='-1']:focus {
   color: var(--brand);
 }
 .sk-brand__offline {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
   font-size: 0.72rem;
   font-weight: 650;
   color: var(--pass);
   white-space: nowrap;
+}
+.sk-brand__offline > svg {
+  flex: none;
+}
+/* long labels ("Funciona sin internet", "Hors ligne — ça marche") never run under the language button */
+.sk-brand__offtext {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sk-header__actions {
   display: flex;
@@ -718,6 +731,31 @@ main[tabindex='-1']:focus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.sk-pillbtn__short {
+  display: none;
+}
+/* narrow phones (360–420 px): short native language name, so the brand + offline label keep their room */
+@media (max-width: 420px) {
+  .sk-pillbtn {
+    padding: 0 12px 0 10px;
+  }
+  .sk-pillbtn__long {
+    display: none;
+  }
+  .sk-pillbtn__short {
+    display: inline;
+  }
+}
+/* very narrow (< 340 px): offline label becomes icon-only (still read by screen readers, and in the tooltip) */
+@media (max-width: 339px) {
+  .sk-brand__offtext {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
 }
 .sk-pillbtn:hover,
 .sk-iconbtn:hover {
@@ -778,6 +816,27 @@ main[tabindex='-1']:focus {
   font-weight: 650;
   box-shadow: 0 8px 30px rgb(0 0 0 / 22%);
   animation: sk-rise 0.25s var(--ease) both;
+}
+
+/* ---------- crash screen (root error boundary) ---------- */
+.sk-crash {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 20px;
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+.sk-crash__icon {
+  font-size: 3rem;
+}
+.sk-crash__title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.sk-crash p {
+  margin: 0 0 8px;
+  color: var(--ink-2);
 }
 
 /* ---------- bottom sheet (native dialog) ---------- */

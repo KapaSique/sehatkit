@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { navigate, useRoute } from './core/router';
 import { LANGS, useSettings } from './core/settings';
+import { onStorageError } from './core/safeStorage';
 import { getCurrent } from './core/store';
 import { useT } from './i18n';
 import { About } from './screens/About';
@@ -17,6 +18,7 @@ import { ReferralViewer } from './screens/referral/ReferralViewer';
 import { Register } from './screens/chw/Register';
 import { Icon, LanguageList, LogoMark, Sheet, Toaster } from './screens/parts';
 import { usePwa } from './screens/pwa';
+import { toast } from './screens/toast';
 
 /** Routes that work without onboarding (e.g. a health worker opening a scanned referral on a fresh phone). */
 const OPEN_ROUTES = new Set(['r', 'about', 'onboarding']);
@@ -26,6 +28,19 @@ export default function App() {
   const [page = '', arg] = route;
   const { settings } = useSettings();
   const t = useT();
+
+  // The browser refused to save (blocked storage / full): everything keeps working from memory, but tell the user
+  // once, without blocking, that results will be lost when the app is closed.
+  const warned = useRef(false);
+  useEffect(
+    () =>
+      onStorageError(() => {
+        if (warned.current) return;
+        warned.current = true;
+        toast(t('storage.failed'), 7000);
+      }),
+    [t],
+  );
 
   // Make sure a "current screening" exists before any screen needs it (done in an effect, never during render).
   useEffect(() => {
@@ -147,9 +162,9 @@ function Header() {
               Sehat<span className="sk-brand__kit">Kit</span>
             </span>
             {(pwa.offlineReady || !pwa.online) && (
-              <span className="sk-brand__offline">
+              <span className="sk-brand__offline" title={pwa.online ? t('offline.ready') : t('offline.now')}>
                 <Icon name="offline" size={14} />
-                {pwa.online ? t('offline.ready') : t('offline.now')}
+                <span className="sk-brand__offtext">{pwa.online ? t('offline.ready') : t('offline.now')}</span>
               </span>
             )}
           </span>
@@ -163,7 +178,13 @@ function Header() {
             onClick={() => setLangOpen(true)}
           >
             <Icon name="globe" size={20} />
-            <span lang={current.code}>{current.native}</span>
+            {/* full native name on wider screens, short one on narrow phones (CSS picks) */}
+            <span lang={current.code} className="sk-pillbtn__long" aria-hidden="true">
+              {current.native}
+            </span>
+            <span lang={current.code} className="sk-pillbtn__short" aria-hidden="true">
+              {current.short}
+            </span>
           </button>
           <button type="button" className="sk-iconbtn" aria-label={t('settings.title')} onClick={() => navigate('/settings')}>
             <Icon name="gear" size={22} />

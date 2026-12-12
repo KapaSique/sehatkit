@@ -56,6 +56,17 @@ export interface ModuleProps {
   onExit: () => void;
 }
 
+/**
+ * Readable value of one metric for people (results screen, referral card/viewer), e.g. logMAR 0.3 → "6/12".
+ * `t` translates in the module's namespace. Return undefined to use the generic formatting.
+ */
+export type MetricFormatter = (
+  key: string,
+  value: number | string,
+  metrics: Readonly<Record<string, number | string>>,
+  t: (key: string, params?: Record<string, string | number>) => string,
+) => string | undefined;
+
 export type Need = 'headphones' | 'camera' | 'card' | 'quiet' | 'helper' | 'light';
 
 export interface ScreeningModule {
@@ -73,4 +84,13 @@ export interface ScreeningModule {
   Component: ComponentType<ModuleProps>;
   /** Optional rich view of a finished result (charts etc.) on the results screen. */
   ResultView?: ComponentType<{ result: TestResult }>;
+  /**
+   * The 2–3 metrics people see (results screen, referral card and viewer), most important first. Each needs a
+   * `metric.<key>` label in `strings` — unlabelled metrics are never shown (they stay in the QR code and CSV).
+   * Values are formatted by `formatMetric`, else by an optional `metric.<key>.<value>` label (codes, yes/no),
+   * else as a number with an optional `metric.<key>.unit` ("{v} bpm"; without {v} the unit is appended).
+   * Default: labelled metrics in stored order.
+   */
+  keyMetrics?: readonly string[];
+  formatMetric?: MetricFormatter;
 }

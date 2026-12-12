@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Screening } from '../../core/types';
 import {
+  clipText,
   decodeReferral,
   encodeReferral,
   fromBase64Url,
@@ -127,5 +128,93 @@ describe('referral codec', () => {
 
   it('builds a fragment URL so data never reaches a server', () => {
     expect(referralUrl('abc', { origin: 'https://x.org', pathname: '/app/' })).toBe('https://x.org/app/#/r/abc');
+  });
+});
+
+/** A realistic, fully filled-in screening (all six tests, full hearing audiogram). */
+const full = (name?: string, place?: string): ReferralData => ({
+  name,
+  place,
+  age: 52,
+  sex: 'm',
+  date: DATE,
+  results: [
+    { testId: 'vision', status: 'refer', metrics: { r: 0.5, l: '>1.0', d: 3, cal: 1 }, summary: 'result.refer', summaryParams: { r: '6/19', l: '<6/60' } },
+    { testId: 'near', status: 'monitor', metrics: { nv: 0.6, add: 2.25, age: 52, gl: 0, cal: 1 }, summary: 'result.readers', summaryParams: { n: 13, p: '+2.25' } },
+    {
+      testId: 'hearing',
+      status: 'refer',
+      metrics: { m: 'f', r: 49, l: 24, rt: '40/45/50/60n/70n', lt: '15/20/25/30/-', asym: 30, g: 2, fp: 0.08, rel: 'g', rf: '0', nz: 38 },
+      summary: 'result.moderate',
+    },
+    { testId: 'color', status: 'pass', metrics: { e: 0, t: 0, ty: 'n' }, summary: 'result.normal' },
+    { testId: 'breath', status: 'pass', metrics: { am: 600, ds: 0, br: 18, mode: 'tap' }, summary: 'result.normal' },
+    { testId: 'pulse', status: 'pass', metrics: { q: 82, irr: 0, rest: 1, bpm: 72 }, summary: 'result.normal', summaryParams: { bpm: 72, lo: 60, hi: 100 } },
+  ],
+});
+
+const metricsOf = (d: ReferralData | null, id: string) => d?.results.find((r) => r.testId === id)?.metrics ?? {};
+
+describe('referral size reduction never corrupts medical values', () => {
+  const big = full('ب'.repeat(120), 'گاؤں'.repeat(30));
+
+  it('hearing thresholds survive whole or are dropped whole — never cut mid-number', () => {
+    for (let max = 120; max <= 900; max += 8) {
+      const back = decodeReferral(encodeReferral(big, max));
+      const h = metricsOf(back, 'hearing');
+      if (h.rt !== undefined) expect(h.rt).toBe('40/45/50/60n/70n');
+      if (h.lt !== undefined) expect(h.lt).toBe('15/20/25/30/-');
+      expect(back?.results).toHaveLength(6);
+    }
+  });
+
+  it('reading-glasses power +2.25 D is never rounded to 2.3', () => {
+    let seen = 0;
+    for (let max = 120; max <= 900; max += 8) {
+      const add = metricsOf(decodeReferral(encodeReferral(big, max)), 'near').add;
+      if (add !== undefined) {
+        expect(add).toBe(2.25);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('decoder drops (does not cut) an over-long string metric from a foreign payload', () => {
+    const enc = toBase64Url(JSON.stringify({ v: 1, d: 1, r: [['h', 2, { rt: '1'.repeat(41), r: 40 }]] }));
+    expect(decodeReferral(enc)?.results[0].metrics).toEqual({ r: 40 });
+  });
+
+  it('a long unicode name is shortened before any medical metric is dropped', () => {
+    const name = `محمد علی 👂 ${'ب'.repeat(150)}`;
+    const back = decodeReferral(encodeReferral(full(name, 'गाँव रामपुर'.repeat(10))))!;
+    // every metric of every test survives
+    for (const r of full().results) expect(metricsOf(back, r.testId)).toEqual(r.metrics);
+    expect(back.name!.length).toBeLessThan(name.length);
+    expect(back.name!.startsWith('محمد علی')).toBe(true);
+    expect(back.name!.endsWith('…')).toBe(true);
+    expect(back.name).not.toContain('\uFFFD');
+  });
+
+  it('drops metrics of passed tests before those of referred tests', () => {
+    // just too small for every metric: the passed tests lose their numbers first
+    let back: ReferralData | null = null;
+    for (let max = 900; max >= 120; max -= 4) {
+      back = decodeReferral(encodeReferral(big, max));
+      if (Object.keys(metricsOf(back, 'pulse')).length === 0) break;
+    }
+    expect(Object.keys(metricsOf(back, 'pulse'))).toHaveLength(0);
+    expect(metricsOf(back, 'hearing').r).toBe(49);
+    expect(metricsOf(back, 'vision').l).toBe('>1.0');
+  });
+});
+
+describe('clipText', () => {
+  it('cuts by code point and marks the cut', () => {
+    expect(clipText('abc', 5)).toBe('abc');
+    expect(clipText('abcdef', 4)).toBe('abc…');
+    expect(clipText('👂👂👂👂', 3)).toBe('👂👂…');
+    expect(clipText('abc', 0)).toBeUndefined();
+    expect(clipText(undefined, 4)).toBeUndefined();
   });
 });

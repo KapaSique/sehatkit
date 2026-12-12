@@ -1,6 +1,7 @@
 import type { ScreeningModule } from '../../core/types';
 import { HearingResultView } from './components/HearingResultView';
 import { HearingTest } from './HearingTest';
+import { formatHearingMetric } from './logic/metrics';
 import { hearingStrings } from './strings';
 
 /**
@@ -19,4 +20,6 @@ export const hearingModule: ScreeningModule = {
   strings: hearingStrings,
   Component: HearingTest,
   ResultView: HearingResultView,
+  keyMetrics: ['m', 'r', 'l'],
+  formatMetric: formatHearingMetric,
 };

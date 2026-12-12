@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { type Calibration, ESTIMATE, getCalibration } from '../../../core/calibration';
+import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, Card, Screen, StatusBadge, Steps } from '../../../ui';
@@ -10,7 +11,14 @@ import { CoverEye, DistancePicture, Pinhole, Pointing } from '../components/Illu
 import { Lead, Say } from '../components/Say';
 import { r1, snellen } from '../logic/acuity';
 import { encodeAcuity, type EyeAcuity } from '../logic/staircase';
-import { needsPinhole, triageDistance } from '../logic/triage';
+import {
+  CLOSER_DISTANCE_M,
+  closerStart,
+  combineCloser,
+  needsCloserRetest,
+  needsPinhole,
+  triageDistance,
+} from '../logic/triage';
 import { acuityText, distanceRows } from './format';
 import '../vision.css';
 
@@ -19,11 +27,14 @@ const EYES: Eye[] = ['right', 'left'];
 
 type Step =
   | { k: 'intro' }
+  | { k: 'age' }
   | { k: 'calibrate' }
   | { k: 'distance' }
   | { k: 'howto' }
   | { k: 'cover'; eye: Eye; pinhole: boolean }
-  | { k: 'test'; eye: Eye; pinhole: boolean }
+  | { k: 'test'; eye: Eye; pinhole: boolean; closer?: EyeAcuity }
+  /** Failed the largest letter, which was smaller than 6/60: offer a re-test at 1 m. */
+  | { k: 'closer'; eye: Eye; r: EyeAcuity }
   | { k: 'pinholeOffer'; eye: Eye }
   | { k: 'result' }
   | { k: 'stopped' };
@@ -37,6 +48,8 @@ export function buildDistanceResult(
   distanceM: number,
   cal: Calibration,
   age: number | undefined,
+  /** Some eye was re-tested at 1 m because the screen could not draw a 6/60 letter at the full distance. */
+  closer = false,
 ): TestResult {
   const calibrated = cal.method === 'card';
   const tri = triageDistance({ right: eyes.right, left: eyes.left, age, calibrated, pinhole });
@@ -46,6 +59,7 @@ export function buildDistanceResult(
     d: r1(distanceM),
     cal: calibrated ? 1 : 0,
   };
+  if (closer) metrics.m1 = 1;
   if (pinhole.right || pinhole.left) {
     metrics.ph = tri.advice.includes('advice.pinholeHelps') ? 1 : 0;
     if (pinhole.right) metrics.pr = encodeAcuity(pinhole.right);
@@ -62,6 +76,9 @@ export function buildDistanceResult(
   };
 }
 
+/** Tumbling-E testing works from about 3 years of age. */
+const validAge = (n: number) => Number.isInteger(n) && n >= 3 && n <= 110;
+
 /** Distance visual acuity with a helper: tumbling E at 2 or 3 m, right eye then left, optional pinhole. */
 export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   const t = useT('vision');
@@ -70,6 +87,11 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   const [distanceM, setDistanceM] = useState(2);
   const [eyes, setEyes] = useState<PerEye>({});
   const [pinhole, setPinhole] = useState<PerEye>({});
+  const [closerUsed, setCloserUsed] = useState(false);
+  // Children under 6 have a stricter pass line (6/9): ask instead of silently using the adult rule.
+  const [age, setAge] = useState<number | undefined>(person.age);
+  const [ageInput, setAgeInput] = useState('');
+  const afterAge = (): Step => (cal ? { k: 'distance' } : { k: 'calibrate' });
 
   const eyeName = (e: Eye) => t(`eye.${e}`);
   const pxPerMm = (cal ?? ESTIMATE).pxPerMm;
@@ -84,20 +106,32 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
     [],
   );
 
-  const onEyeDone = (eye: Eye, isPinhole: boolean, r: EyeAcuity) => {
-    if (isPinhole) {
-      setPinhole((p) => ({ ...p, [eye]: r }));
-      setStep(nextPinhole(eyes, eye));
-      return;
-    }
+  /** Store an open-eye result and move on (left eye, then pinhole offers, then the result). */
+  const acceptEye = (eye: Eye, r: EyeAcuity) => {
     const res = { ...eyes, [eye]: r };
     setEyes(res);
     setStep(eye === 'right' ? { k: 'cover', eye: 'left', pinhole: false } : nextPinhole(res));
   };
 
+  /** `atDistance` is set when `r` comes from the 1 m re-test of an eye that failed at the full distance. */
+  const onEyeDone = (eye: Eye, isPinhole: boolean, r: EyeAcuity, atDistance?: EyeAcuity) => {
+    if (isPinhole) {
+      setPinhole((p) => ({ ...p, [eye]: r }));
+      setStep(nextPinhole(eyes, eye));
+    } else if (atDistance) {
+      setCloserUsed(true);
+      acceptEye(eye, combineCloser(atDistance, r));
+    } else if (needsCloserRetest(r, distanceM)) {
+      setStep({ k: 'closer', eye, r });
+    } else {
+      acceptEye(eye, r);
+    }
+  };
+
   const restart = () => {
     setEyes({});
     setPinhole({});
+    setCloserUsed(false);
     setStep({ k: 'distance' });
   };
 
@@ -109,7 +143,7 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           title={t('title')}
           onBack={onExit}
           footer={
-            <Button block onClick={() => setStep(cal ? { k: 'distance' } : { k: 'calibrate' })}>
+            <Button block onClick={() => setStep(age === undefined ? { k: 'age' } : afterAge())}>
               {t('common:start')}
             </Button>
           }
@@ -133,6 +167,52 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
                 {t(isCard ? 'intro.measureAgain' : 'intro.measure')}
               </Button>
             </Callout>
+          )}
+        </Screen>
+      );
+    }
+
+    case 'age': {
+      const n = Number(ageInput);
+      const ok = ageInput !== '' && validAge(n);
+      return (
+        <Screen
+          title={t('age.title')}
+          onBack={() => setStep({ k: 'intro' })}
+          footer={
+            <Button
+              block
+              disabled={!ok}
+              onClick={() => {
+                setAge(n);
+                // kept on the person so later tests do not ask again
+                updatePerson({ age: n });
+                setStep(afterAge());
+              }}
+            >
+              {t('common:next')}
+            </Button>
+          }
+        >
+          <Lead text={t('age.lead')} />
+          <label className="vision-field">
+            <span>{t('age.label')}</span>
+            <input
+              className="vision-input"
+              type="number"
+              inputMode="numeric"
+              min={3}
+              max={110}
+              value={ageInput}
+              onChange={(e) => setAgeInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+              aria-invalid={ageInput !== '' && !ok}
+              autoFocus
+            />
+          </label>
+          {ageInput !== '' && !ok && (
+            <p className="vision-error" role="alert">
+              {t('age.invalid')}
+            </p>
           )}
         </Screen>
       );
@@ -233,6 +313,11 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           }
         >
           <Lead text={text} />
+          {closerUsed && (
+            <Callout tone="monitor" icon="📏">
+              {t('closer.back', { m: distanceM })}
+            </Callout>
+          )}
           <CoverEye covered={other} />
           {step.pinhole && <Pinhole />}
           <p className="vision-muted">{t('cover.tip')}</p>
@@ -241,26 +326,62 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
     }
 
     case 'test': {
-      const { eye, pinhole: isPinhole } = step;
+      const { eye, pinhole: isPinhole, closer } = step;
       const base = eyes[eye];
-      const start = isPinhole && base ? Math.min(1, base.logMAR) : 1;
-      const title = isPinhole ? `${eyeName(eye)} · ${t('pin.short')}` : eyeName(eye);
+      const start = closer
+        ? closerStart(closer.logMAR, distanceM)
+        : isPinhole && base
+          ? Math.min(1, base.logMAR)
+          : 1;
+      const title = closer
+        ? `${eyeName(eye)} · ${t('closer.short')}`
+        : isPinhole
+          ? `${eyeName(eye)} · ${t('pin.short')}`
+          : eyeName(eye);
       return (
         <ETest
-          key={`${eye}-${isPinhole}`}
+          key={`${eye}-${isPinhole}-${closer ? 'c' : ''}`}
           title={title}
-          distanceMm={distanceM * 1000}
+          distanceMm={(closer ? CLOSER_DISTANCE_M : distanceM) * 1000}
           pxPerMm={pxPerMm}
           start={start}
           mode="helper"
           sizeLabel={(l) => snellen(l)}
           progressText={(size, n) => t('test.progress', { eye: title, size, n })}
           hint={t('test.hint')}
-          onDone={(r) => onEyeDone(eye, isPinhole, r)}
+          onDone={(r) => onEyeDone(eye, isPinhole, r, closer)}
           onStop={() => setStep({ k: 'stopped' })}
         />
       );
     }
+
+    case 'closer':
+      return (
+        <Screen
+          title={t('closer.title')}
+          onBack={() => setStep({ k: 'cover', eye: step.eye, pinhole: false })}
+          footer={
+            <>
+              <Button block onClick={() => setStep({ k: 'test', eye: step.eye, pinhole: false, closer: step.r })}>
+                {t('closer.start')}
+              </Button>
+              <Button
+                block
+                variant="ghost"
+                size="md"
+                // keep the full-distance result ("worse than the largest letter shown")
+                onClick={() => acceptEye(step.eye, step.r)}
+              >
+                {t('common:skip')}
+              </Button>
+            </>
+          }
+        >
+          <Lead text={t('closer.lead')} speak={[t('closer.lead'), t('closer.how')].join(' ')} />
+          <DistancePicture metres={CLOSER_DISTANCE_M} />
+          <p>{t('closer.how')}</p>
+        </Screen>
+      );
 
     case 'pinholeOffer':
       return (
@@ -332,7 +453,8 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
         pinhole,
         distanceM,
         cal ?? ESTIMATE,
-        person.age,
+        age,
+        closerUsed,
       );
       return <DistanceResultScreen result={result} onDone={() => onComplete(result)} onRetry={restart} />;
     }

@@ -1,3 +1,4 @@
+import type { MetricFormatter } from '../../../core/types';
 import type { TFn } from '../../../i18n';
 import { nPoint } from '../logic/acuity';
 import { formatAdd } from '../logic/readingAdd';
@@ -18,24 +19,39 @@ export function nearCategory(e: EyeAcuity, t: TFn): string {
   return t(effectiveLogMAR(e) <= NEAR_N6 + 1e-6 ? 'near:cat.good' : 'near:cat.hard');
 }
 
+/** Near acuity as "N8"; reading-glasses power as "+2.25 D" (never rounded to one decimal); others: generic. */
+export const formatNearMetric: MetricFormatter = (key, value, _metrics, t) => {
+  if (key === 'nv' || key === 'nr') {
+    const e = decodeAcuity(value);
+    return e ? nearText(e, t) : undefined;
+  }
+  if (key === 'add') {
+    const add = Number(value);
+    return Number.isFinite(add) && add > 0 ? `${formatAdd(add)} D` : t('metric.add.0');
+  }
+  return undefined;
+};
+
 /** Rows + facts for the near result view, from stored metrics. */
 export function nearRows(
   m: Record<string, number | string>,
   t: TFn,
-): { rows: ScaleRow[]; facts: { k: string; v: string }[]; add: number } | null {
+): { rows: ScaleRow[]; facts: { k: string; v: string }[]; add: number | undefined } | null {
   const nv = decodeAcuity(m.nv);
   if (!nv) return null;
   const rows: ScaleRow[] = [{ label: t('near:res.nv'), value: nv, text: nearText(nv, t), category: nearCategory(nv, t) }];
   const nr = decodeAcuity(m.nr);
   if (nr) rows.push({ label: t('near:res.withReaders'), value: nr, text: nearText(nr, t), category: nearCategory(nr, t) });
-  const add = typeof m.add === 'number' ? m.add : Number(m.add) || 0;
+  // a missing metric (e.g. dropped from a size-limited QR referral) hides its fact instead of showing a default
+  const addN = m.add === undefined || m.add === '' ? NaN : Number(m.add);
+  const add = Number.isFinite(addN) ? addN : undefined;
   const fmt = (e: EyeAcuity) => (e.worse ? `>${e.logMAR.toFixed(1)}` : e.logMAR.toFixed(1));
-  const facts = [
-    { k: 'logMAR (40 cm)', v: nr ? `${fmt(nv)} → ${fmt(nr)}` : fmt(nv) },
-    { k: t('near:res.lens'), v: add > 0 ? formatAdd(add) : '—' },
-    { k: t('near:age.label'), v: m.age !== undefined ? String(m.age) : '—' },
-    { k: t('near:res.ownGlasses'), v: t(m.gl === 1 ? 'common:yes' : 'common:no') },
-    { k: t('vision:res.screen'), v: t(m.cal === 1 ? 'vision:res.calCard' : 'vision:res.calGuess') },
-  ];
+  const facts = [{ k: 'logMAR (40 cm)', v: nr ? `${fmt(nv)} → ${fmt(nr)}` : fmt(nv) }];
+  if (add !== undefined) facts.push({ k: t('near:res.lens'), v: add > 0 ? formatAdd(add) : '—' });
+  if (m.age !== undefined) facts.push({ k: t('near:age.label'), v: String(m.age) });
+  if (m.gl !== undefined) facts.push({ k: t('near:res.ownGlasses'), v: t(m.gl === 1 ? 'common:yes' : 'common:no') });
+  if (m.cal !== undefined) {
+    facts.push({ k: t('vision:res.screen'), v: t(m.cal === 1 ? 'vision:res.calCard' : 'vision:res.calGuess') });
+  }
   return { rows, facts, add };
 }

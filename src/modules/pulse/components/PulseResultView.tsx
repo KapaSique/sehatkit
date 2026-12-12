@@ -1,6 +1,5 @@
 import type { TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { heartRateRange } from '../logic/triage';
 import { Gauge } from './shared';
 import '../pulse.css';
 
@@ -27,30 +26,37 @@ export function PulseGauge({ bpm, lo, hi, mlo, mhi }: { bpm: number; lo: number;
   );
 }
 
+/** A value that may be missing (e.g. dropped from a size-limited QR referral): never replaced by a default. */
+const num = (v: unknown): number | undefined => {
+  if (v === undefined || v === '') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+};
+
 export function PulseResultView({ result }: { result: TestResult }) {
   const t = useT('pulse');
   const m = result.metrics;
   const p = result.summaryParams ?? {};
-  const fallback = heartRateRange();
-  const num = (v: unknown, d: number) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
-  const bpm = m.bpm === undefined ? null : Number(m.bpm);
+  const bpm = num(m.bpm);
+  const [lo, hi, mlo, mhi] = [num(p.lo), num(p.hi), num(p.mlo), num(p.mhi)];
+  const q = num(m.q);
+  const rest = num(m.rest);
+  const meta = [
+    q !== undefined ? t('rv.quality', { q }) : '',
+    rest !== undefined ? t(rest === 1 ? 'rv.rest' : 'rv.notRest') : '',
+  ].filter(Boolean);
   return (
     <div className="pulse-rv">
-      {bpm != null ? (
-        <PulseGauge
-          bpm={bpm}
-          lo={num(p.lo, fallback.passLo)}
-          hi={num(p.hi, fallback.passHi)}
-          mlo={num(p.mlo, fallback.monLo)}
-          mhi={num(p.mhi, fallback.monHi)}
-        />
-      ) : (
+      {bpm === undefined ? (
         <p className="pulse-rv__none">{t('rv.notDone')}</p>
+      ) : lo !== undefined && hi !== undefined && mlo !== undefined && mhi !== undefined ? (
+        <PulseGauge bpm={bpm} lo={lo} hi={hi} mlo={mlo} mhi={mhi} />
+      ) : (
+        // the normal range depends on age: without it, show the plain rate rather than adult zones
+        <p className="pulse-rv__meta">{t('gauge.value', { bpm })}</p>
       )}
-      {Number(m.irr) === 1 && <p className="pulse-rv__irr">〰️ {t('rv.irr')}</p>}
-      <p className="pulse-rv__meta">
-        {t('rv.quality', { q: num(m.q, 0) })} · {Number(m.rest) === 1 ? t('rv.rest') : t('rv.notRest')}
-      </p>
+      {num(m.irr) === 1 && <p className="pulse-rv__irr">〰️ {t('rv.irr')}</p>}
+      {meta.length > 0 && <p className="pulse-rv__meta">{meta.join(' · ')}</p>}
     </div>
   );
 }

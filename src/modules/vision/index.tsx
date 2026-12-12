@@ -2,6 +2,8 @@ import type { ScreeningModule } from '../../core/types';
 import { registerStrings } from '../../i18n';
 import { CalibrateScreen } from './calibrate/CalibrateScreen';
 import { DistanceScale, DistanceTest } from './distance/DistanceTest';
+import { formatDistanceMetric } from './distance/format';
+import { formatNearMetric } from './near/format';
 import { NearDetails, NearTest } from './near/NearTest';
 import { nearStrings } from './strings/near';
 import { visionStrings } from './strings/vision';
@@ -22,6 +24,8 @@ export const visionModule: ScreeningModule = {
   strings: visionStrings,
   Component: DistanceTest,
   ResultView: DistanceScale,
+  keyMetrics: ['r', 'l', 'ph'],
+  formatMetric: formatDistanceMetric,
 };
 
 /** Near vision at 40 cm + ready-made reading-glasses power. */
@@ -36,6 +40,8 @@ export const nearModule: ScreeningModule = {
   strings: nearStrings,
   Component: NearTest,
   ResultView: NearDetails,
+  keyMetrics: ['nv', 'add', 'nr'],
+  formatMetric: formatNearMetric,
 };
 
 /** Screen-size calibration UI: `{ onDone(): void; onCancel(): void }`. */

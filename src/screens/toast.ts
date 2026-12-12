@@ -6,14 +6,15 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 const toastListeners = new Set<() => void>();
 const emitToast = () => toastListeners.forEach((l) => l());
 
-export function toast(text: string): void {
+/** Show `text` in the polite live region for `ms` milliseconds (replaces any toast already showing). */
+export function toast(text: string, ms = 3200): void {
   toastText = text;
   emitToast();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toastText = '';
     emitToast();
-  }, 3200);
+  }, ms);
 }
 
 export function useToastText(): string {

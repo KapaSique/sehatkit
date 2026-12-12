@@ -201,10 +201,50 @@ describe('heart rate triage', () => {
     expect(triagePulse({ ...base, bpm: 130 }).status).toBe('refer');
   });
 
-  it('> 150 at rest with symptoms → urgent; symptoms with normal rate → refer', () => {
+  it('> 150 at rest with symptoms → urgent', () => {
     expect(triagePulse({ ...base, bpm: 160, symptoms: true }).status).toBe('urgent');
     expect(triagePulse({ ...base, bpm: 35, symptoms: true }).status).toBe('urgent');
-    expect(triagePulse({ ...base, bpm: 75, symptoms: true }).status).toBe('refer');
+  });
+
+  it('warning symptoms are urgent at ANY rate, with their own summary (never "normal at rest")', () => {
+    const normal = triagePulse({ ...base, bpm: 75, symptoms: true });
+    expect(normal.status).toBe('urgent');
+    expect(normal.summary).toBe('result.symptoms');
+    expect(normal.advice[0]).toBe('advice.urgentNow');
+    expect(normal.advice).not.toContain('advice.normal');
+    // slightly fast / slightly slow / not resting: still urgent, still the symptoms summary
+    for (const p of [{ bpm: 110 }, { bpm: 45 }, { bpm: 130, resting: false }]) {
+      const r = triagePulse({ ...base, ...p, symptoms: true });
+      expect(r.status).toBe('urgent');
+      expect(r.summary).toBe('result.symptoms');
+      expect(r.advice).not.toContain('advice.restAgain');
+    }
+    // refer-level rate + symptoms keeps the rate-specific summary
+    expect(triagePulse({ ...base, bpm: 160, symptoms: true }).summary).toBe('result.urgent');
+    // no usable reading at all: symptoms still urgent
+    const none = triagePulse({ ...base, bpm: null, symptoms: true });
+    expect(none.status).toBe('urgent');
+    expect(none.summary).toBe('result.symptoms');
+    expect(triagePulse({ ...base, bpm: 72, quality: 20, symptoms: true }).status).toBe('urgent');
+    expect(triagePulse({ ...base, bpm: null, quality: 40, irregular: true, symptoms: true }).summary).toBe('result.symptoms');
+  });
+
+  it('not at rest: refer far above the age-specific monitor limit (+30), monitor otherwise', () => {
+    // adult: monitor limit 120 → refer above 150
+    expect(triagePulse({ ...base, bpm: 150, resting: false }).status).toBe('monitor');
+    const r = triagePulse({ ...base, bpm: 151, resting: false });
+    expect(r.status).toBe('refer');
+    expect(r.summary).toBe('result.highNotResting');
+    expect(r.advice).toContain('advice.restAgain');
+    // child 1–5 y: monitor limit 150 → refer above 180
+    expect(triagePulse({ ...base, bpm: 175, resting: false, ageYears: 3 }).status).toBe('monitor');
+    expect(triagePulse({ ...base, bpm: 185, resting: false, ageYears: 3 }).status).toBe('refer');
+    // infant: monitor limit 170 → refer above 200
+    expect(triagePulse({ ...base, bpm: 195, resting: false, ageYears: 0.5 }).status).toBe('monitor');
+    expect(triagePulse({ ...base, bpm: 205, resting: false, ageYears: 0.5 }).status).toBe('refer');
+    // below the lower limit: refer with or without rest
+    expect(triagePulse({ ...base, bpm: 38, resting: false }).status).toBe('refer');
+    expect(triagePulse({ ...base, bpm: 75, resting: false }).status).toBe('pass');
   });
 
   it('fast rate without rest → monitor and re-measure', () => {

@@ -21,20 +21,23 @@ const meterPct = (spl: number) => Math.max(0, Math.min(100, ((spl - 30) / 50) * 
 export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) => void; onBack: () => void }) {
   const t = useT('hearing');
   const [state, setState] = useState<State>({ kind: 'idle' });
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
+  // Leaving the screen mid-measurement stops it and releases the microphone at once.
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
 
   const measure = async () => {
+    abort.current?.abort();
+    const ctrl = new AbortController();
+    abort.current = ctrl;
     setState({ kind: 'measuring', spl: 30, fraction: 0 });
-    const r = await measureAmbientNoise(3000, (spl, fraction) => {
-      if (alive.current) setState({ kind: 'measuring', spl, fraction });
-    });
-    if (!alive.current) return;
+    const r = await measureAmbientNoise(
+      3000,
+      (spl, fraction) => {
+        if (!ctrl.signal.aborted) setState({ kind: 'measuring', spl, fraction });
+      },
+      ctrl.signal,
+    );
+    if (ctrl.signal.aborted) return;
     setState(r.ok ? { kind: 'done', spl: r.spl, level: classifyNoise(r.spl) } : { kind: 'unavailable' });
   };
 

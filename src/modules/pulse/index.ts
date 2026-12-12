@@ -15,4 +15,5 @@ export const pulseModule: ScreeningModule = {
   strings,
   Component: PulseTest,
   ResultView: PulseResultView,
+  keyMetrics: ['bpm', 'irr', 'rest'],
 };

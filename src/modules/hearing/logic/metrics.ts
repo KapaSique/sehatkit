@@ -15,7 +15,7 @@
  *   rf   red flags answered yes: s sudden · p pain/discharge/fever · t one-sided ringing · d dizziness · '0' none
  *   nz   estimated room noise, dB SPL (only if measured)
  */
-import type { TestResult } from '../../../core/types';
+import type { MetricFormatter, TestResult } from '../../../core/types';
 import { AUDIOGRAM_FREQS, QUICK_FREQS } from './constants';
 import { gradeIndex } from './grading';
 import type { EarThresholds } from './procedure';
@@ -86,6 +86,14 @@ export function buildMetrics(o: HearingOutcome, tr: HearingTriage): Record<strin
   if (o.noiseSpl != null && Number.isFinite(o.noiseSpl)) base.nz = Math.round(o.noiseSpl);
   return base;
 }
+
+/** Per-ear value in words: quick screen = beeps heard of 3, full check = estimated PTA in dB HL. */
+export const formatHearingMetric: MetricFormatter = (key, value, m, t) => {
+  if (key !== 'r' && key !== 'l') return undefined;
+  if (m.m === 'q') return t('metric.heard', { n: value, total: QUICK_FREQS.length });
+  if (m.m === 'f') return t('metric.db', { v: value });
+  return undefined;
+};
 
 /** Turn a finished test into the shared TestResult (plus the detailed triage for the module's own result screen). */
 export function buildHearingResult(o: HearingOutcome, now = Date.now()): { result: TestResult; triage: HearingTriage } {

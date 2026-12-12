@@ -188,6 +188,16 @@ const en: Dict = {
     'Protect your ears: keep earphone volume below 60%, take breaks, and stay away from very loud noise.',
   'adv.recheck': 'Check your hearing again in a year, or sooner if you notice a change.',
   'adv.estimate': 'This is a screening, not a diagnosis.',
+  'test.interrupted': 'Sound was interrupted',
+  'test.interruptedLead': 'Sound was interrupted — tap to continue. The last beep will be played again.',
+  'metric.m': 'Test',
+  'metric.m.q': 'quick',
+  'metric.m.f': 'full',
+  'metric.m.n': 'no sound heard',
+  'metric.r': 'Right ear',
+  'metric.l': 'Left ear',
+  'metric.heard': 'heard {n} of {total}',
+  'metric.db': '{v} dB',
 };
 
 const es: Dict = {
@@ -360,6 +370,16 @@ const es: Dict = {
     'Cuida tus oídos: usa los auriculares por debajo del 60% del volumen, haz pausas y aléjate del ruido muy fuerte.',
   'adv.recheck': 'Vuelve a revisar tu audición en un año, o antes si notas un cambio.',
   'adv.estimate': 'Esto es una prueba de detección, no un diagnóstico.',
+  'test.interrupted': 'El sonido se interrumpió',
+  'test.interruptedLead': 'El sonido se interrumpió — toca para continuar. El último pitido se repetirá.',
+  'metric.m': 'Prueba',
+  'metric.m.q': 'rápida',
+  'metric.m.f': 'completa',
+  'metric.m.n': 'no oyó ningún sonido',
+  'metric.r': 'Oído derecho',
+  'metric.l': 'Oído izquierdo',
+  'metric.heard': 'oyó {n} de {total}',
+  'metric.db': '{v} dB',
 };
 
 const fr: Dict = {
@@ -535,6 +555,16 @@ const fr: Dict = {
     'Protégez vos oreilles : gardez le volume des écouteurs sous 60 %, faites des pauses et évitez les bruits très forts.',
   'adv.recheck': "Refaites un test d'audition dans un an, ou avant si vous remarquez un changement.",
   'adv.estimate': 'Ceci est un dépistage, pas un diagnostic.',
+  'test.interrupted': 'Le son a été interrompu',
+  'test.interruptedLead': 'Le son a été interrompu — touchez pour continuer. Le dernier bip sera rejoué.',
+  'metric.m': 'Test',
+  'metric.m.q': 'rapide',
+  'metric.m.f': 'complet',
+  'metric.m.n': 'aucun son entendu',
+  'metric.r': 'Oreille droite',
+  'metric.l': 'Oreille gauche',
+  'metric.heard': '{n} entendus sur {total}',
+  'metric.db': '{v} dB',
 };
 
 const ar: Dict = {
@@ -702,6 +732,16 @@ const ar: Dict = {
   'adv.safeListening': 'احمِ أذنيك: أبقِ صوت السماعات أقل من 60٪، وخذ فترات راحة، وابتعد عن الضجيج العالي جدًا.',
   'adv.recheck': 'افحص سمعك مرة أخرى بعد سنة، أو قبل ذلك إذا لاحظت تغيرًا.',
   'adv.estimate': 'هذا فحص مبدئي، وليس تشخيصًا.',
+  'test.interrupted': 'انقطع الصوت',
+  'test.interruptedLead': 'انقطع الصوت — اضغط للمتابعة. سيُعاد تشغيل آخر صفارة.',
+  'metric.m': 'الفحص',
+  'metric.m.q': 'سريع',
+  'metric.m.f': 'كامل',
+  'metric.m.n': 'لم يُسمع أي صوت',
+  'metric.r': 'الأذن اليمنى',
+  'metric.l': 'الأذن اليسرى',
+  'metric.heard': 'سُمع {n} من {total}',
+  'metric.db': '{v} dB',
 };
 
 const ur: Dict = {
@@ -871,6 +911,16 @@ const ur: Dict = {
   'adv.safeListening': 'اپنے کانوں کی حفاظت کریں: ائرفون کی آواز 60٪ سے کم رکھیں، وقفے لیں، اور بہت تیز شور سے دور رہیں۔',
   'adv.recheck': 'ایک سال بعد دوبارہ سماعت چیک کریں، یا اس سے پہلے اگر کوئی تبدیلی محسوس ہو۔',
   'adv.estimate': 'یہ اسکریننگ ہے، تشخیص نہیں۔',
+  'test.interrupted': 'آواز رک گئی',
+  'test.interruptedLead': 'آواز رک گئی — جاری رکھنے کے لیے ٹیپ کریں۔ آخری بیپ دوبارہ بجے گی۔',
+  'metric.m': 'ٹیسٹ',
+  'metric.m.q': 'فوری',
+  'metric.m.f': 'مکمل',
+  'metric.m.n': 'کوئی آواز نہیں سنی',
+  'metric.r': 'دایاں کان',
+  'metric.l': 'بایاں کان',
+  'metric.heard': '{total} میں سے {n} سنیں',
+  'metric.db': '{v} dB',
 };
 
 const hi: Dict = {
@@ -1040,6 +1090,16 @@ const hi: Dict = {
   'adv.safeListening': 'अपने कानों को बचाएँ: ईयरफ़ोन की आवाज़ 60% से कम रखें, बीच में आराम दें, और बहुत तेज़ शोर से दूर रहें।',
   'adv.recheck': 'एक साल बाद फिर से सुनने की जाँच करें, या पहले अगर कोई बदलाव लगे।',
   'adv.estimate': 'यह स्क्रीनिंग है, निदान नहीं।',
+  'test.interrupted': 'आवाज़ रुक गई',
+  'test.interruptedLead': 'आवाज़ रुक गई — जारी रखने के लिए टैप करें। आख़िरी बीप फिर से बजेगी।',
+  'metric.m': 'जाँच',
+  'metric.m.q': 'जल्दी',
+  'metric.m.f': 'पूरी',
+  'metric.m.n': 'कोई आवाज़ नहीं सुनी',
+  'metric.r': 'दायाँ कान',
+  'metric.l': 'बायाँ कान',
+  'metric.heard': '{total} में से {n} सुनीं',
+  'metric.db': '{v} dB',
 };
 
 const sw: Dict = {
@@ -1211,6 +1271,16 @@ const sw: Dict = {
     'Linda masikio yako: weka sauti ya vipokea sauti chini ya 60%, pumzika mara kwa mara, na kaa mbali na kelele kubwa sana.',
   'adv.recheck': 'Pima usikivu wako tena baada ya mwaka mmoja, au mapema ukiona mabadiliko.',
   'adv.estimate': 'Huu ni uchunguzi wa awali, si utambuzi wa ugonjwa.',
+  'test.interrupted': 'Sauti ilikatika',
+  'test.interruptedLead': 'Sauti ilikatika — gusa ili kuendelea. Mlio wa mwisho utachezwa tena.',
+  'metric.m': 'Kipimo',
+  'metric.m.q': 'cha haraka',
+  'metric.m.f': 'kamili',
+  'metric.m.n': 'hakuna sauti iliyosikika',
+  'metric.r': 'Sikio la kulia',
+  'metric.l': 'Sikio la kushoto',
+  'metric.heard': 'alisikia {n} kati ya {total}',
+  'metric.db': '{v} dB',
 };
 
 export const hearingStrings: Strings = { en, ur, hi, ar, es, fr, sw };
