@@ -1,0 +1,610 @@
+/* Vision & near-vision modules (classes prefixed vision-). Theme colours via variables; the optotype area is
+   deliberately literal black-on-white (physically meaningful contrast). */
+
+.vision-lead {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.vision-lead__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vision-lead__text p {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 550;
+}
+
+.vision-muted {
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.vision-tech {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.vision-h2 {
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+}
+
+.vision-emoji {
+  font-size: 3.5rem;
+  text-align: center;
+  line-height: 1;
+}
+
+/* ---------- Illustrations ---------- */
+.vision-ill {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin-inline: auto;
+  color: var(--ink);
+}
+
+.vision-ill .ill-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vision-ill .ill-thin {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.vision-ill .ill-dash {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.vision-ill .ill-paper {
+  fill: var(--surface);
+}
+
+.vision-ill .ill-skin {
+  fill: var(--accent-soft);
+}
+
+.vision-ill .ill-brand {
+  fill: var(--brand);
+}
+
+.vision-ill .ill-accent {
+  fill: var(--accent);
+}
+
+.vision-ill .ill-soft,
+.vision-ill .ill-soft-fill {
+  fill: var(--brand-soft);
+  stroke: var(--brand);
+  stroke-width: 1.5;
+}
+
+.vision-ill .ill-ink {
+  fill: var(--ink);
+}
+
+.vision-ill .ill-card {
+  fill: var(--brand-soft);
+  stroke: var(--brand);
+  stroke-width: 2.5;
+}
+
+.vision-ill .ill-arrow {
+  stroke: var(--brand);
+}
+
+.vision-ill .ill-eface {
+  fill: #fff;
+}
+
+.vision-ill .ill-ebar {
+  fill: #000;
+}
+
+.vision-ill text {
+  fill: var(--ink);
+  font: 700 15px var(--font);
+}
+
+.vision-ill .ill-big {
+  font-size: 22px;
+}
+
+/* ---------- Choice of distance ---------- */
+.vision-options {
+  display: grid;
+  gap: 10px;
+}
+
+.vision-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 12px 16px;
+  text-align: start;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.vision-option strong {
+  font-size: 1.15rem;
+}
+
+.vision-option span {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.vision-option--on {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.vision-option--on strong::before {
+  content: '✓ ';
+  color: var(--brand);
+}
+
+/* ---------- Test ---------- */
+.vision-test__status {
+  margin: 0;
+  font-weight: 650;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.vision-test__hint {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.vision-ebox {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #000;
+  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.vision-ebox--blank .vision-optotype {
+  visibility: hidden;
+}
+
+.vision-optotype {
+  display: block;
+  shape-rendering: geometricPrecision;
+}
+
+.vision-test__pad--self {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.vision-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    '. up .'
+    'left mid right'
+    '. down .';
+  gap: 10px;
+  max-width: 360px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.vision-pad__btn {
+  display: grid;
+  place-items: center;
+  min-height: 68px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--brand);
+  background: var(--surface);
+  color: var(--brand);
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.vision-pad__btn:active:not(:disabled) {
+  transform: scale(0.95);
+  background: var(--brand-soft);
+}
+
+.vision-pad__btn:disabled {
+  opacity: 0.55;
+}
+
+.vision-pad__btn--up {
+  grid-area: up;
+}
+
+.vision-pad__btn--down {
+  grid-area: down;
+}
+
+.vision-pad__btn--left {
+  grid-area: left;
+}
+
+.vision-pad__btn--right {
+  grid-area: right;
+}
+
+.vision-pad__mid {
+  grid-area: mid;
+  border-color: var(--line);
+  color: var(--ink-2);
+  gap: 0;
+  padding: 4px;
+}
+
+.vision-pad__q {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.vision-pad__midlabel {
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ---------- Calibration ---------- */
+.vision-cal__stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  margin-inline: -16px;
+}
+
+.vision-cal__card {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+.vision-cal__card::before,
+.vision-cal__card::after {
+  content: '';
+  position: absolute;
+  left: -100vw;
+  right: -100vw;
+  height: 0;
+  border-top: 2px dashed var(--brand);
+}
+
+.vision-cal__card::before {
+  top: -2px;
+}
+
+.vision-cal__card::after {
+  bottom: -2px;
+}
+
+.vision-cal__chip {
+  position: absolute;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.vision-cal__line {
+  position: absolute;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  opacity: 0.5;
+}
+
+.vision-cal__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vision-cal__fine {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 2px solid var(--brand);
+  background: var(--surface);
+  color: var(--brand);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vision-cal__range {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--brand);
+}
+
+/* ---------- Near ---------- */
+.vision-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 650;
+}
+
+.vision-input {
+  font: inherit;
+  font-size: 2rem;
+  font-weight: 700;
+  min-height: 64px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  max-width: 200px;
+}
+
+.vision-input:focus-visible {
+  border-color: var(--brand);
+}
+
+.vision-error {
+  color: var(--urgent);
+  font-weight: 650;
+  margin: 0;
+}
+
+.vision-readbox {
+  background: #fff;
+  color: #000;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line);
+  padding: 16px;
+}
+
+.vision-readbox p {
+  margin: 0;
+  line-height: 1.35;
+  font-family: var(--font);
+}
+
+.vision-lens {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vision-lens__badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 6px var(--surface), 0 0 0 8px var(--brand);
+}
+
+.vision-lens__label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.vision-lens__text {
+  margin: 0;
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+
+/* ---------- Result ---------- */
+.vision-result__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.vision-result__summary {
+  margin: 12px 0 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.vision-advice {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vision-facts {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+}
+
+.vision-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.vision-facts dt {
+  color: var(--ink-2);
+}
+
+.vision-facts dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Acuity scale ---------- */
+.vision-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vision-scale__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.vision-scale__label {
+  font-weight: 650;
+}
+
+.vision-scale__value {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vision-scale__cat {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.vision-scale__track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: visible;
+  border: 1px solid var(--line);
+}
+
+.vision-scale__band {
+  display: block;
+  height: 100%;
+}
+
+.vision-scale__band:first-child {
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+}
+
+.vision-scale__band:nth-last-child(2) {
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+
+.vision-scale__band--pass {
+  background: var(--pass-soft);
+  border-inline-end: 1px solid var(--pass);
+}
+
+.vision-scale__band--monitor {
+  background: var(--monitor-soft);
+  border-inline-end: 1px solid var(--monitor);
+}
+
+.vision-scale__band--refer {
+  background: var(--refer-soft);
+  border-inline-end: 1px solid var(--refer);
+}
+
+.vision-scale__band--urgent {
+  background: var(--urgent-soft);
+}
+
+.vision-scale__marker {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: -11px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.vision-scale__axis {
+  position: relative;
+  height: 1.3em;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.vision-scale__tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+[dir='rtl'] .vision-scale__tick {
+  transform: translateX(50%);
+}
+
+.vision-scale__tick::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  height: 6px;
+  border-left: 1px solid var(--ink-3);
+}
+
+.vision-scale__ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  margin-top: -6px;
+}
