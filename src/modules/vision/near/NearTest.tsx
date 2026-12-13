@@ -1,14 +1,23 @@
 import { useState } from 'react';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { CircleAlert, CircleCheck, CreditCard, Earth, Glasses, Hand, Lightbulb, RotateCcw, Sun, TriangleAlert, UserRound } from 'lucide-react';
 import { type Calibration, ESTIMATE, getCalibration } from '../../../core/calibration';
 import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge, Steps } from '../../../ui';
+import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
+import { InkTheme } from '../../../ui/theme';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
 import { AcuityScale } from '../components/AcuityScale';
 import { ETest } from '../components/ETest';
 import { Forearm, Readers } from '../components/Illustrations';
-import { Lead, Say } from '../components/Say';
+import { AdviceList, Disclaimer, IconSteps, Note, Verdict } from '../components/Parts';
+import { Lead } from '../components/Say';
 import { EPS, nPoint, nPointFontPx, r1 } from '../logic/acuity';
 import { estimateReadingAdd, formatAdd } from '../logic/readingAdd';
 import { encodeAcuity, type EyeAcuity } from '../logic/staircase';
@@ -63,6 +72,8 @@ export function buildNearResult(
 
 const validAge = (n: number) => Number.isInteger(n) && n >= 5 && n <= 110;
 
+const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
+
 /** Near vision self-test at 40 cm with ready-made readers estimate. */
 export function NearTest({ person, onComplete, onExit }: ModuleProps) {
   const t = useT('near');
@@ -101,14 +112,18 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
             </Button>
           }
         >
-          <Lead text={t('intro.lead')} speak={[t('intro.lead'), t('intro.impact'), t('intro.self')].join(' ')} />
+          <Lead hasOrb text={t('intro.lead')} speak={[t('intro.lead'), t('intro.impact'), t('intro.self')].join(' ')} />
           <Readers />
-          <Callout icon="🌍">{t('intro.impact')}</Callout>
-          <Steps
+          <Callout icon={<Earth {...glyph} />}>
+            <Text display="block" textWrap="pretty">
+              {t('intro.impact')}
+            </Text>
+          </Callout>
+          <IconSteps
             items={[
-              { icon: '🙋', text: t('intro.self') },
-              { icon: '💳', text: t('common:need.card') },
-              { icon: '💡', text: t('common:need.light') },
+              { icon: UserRound, text: t('intro.self') },
+              { icon: CreditCard, text: t('common:need.card') },
+              { icon: Sun, text: t('common:need.light') },
             ]}
           />
         </Screen>
@@ -136,9 +151,11 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
             </Button>
           }
         >
-          <Lead text={t('age.lead')} />
+          <Lead hasOrb text={t('age.lead')} />
           <label className="vision-field">
-            <span>{t('age.label')}</span>
+            <Text type="label" weight="semibold">
+              {t('age.label')}
+            </Text>
             <input
               className="vision-input"
               type="number"
@@ -153,7 +170,8 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
           </label>
           {ageInput !== '' && !ok && (
             <p className="vision-error" role="alert">
-              {t('age.invalid')}
+              <CircleAlert size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{t('age.invalid')}</span>
             </p>
           )}
         </Screen>
@@ -163,10 +181,8 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
     case 'glasses':
       return (
         <Screen title={t('glasses.title')} onBack={() => setStep(person.age === undefined ? 'age' : 'intro')}>
-          <Lead text={t('glasses.q')} />
-          <span className="vision-emoji" aria-hidden="true">
-            👓
-          </span>
+          <Lead hasOrb text={t('glasses.q')} />
+          <Readers />
           <ChoiceGrid
             options={[
               { value: 'yes', label: t('common:yes') },
@@ -200,25 +216,35 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
           }
         >
           <Lead
+            hasOrb
             text={t('hold.lead')}
             speak={[t('hold.lead'), glasses ? t('glasses.on') : '', t('hold.light'), t('hold.answer')].join(' ')}
           />
           <Forearm />
-          <Steps
+          <IconSteps
             items={[
-              { icon: '💪', text: t('hold.lead') },
-              { icon: '💳', text: t('hold.card') },
-              { icon: '💡', text: t('hold.light') },
-              { icon: '👆', text: t('hold.answer') },
+              { icon: CreditCard, text: t('hold.card') },
+              { icon: Lightbulb, text: t('hold.light') },
+              { icon: Hand, text: t('hold.answer') },
             ]}
           />
-          {glasses && <Callout icon="👓">{t('glasses.on')}</Callout>}
+          {glasses && (
+            <Callout icon={<Glasses {...glyph} />}>
+              <Text display="block" textWrap="pretty">
+                {t('glasses.on')}
+              </Text>
+            </Callout>
+          )}
           {cal?.method !== 'card' && (
-            <Callout tone="monitor" icon="!">
-              <p>{t('vision:intro.calEstimate')}</p>
-              <Button variant="secondary" size="md" onClick={() => setStep('calibrate')}>
-                {t('vision:intro.measure')}
-              </Button>
+            <Callout tone="monitor" icon={<TriangleAlert {...glyph} />}>
+              <Text display="block" textWrap="pretty">
+                {t('vision:intro.calEstimate')}
+              </Text>
+              <span className="vision-callout__action">
+                <Button variant="secondary" size="md" onClick={() => setStep('calibrate')}>
+                  {t('vision:intro.measure')}
+                </Button>
+              </span>
             </Callout>
           )}
         </Screen>
@@ -274,9 +300,9 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
           <div className="vision-readbox">
             <p style={{ fontSize: `${fontPx}px` }}>{t('read.sentence')}</p>
           </div>
-          <p className="vision-muted vision-tech">
+          <Text type="supporting" color="secondary" hasTabularNumbers display="block" className="vision-tech">
             <bdi>N{n}</bdi>
-          </p>
+          </Text>
           <ChoiceGrid
             columns={1}
             options={[
@@ -302,9 +328,9 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
             </Button>
           }
         >
-          <Lead text={t('readers.lead', { p })} />
+          <Lead hasOrb text={t('readers.lead', { p })} />
           <Readers label={p} />
-          <p className="vision-muted">{t('readers.tip')}</p>
+          <Note icon={Glasses}>{t('readers.tip')}</Note>
         </Screen>
       );
     }
@@ -333,8 +359,10 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
             </>
           }
         >
-          <Lead text={t('vision:stopped.lead')} />
-          <StatusBadge status="inconclusive" />
+          <Lead hasOrb text={t('vision:stopped.lead')} />
+          <span className="vision-badge-row">
+            <StatusBadge status="inconclusive" />
+          </span>
         </Screen>
       );
     }
@@ -375,72 +403,88 @@ function NearResultScreen({
       footer={
         <>
           {onTryReaders && (
-            <Button block variant="secondary" icon="👓" onClick={onTryReaders}>
+            <Button block variant="secondary" icon={<Glasses {...glyph} />} onClick={onTryReaders}>
               {t('res.tryReaders')}
             </Button>
           )}
           <Button block onClick={onDone}>
             {t('common:done')}
           </Button>
-          <Button block variant="ghost" size="md" onClick={onRetry}>
+          <Button block variant="ghost" size="md" icon={<RotateCcw className="sk-flip" {...glyph} />} onClick={onRetry}>
             {t('common:retry')}
           </Button>
         </>
       }
     >
-      <Card tone={result.status}>
-        <div className="vision-result__head">
-          <StatusBadge status={result.status} />
-          <Say text={[summary, ...advice].join(' ')} />
-        </div>
-        <p className="vision-result__summary">{summary}</p>
-      </Card>
-      <NearDetails result={result} />
-      <ul className="vision-advice">
-        {advice.map((a) => (
-          <li key={a}>{a}</li>
-        ))}
-      </ul>
-      <p className="vision-muted">{t('common:disclaimer')}</p>
+      <Verdict status={result.status} summary={summary} speak={[summary, ...advice].join(' ')} />
+      <NearDetails result={result} hero />
+      <AdviceList items={advice} />
+      <Disclaimer />
     </Screen>
   );
 }
 
-/** Lens badge + scale + facts (also the module's ResultView). */
-export function NearDetails({ result }: { result: TestResult }) {
+/** The suggested reading-glasses power, set like a prescription: label, the big dioptre figure, one line. */
+function LensFigure({ p }: { p: string }) {
+  const t = useT('near');
+  return (
+    <Card tone="brand" className="vision-lens">
+      <HStack gap={4} vAlign="center" wrap="wrap" className="vision-lens__row">
+        <VStack gap={1} className="vision-lens__copy">
+          <Text type="label" color="secondary" weight="semibold">
+            {t('res.lens')}
+          </Text>
+          <Text type="display-1" color="accent" hasTabularNumbers display="block" className="vision-lens__value">
+            <bdi>{p}</bdi>
+            <span className="vision-lens__unit">D</span>
+          </Text>
+          <Text display="block" textWrap="pretty" className="vision-lens__text">
+            {t('res.addLead', { p })}
+          </Text>
+        </VStack>
+        <span className="vision-lens__art">
+          <Readers label={p} />
+        </span>
+      </HStack>
+    </Card>
+  );
+}
+
+/**
+ * Lens figure + scale + facts (also the module's ResultView). `hero` sets the lens figure on the ink surface
+ * (the result screen); as a ResultView it stays on the page's own surface and renders no outer card.
+ */
+export function NearDetails({ result, hero }: { result: TestResult; hero?: boolean }) {
   const t = useT('near');
   const data = nearRows(result.metrics, t);
   if (!data) return null;
   const add = data.add ?? 0;
   const p = formatAdd(add);
+  const showLens = add > 0 && result.status !== 'inconclusive';
+  const body = (
+    <VStack gap={4} className="vision-report__body">
+      <Heading level={2} className="vision-section">
+        {t('res.scale')}
+      </Heading>
+      <AcuityScale kind="near" rows={data.rows} />
+      <MetadataList className="vision-facts">
+        {data.facts.map((f) => (
+          <MetadataListItem key={f.k} label={f.k}>
+            <bdi>{f.v}</bdi>
+          </MetadataListItem>
+        ))}
+      </MetadataList>
+    </VStack>
+  );
   return (
     <>
-      {add > 0 && result.status !== 'inconclusive' && (
-        <Card tone="brand" className="vision-lens">
-          <div className="vision-lens__badge" aria-hidden="true">
-            <bdi>{p}</bdi>
-          </div>
-          <div>
-            <p className="vision-lens__label">{t('res.lens')}</p>
-            <p className="vision-lens__text">{t('res.addLead', { p })}</p>
-          </div>
-        </Card>
+      {showLens && (hero ? <InkTheme>{<LensFigure p={p} />}</InkTheme> : <LensFigure p={p} />)}
+      {data.add === 0 && result.status === 'pass' && (
+        <Callout tone="pass" icon={<CircleCheck {...glyph} />}>
+          <Text display="block">{t('res.noAdd')}</Text>
+        </Callout>
       )}
-      {data.add === 0 && result.status === 'pass' && <Callout tone="pass" icon="✓">{t('res.noAdd')}</Callout>}
-      <Card>
-        <h2 className="vision-h2">{t('res.scale')}</h2>
-        <AcuityScale kind="near" rows={data.rows} />
-        <dl className="vision-facts">
-          {data.facts.map((f) => (
-            <div key={f.k}>
-              <dt>{f.k}</dt>
-              <dd>
-                <bdi>{f.v}</bdi>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Card>
+      {hero ? <Card className="vision-report">{body}</Card> : body}
     </>
   );
 }

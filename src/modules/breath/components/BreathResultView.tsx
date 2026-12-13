@@ -1,5 +1,7 @@
+import { TriangleAlert } from 'lucide-react';
 import type { TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
+import { STROKE } from '../../../ui/icons';
 import { Gauge } from '../../pulse/components/shared';
 import { ageLabel } from '../format';
 import { BORDERLINE, fastThreshold, isUnder5, slowThreshold } from '../logic/triage';
@@ -43,7 +45,12 @@ export function BreathResultView({ result }: { result: TestResult }) {
   const showMode = mode === 't' || mode === 'a';
   return (
     <div className="breath-rv">
-      {result.metrics.ds === 1 && <p className="breath-rv__danger">⚠️ {t('rv.danger')}</p>}
+      {result.metrics.ds === 1 && (
+        <p className="breath-rv__danger">
+          <TriangleAlert size={18} strokeWidth={STROKE} aria-hidden="true" />
+          {t('rv.danger')}
+        </p>
+      )}
       {/* the zones depend on age: without it only the plain rate is shown */}
       {br !== undefined && am !== undefined && <BreathGauge rate={br} ageMonths={am} />}
       {br !== undefined && am === undefined && <p className="breath-rv__meta">{t('gauge.value', { rate: br })}</p>}

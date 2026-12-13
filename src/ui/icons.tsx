@@ -1,15 +1,16 @@
 import {
   BookOpen,
   Camera,
-  CircleAlert,
   CircleCheck,
-  CircleHelp,
   Clock,
   CreditCard,
   Ear,
+  Eye,
   Headphones,
   HeartPulse,
+  OctagonAlert,
   Palette,
+  RotateCcw,
   ScanEye,
   Sun,
   TriangleAlert,
@@ -32,16 +33,6 @@ export const MODULE_ICON: Record<TestId, LucideIcon> = {
   pulse: HeartPulse,
 };
 
-/** Astryx colour family per check: a quiet tint behind its icon, so the six checks are told apart at a glance. */
-export const MODULE_TINT: Record<TestId, 'teal' | 'cyan' | 'orange' | 'purple' | 'blue' | 'red'> = {
-  vision: 'teal',
-  near: 'cyan',
-  hearing: 'orange',
-  color: 'purple',
-  breath: 'blue',
-  pulse: 'red',
-};
-
 export const NEED_ICON: Record<Need, LucideIcon> = {
   headphones: Headphones,
   camera: Camera,
@@ -53,12 +44,13 @@ export const NEED_ICON: Record<Need, LucideIcon> = {
 
 export const TIME_ICON = Clock;
 
+/** One shape per status (with its word and colour): check · eye · triangle · octagon · redo. */
 export const STATUS_ICON: Record<Status, LucideIcon> = {
   pass: CircleCheck,
-  monitor: CircleHelp,
+  monitor: Eye,
   refer: TriangleAlert,
-  urgent: CircleAlert,
-  inconclusive: CircleHelp,
+  urgent: OctagonAlert,
+  inconclusive: RotateCcw,
 };
 
 /** Astryx Token colour for each screening status. */

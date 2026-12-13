@@ -1,0 +1,611 @@
+/* Results, the referral slip ("ticket") and the referral viewer. Flat paper and ink, tokens only, so high contrast
+   and large text follow. Status is always colour + icon + word (the shared StatusBadge stamp); the tones below use the
+   same IMCI scheme for the larger surfaces: urgent solid red · refer solid saffron · monitor saffron tint ·
+   pass green outline · inconclusive grey dashed. */
+@layer app {
+  /* ---------- status tone for large surfaces (verdict, slip header) ---------- */
+  .sk-tone--urgent {
+    --tone-fill: var(--color-error);
+    --tone-ink: var(--color-on-error);
+    --tone-line: var(--color-error);
+    --tone-style: solid;
+  }
+  .sk-tone--refer {
+    --tone-fill: var(--color-warning);
+    --tone-ink: var(--color-on-warning);
+    --tone-line: var(--color-warning);
+    --tone-style: solid;
+  }
+  .sk-tone--monitor {
+    --tone-fill: var(--color-warning-muted);
+    --tone-ink: var(--color-on-warning-muted);
+    --tone-line: var(--color-border-warning, var(--color-warning));
+    --tone-style: solid;
+  }
+  .sk-tone--pass {
+    --tone-fill: var(--color-background-card);
+    --tone-ink: var(--color-text-success);
+    --tone-line: var(--color-success);
+    --tone-style: solid;
+  }
+  .sk-tone--inconclusive {
+    --tone-fill: var(--color-background-card);
+    --tone-ink: var(--color-text-primary);
+    --tone-line: var(--color-border-control, var(--color-border-emphasized));
+    --tone-style: dashed;
+  }
+
+  /* one glyph treatment for every check: ink on the muted paper tone */
+  .sk-glyph {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-element);
+    background: var(--color-background-muted);
+    color: var(--color-icon-primary);
+  }
+  :root[data-contrast='high'] .sk-glyph {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .sk-num {
+    font-family: var(--font-family-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sk-masthead {
+    min-width: 0;
+  }
+
+  /* ---------- overall verdict: the heading is the action, in the status colour ---------- */
+  .sk-verdict {
+    overflow: hidden;
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
+  }
+  .sk-verdict__band {
+    padding: var(--spacing-4) var(--spacing-5);
+    background: var(--tone-fill);
+    color: var(--tone-ink);
+  }
+  /* outlined tones (pass, inconclusive) draw their line round the whole verdict instead of filling the band */
+  .sk-verdict.sk-tone--pass,
+  .sk-verdict.sk-tone--inconclusive {
+    border: 2px var(--tone-style) var(--tone-line);
+  }
+  .sk-verdict.sk-tone--pass .sk-verdict__body,
+  .sk-verdict.sk-tone--inconclusive .sk-verdict__body {
+    border-block-start: 1px solid var(--color-border);
+  }
+  .sk-verdict__band :is(h1, h2, h3, span, p) {
+    color: inherit;
+  }
+  .sk-verdict__title {
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .sk-verdict__body {
+    padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
+  }
+  .sk-verdict__attn {
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--spacing-3);
+  }
+  :root[data-contrast='high'] .sk-verdict {
+    border-width: 2px;
+  }
+
+  /* ---------- section heading row ---------- */
+  .sk-sechead {
+    padding-inline: var(--spacing-1);
+  }
+
+  /* ---------- one row per check ---------- */
+  .sk-check {
+    padding: var(--spacing-4);
+    scroll-margin-block: var(--spacing-8);
+  }
+  .sk-check + .sk-check {
+    border-block-start: 1px solid var(--color-border);
+  }
+  .sk-check.is-new {
+    animation: sk-check-new 2.4s cubic-bezier(0.2, 0, 0, 1) 0.4s both;
+  }
+  @keyframes sk-check-new {
+    0%,
+    30% {
+      background-color: var(--color-accent-muted);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk-check.is-new {
+      animation: none;
+      background-color: var(--color-accent-muted);
+    }
+  }
+  .sk-check__title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .sk-check__title h3 {
+    letter-spacing: -0.015em;
+  }
+  .sk-check__moreicon {
+    color: var(--color-icon-accent);
+  }
+
+  /* key numbers: small label, then a large value with its unit muted (about 2.2 : 1) */
+  .sk-figs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--spacing-3) var(--spacing-4);
+    margin: 0;
+  }
+  .sk-figs > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sk-figs dt,
+  .sk-figs dd {
+    margin: 0;
+  }
+  .sk-figs dd {
+    overflow-wrap: anywhere;
+  }
+  .sk-fig__value {
+    font-family: var(--font-family-heading);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .sk-fig__unit {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* details: advice, chart, redo */
+  .sk-check__more .astryx-collapsible-trigger {
+    min-height: var(--size-element-md);
+  }
+  .sk-advice {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--spacing-2);
+  }
+  .sk-advice li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacing-2);
+    align-items: start;
+  }
+  .sk-advice svg {
+    margin-block-start: 0.2em;
+    color: var(--color-icon-accent);
+  }
+  .sk-check__view {
+    min-width: 0;
+  }
+
+  /* empty state */
+  .sk-void {
+    padding-block: var(--spacing-6);
+    text-align: center;
+  }
+  .sk-void .sk-glyph {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-container);
+  }
+
+  /* ---------- referral slip ---------- */
+  .sk-ticket {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-5);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+  }
+  /* the action, in the urgency colour, across the top of the slip */
+  .sk-ticket__strip {
+    margin: calc(-1 * var(--spacing-5) - 1px);
+    margin-block-end: 0;
+    padding: var(--spacing-4) var(--spacing-5);
+    border-radius: var(--radius-container) var(--radius-container) 0 0;
+    background: var(--tone-fill);
+    color: var(--tone-ink);
+    border: 2px var(--tone-style) var(--tone-line);
+  }
+  .sk-ticket__strip :is(span, p) {
+    color: inherit;
+  }
+  .sk-ticket__stripicon {
+    flex: none;
+    margin-block-start: 0.2em;
+  }
+  .sk-ticket__brand {
+    font-family: var(--font-family-heading);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .sk-ticket__title {
+    letter-spacing: -0.02em;
+  }
+
+  .sk-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-3) var(--spacing-4);
+    margin: 0;
+    padding-block: var(--spacing-3);
+    border-block: 1px solid var(--color-border);
+  }
+  @media (min-width: 560px) {
+    .sk-facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .sk-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sk-facts dt,
+  .sk-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* rows of check · value · result: stacked on phones, a ruled table from 560px and on paper */
+  .sk-rlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sk-rrow {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'icon name'
+      'icon band'
+      'vals vals'
+      'note note';
+    gap: var(--spacing-1) var(--spacing-3);
+    align-items: center;
+    padding-block: var(--spacing-3);
+  }
+  .sk-rrow + .sk-rrow {
+    border-block-start: 1px solid var(--color-border);
+  }
+  .sk-rlist--sheet > .sk-rrow {
+    padding-inline: var(--spacing-4);
+  }
+  .sk-rrow__icon {
+    grid-area: icon;
+  }
+  .sk-rrow__name {
+    grid-area: name;
+    min-width: 0;
+  }
+  .sk-rrow__band {
+    grid-area: band;
+    justify-self: start;
+  }
+  .sk-rrow__vals {
+    grid-area: vals;
+    margin: 0;
+    padding-block-start: var(--spacing-1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--spacing-4);
+  }
+  .sk-rrow__vals > div {
+    display: flex;
+    gap: var(--spacing-1);
+    align-items: baseline;
+    min-width: 0;
+  }
+  .sk-rrow__vals dt,
+  .sk-rrow__vals dd {
+    margin: 0;
+  }
+  .sk-rrow__note {
+    grid-area: note;
+  }
+  /* wider slip: test name and stamp share the first line (stamps line up at the end), values run beneath the name.
+     Paper gets the full four-column subgrid in the print block below. */
+  @media (min-width: 560px) {
+    .sk-rrow {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'icon name band'
+        '.    vals vals'
+        '.    note note';
+      column-gap: var(--spacing-4);
+    }
+    .sk-rrow__band {
+      justify-self: end;
+    }
+    .sk-rrow__vals {
+      padding-block-start: 0;
+    }
+  }
+
+  /* perforation: a dashed tear line with two half-moon notches; the stub below carries the QR */
+  .sk-ticket__perf {
+    position: relative;
+    margin-inline: calc(-1 * var(--spacing-5));
+    border-block-start: 2px dashed var(--color-border-emphasized);
+  }
+  .sk-ticket__perf::before,
+  .sk-ticket__perf::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -13px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-background-body);
+    border: 1px solid var(--color-border);
+  }
+  .sk-ticket__perf::before {
+    inset-inline-start: -13px;
+    clip-path: inset(0 0 0 50%);
+  }
+  .sk-ticket__perf::after {
+    inset-inline-end: -13px;
+    clip-path: inset(0 50% 0 0);
+  }
+  [dir='rtl'] .sk-ticket__perf::before {
+    clip-path: inset(0 50% 0 0);
+  }
+  [dir='rtl'] .sk-ticket__perf::after {
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .sk-ticket__scan {
+    display: grid;
+    gap: var(--spacing-4);
+    justify-items: center;
+  }
+  @media (min-width: 560px) {
+    .sk-ticket__scan {
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+    }
+  }
+  /* QR: black on white whatever the theme, its own 4-module white quiet zone, no frame */
+  .sk-qr {
+    width: min(100%, 248px);
+    min-width: 200px;
+    aspect-ratio: 1;
+  }
+  @media (min-width: 560px) {
+    .sk-qr {
+      width: 224px;
+    }
+  }
+  .sk-qr svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sk-qr--loading {
+    border-radius: var(--radius-element);
+    background: var(--color-background-muted);
+    animation: sk-shimmer 1.2s ease-in-out infinite;
+  }
+  .sk-ticket__foot {
+    padding-block-start: var(--spacing-3);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .sk-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-2);
+  }
+
+  /* ---------- profile form ---------- */
+  .sk-profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+  .sk-toggles {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1);
+    border-radius: var(--radius-element);
+    background: var(--color-background-muted);
+  }
+  .sk-toggles > button {
+    width: 100%;
+    min-height: var(--size-element-lg);
+  }
+  .sk-toggles > button[aria-pressed='true'] {
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+  :root[data-contrast='high'] .sk-toggles {
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .sk-age {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--spacing-2);
+    align-items: stretch;
+  }
+  .sk-age__btn {
+    width: 64px;
+    height: 72px;
+    color: var(--color-icon-accent);
+  }
+  .sk-age__value {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border-radius: var(--radius-element);
+    border: 1px solid var(--color-border-control, var(--color-border));
+    background: var(--color-background-card);
+  }
+  .sk-age__value:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+  .sk-age__input {
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-family: var(--font-family-heading);
+    font-size: 2.25em;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .sk-age__input:focus {
+    outline: none;
+  }
+  .sk-age__input::-webkit-inner-spin-button,
+  .sk-age__input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .sk-age__input::placeholder {
+    color: var(--color-text-disabled);
+  }
+
+  /* non-Latin scripts: no tracking (it breaks Arabic-script joins) and the script's own leading from the theme */
+  :root:is([lang='ur'], [lang='ar'], [lang='hi'])
+    :is(.sk-verdict__title, .sk-check__title h3, .sk-ticket__title, .sk-ticket__brand, .sk-fig__value) {
+    letter-spacing: 0;
+    line-height: revert-layer;
+  }
+
+  /* ---------- print: only the slip, on white paper, one A4 page ---------- */
+  @media print {
+    @page {
+      margin: 10mm;
+    }
+    html:has(.sk-ticket),
+    body:has(.sk-ticket),
+    #root > [data-astryx-theme]:has(.sk-ticket) {
+      background: #fff;
+    }
+    /* paper is always the light theme, also when the phone is in high contrast */
+    .sk-ticket {
+      --color-background-body: #fff;
+      --color-background-card: #fff;
+      --color-background-muted: #eee;
+      --color-text-primary: #000;
+      --color-text-secondary: #333;
+      --color-icon-primary: #000;
+      --color-icon-secondary: #333;
+      --color-border: #bbb;
+      --color-border-emphasized: #777;
+      --color-border-control: #777;
+      --color-error: #b42318;
+      --color-on-error: #fff;
+      --color-warning: #e8952e;
+      --color-on-warning: #1f1300;
+      --color-warning-muted: #fbead2;
+      --color-on-warning-muted: #6e4300;
+      --color-border-warning: #c67716;
+      --color-text-warning: #8a5600;
+      --color-success: #1e7b45;
+      --color-text-success: #1e7b45;
+      --color-accent: #0b5d56;
+      --color-on-accent: #fff;
+      /* logo mark still reads the legacy brand tokens */
+      --brand: #0b5d56;
+      --brand-ink: #fff;
+      --accent: #e8952e;
+      max-width: none;
+      margin: 0 auto;
+      gap: 3mm;
+      padding: 5mm 6mm;
+      break-inside: avoid;
+    }
+    .sk-ticket__strip {
+      margin: calc(-5mm - 1px) calc(-6mm - 1px) 0;
+      padding: 2.5mm 6mm;
+    }
+    .sk-ticket__perf {
+      margin-inline: -6mm;
+    }
+    .sk-facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-block: 2.5mm;
+    }
+    .sk-rlist {
+      display: grid;
+      grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 2fr) max-content;
+      column-gap: 4mm;
+    }
+    .sk-rrow {
+      grid-column: 1 / -1;
+      grid-template-columns: auto minmax(0, 0.9fr) minmax(0, 2fr) minmax(0, 36mm);
+      grid-template-columns: subgrid;
+      grid-template-areas:
+        'icon name vals band'
+        '.    note note note';
+      align-items: start;
+      column-gap: 4mm;
+      row-gap: 0.5mm;
+      padding-block: 1.75mm;
+    }
+    .sk-rrow .sk-glyph {
+      width: 7mm;
+      height: 7mm;
+    }
+    .sk-rrow__name {
+      padding-block-start: 0.3em;
+    }
+    .sk-rrow__vals {
+      flex-direction: row;
+      column-gap: 5mm;
+      padding-block-start: 0.35em;
+    }
+    .sk-rrow__band {
+      justify-self: end;
+      padding-block-start: 0.2em;
+    }
+    .sk-ticket__scan {
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+    }
+    .sk-qr {
+      width: 50mm;
+      min-width: 0;
+    }
+  }
+}

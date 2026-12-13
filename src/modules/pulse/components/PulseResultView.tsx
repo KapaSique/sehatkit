@@ -1,5 +1,7 @@
+import { Activity } from 'lucide-react';
 import type { TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
+import { STROKE } from '../../../ui/icons';
 import { Gauge } from './shared';
 import '../pulse.css';
 
@@ -55,7 +57,12 @@ export function PulseResultView({ result }: { result: TestResult }) {
         // the normal range depends on age: without it, show the plain rate rather than adult zones
         <p className="pulse-rv__meta">{t('gauge.value', { bpm })}</p>
       )}
-      {num(m.irr) === 1 && <p className="pulse-rv__irr">〰️ {t('rv.irr')}</p>}
+      {num(m.irr) === 1 && (
+        <p className="pulse-rv__irr">
+          <Activity size={18} strokeWidth={STROKE} aria-hidden="true" />
+          {t('rv.irr')}
+        </p>
+      )}
       {meta.length > 0 && <p className="pulse-rv__meta">{meta.join(' · ')}</p>}
     </div>
   );

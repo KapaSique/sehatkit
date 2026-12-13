@@ -91,6 +91,68 @@
       rotate: 1turn;
     }
   }
+  /* The small "SehatKit is speaking" orb beside a read-aloud button: fades in 300 ms, out 600 ms. */
+  .sk-orb--mini {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    opacity: 0;
+    scale: 0.8;
+    transition:
+      opacity 600ms var(--ease-standard),
+      scale 600ms var(--ease-standard);
+  }
+  .sk-orb--mini::before {
+    width: 100%;
+    animation-duration: 3s;
+  }
+  .sk-orb--mini.is-speaking {
+    opacity: 1;
+    scale: 1;
+    transition-duration: 300ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk-orb--css::before {
+      animation: none;
+    }
+  }
+
+  /* ---------- status stamps (IMCI-aligned) ----------
+     Colour + icon + word + shape, so red and saffron stay apart for red-green colour-blind users:
+     urgent solid red · refer solid saffron · monitor saffron tint · pass green outline · inconclusive grey dashed. */
+  .sk-badge {
+    border: 1.5px solid transparent;
+    font-weight: 600;
+  }
+  .sk-badge svg {
+    color: inherit;
+  }
+  .sk-badge--urgent {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--color-on-error);
+  }
+  .sk-badge--refer {
+    background: var(--color-warning);
+    border-color: var(--color-warning);
+    color: var(--color-on-warning);
+  }
+  .sk-badge--monitor {
+    background: var(--color-warning-muted);
+    border-color: var(--color-border-warning);
+    color: var(--color-text-warning);
+  }
+  .sk-badge--pass {
+    background: var(--color-background-card);
+    border-color: var(--color-success);
+    color: var(--color-text-success);
+  }
+  .sk-badge--inconclusive {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--color-border-control);
+    color: var(--color-text-secondary);
+  }
 
   /* ---------- home ---------- */
   .sk-home {
@@ -99,7 +161,9 @@
     padding-block: var(--spacing-3) var(--spacing-8);
   }
 
+  /* Deep-green hero. The orb sits at the inline-end top, cropped by the panel edge, never under text. */
   .sk-hero {
+    --orb: clamp(210px, 32vh, 280px);
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -108,46 +172,48 @@
     border-radius: var(--radius-page);
     background: var(--color-background-body);
     padding: var(--spacing-5);
-    padding-block-start: 0;
-  }
-  /* a faint survey-grid texture: reads as "instrument", not decoration */
-  .sk-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(var(--color-border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
-    background-size: 28px 28px;
-    -webkit-mask: radial-gradient(ellipse 80% 55% at 50% 28%, #000 10%, transparent 75%);
-    mask: radial-gradient(ellipse 80% 55% at 50% 28%, #000 10%, transparent 75%);
-    opacity: 0.55;
+    padding-block-start: calc(var(--orb) * 0.68);
   }
   .sk-hero__orb {
-    height: clamp(180px, 28vh, 260px);
-    margin-inline: calc(-1 * var(--spacing-5));
-    width: auto;
-  }
-  .sk-hero__kicker {
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: 0.78rem;
-    font-weight: 600;
+    position: absolute;
+    z-index: -1;
+    inset-block-start: calc(var(--orb) * -0.27);
+    inset-inline-end: calc(var(--orb) * -0.2);
+    width: var(--orb);
+    height: var(--orb);
   }
   .sk-hero__title {
-    letter-spacing: -0.035em;
-    font-weight: 560;
-    max-width: 14ch;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    line-height: 1.05;
+    max-width: 13ch;
+  }
+  .sk-hero__sub {
+    max-width: 34ch;
   }
   @media (max-width: 1023px) {
     .sk-hero__title {
-      font-size: clamp(2.2rem, 10vw, 3.2rem);
-      line-height: 1.04;
+      font-size: clamp(2.1rem, 9.4vw, 3rem);
     }
   }
   .sk-hero__cta {
-    margin-block-start: var(--spacing-3);
+    margin-block-start: var(--spacing-1);
+  }
+  /* The next-check button names the check: let it wrap (large text, long languages) instead of truncating. */
+  .sk-hero__cta .astryx-button {
+    height: auto;
+    min-height: var(--size-element-lg);
+    padding-block: var(--spacing-2);
+  }
+  .sk-hero__cta .astryx-button * {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    text-wrap: balance;
+  }
+  /* High contrast hides the orb: close the space it held. */
+  :root[data-contrast='high'] .sk-hero {
+    padding-block-start: var(--spacing-5);
   }
 
   .sk-home__rail {
@@ -174,51 +240,60 @@
     background: var(--color-neutral);
   }
 
-  .sk-tests {
+  /* Progress as six segments, each in that check's status colour. */
+  .sk-segments {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--spacing-1);
+    margin: 0;
+    padding: 0;
     list-style: none;
+  }
+  .sk-segments__seg {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-track);
+    transition: background-color var(--duration-medium) var(--ease-standard);
+  }
+  .sk-segments__seg[data-status='pass'] { background: var(--color-success); }
+  .sk-segments__seg[data-status='monitor'] { background: var(--color-icon-warning); }
+  .sk-segments__seg[data-status='refer'] { background: var(--color-warning); }
+  .sk-segments__seg[data-status='urgent'] { background: var(--color-error); }
+  .sk-segments__seg[data-status='inconclusive'] {
+    background: repeating-linear-gradient(90deg, var(--color-border-control) 0 6px, transparent 6px 10px);
+  }
+
+  /* The checks as a ruled register: one 64px row each. */
+  .sk-register {
+    overflow: hidden;
+  }
+  .sk-register ol {
     margin: 0;
     padding: 0;
   }
-  .sk-tests__item {
-    min-width: 0;
-    animation: sk-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 45ms);
+  .sk-register li {
+    min-block-size: 64px;
   }
-  .sk-tile-num {
-    font-family: var(--font-family-heading);
-    font-weight: 600;
-    letter-spacing: 0.04em;
+  .sk-row__meta {
+    margin-block-start: 2px;
   }
+  .sk-need {
+    display: inline-flex;
+    color: var(--color-icon-secondary);
+  }
+  .sk-row__chev {
+    color: var(--color-icon-secondary);
+  }
+
   .sk-tile-icon {
     display: inline-grid;
     place-items: center;
     width: 48px;
     height: 48px;
+    flex: none;
     border-radius: var(--radius-element);
-  }
-  .sk-tile-icon--teal {
-    background: var(--color-background-teal);
-    color: var(--color-text-teal);
-  }
-  .sk-tile-icon--cyan {
-    background: var(--color-background-cyan);
-    color: var(--color-text-cyan);
-  }
-  .sk-tile-icon--orange {
-    background: var(--color-background-orange);
-    color: var(--color-text-orange);
-  }
-  .sk-tile-icon--purple {
-    background: var(--color-background-purple);
-    color: var(--color-text-purple);
-  }
-  .sk-tile-icon--blue {
-    background: var(--color-background-blue);
-    color: var(--color-text-blue);
-  }
-  .sk-tile-icon--red {
-    background: var(--color-background-red);
-    color: var(--color-text-red);
+    background: var(--color-background-muted);
+    color: var(--color-icon-primary);
   }
   :root[data-contrast='high'] .sk-tile-icon {
     background: transparent;
@@ -245,16 +320,10 @@
       top: 88px;
     }
     .sk-hero {
+      --orb: clamp(340px, 46vh, 540px);
       min-height: calc(100dvh - 120px);
       padding: var(--spacing-8);
-      padding-block-start: 0;
       justify-content: flex-end;
-    }
-    .sk-hero__orb {
-      flex: 1 1 auto;
-      height: auto;
-      min-height: 320px;
-      margin-inline: calc(-1 * var(--spacing-8));
     }
     .sk-hero__cta {
       max-width: 420px;
@@ -273,7 +342,8 @@
     letter-spacing: -0.025em;
   }
   .sk-screen__footer {
-    background: linear-gradient(to top, var(--color-background-body) 72%, transparent);
+    background: var(--color-background-body);
+    border-block-start: 1px solid var(--color-border);
   }
 
   .sk-steps__num {
@@ -334,5 +404,59 @@
     border-color: var(--color-border);
     background: var(--color-background-card);
     color: var(--color-icon-primary);
+  }
+
+  /* ── Scripts ──────────────────────────────────────────────────────────
+     The theme's font tokens sit on the theme element, so per-language stacks
+     must be set there too (on :root alone they are shadowed). System fonts
+     only; Latin figures stay in Bricolage via the heading stack's head. */
+  :root[lang='ar'],
+  :root[lang='ar'] [data-astryx-theme] {
+    --font-family-body: system-ui, 'Geeza Pro', 'SF Arabic', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+    --font-family-heading: 'Bricolage Grotesque Variable', 'Geeza Pro', 'SF Arabic', 'Noto Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
+  }
+  /* Urdu reads in Nastaliq: tall ascenders and descenders need open leading. */
+  :root[lang='ur'],
+  :root[lang='ur'] [data-astryx-theme] {
+    --font-family-body: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Sans Arabic', system-ui, sans-serif;
+    --font-family-heading: 'Bricolage Grotesque Variable', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Sans Arabic', system-ui, sans-serif;
+    --text-body-leading: 2.2;
+    --text-large-leading: 2.1;
+    --text-label-leading: 2;
+    --text-supporting-leading: 2.1;
+    --text-heading-1-leading: 1.7;
+    --text-heading-2-leading: 1.7;
+    --text-heading-3-leading: 1.75;
+    --text-heading-4-leading: 1.8;
+    --text-heading-5-leading: 1.8;
+    --text-heading-6-leading: 1.8;
+    --text-display-1-leading: 1.6;
+    --text-display-2-leading: 1.6;
+    --text-display-3-leading: 1.6;
+  }
+  /* Non-Latin scripts: no tracking (it breaks joining), and the script's own leading on display type. */
+  :root:is([lang='ur'], [lang='ar'], [lang='hi']) :is(.sk-hero__title, .sk-screen__title, .astryx-heading) {
+    letter-spacing: normal;
+  }
+  :root:is([lang='ur'], [lang='ar'], [lang='hi']) .sk-hero__title {
+    line-height: var(--text-display-1-leading);
+  }
+  :root[lang='ar'] [data-astryx-theme] {
+    --text-display-1-leading: 1.4;
+    --text-heading-1-leading: 1.45;
+  }
+
+  /* Noto Nastaliq Urdu v3.007 can freeze Chrome/WebView before 134.0.6998.88: those get a Naskh-style face. */
+  :root[lang='ur'][data-nastaliq='off'],
+  :root[lang='ur'][data-nastaliq='off'] [data-astryx-theme] {
+    --font-family-body: 'Noto Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
+    --font-family-heading: 'Bricolage Grotesque Variable', 'Noto Sans Arabic', 'Noto Naskh Arabic', system-ui, sans-serif;
+  }
+  :root[lang='hi'],
+  :root[lang='hi'] [data-astryx-theme] {
+    --text-body-leading: 1.6;
+    --text-large-leading: 1.6;
+    --font-family-body: Figtree, 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, system-ui, sans-serif;
+    --font-family-heading: 'Bricolage Grotesque Variable', 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, system-ui, sans-serif;
   }
 }

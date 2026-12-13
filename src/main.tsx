@@ -2,8 +2,6 @@
 import './ui/layers.css';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
-import '@astryxdesign/theme-neutral/fonts.css';
-import '@fontsource-variable/bricolage-grotesque';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
@@ -18,6 +16,17 @@ import { AppTheme } from './ui/theme';
 import App from './App';
 
 registerStrings('common', common);
+
+/** Chrome/WebView older than 134.0.6998.88 can hang on the Noto Nastaliq Urdu v3.007 system font. */
+function nastaliqUnsafe(ua: string): boolean {
+  const m = /Chrome\/(\d+)\.(\d+)\.(\d+)\.(\d+)/.exec(ua);
+  if (!m || !/Android/.test(ua)) return false;
+  const v = m.slice(1).map(Number);
+  const min = [134, 0, 6998, 88];
+  for (let i = 0; i < 4; i++) if (v[i] !== min[i]) return v[i] < min[i];
+  return false;
+}
+if (nastaliqUnsafe(navigator.userAgent)) document.documentElement.dataset.nastaliq = 'off';
 
 // Precache the whole app so every screen and test works with no network. Updates apply silently on next load.
 registerSW({ immediate: true, onOfflineReady: markOfflineReady });

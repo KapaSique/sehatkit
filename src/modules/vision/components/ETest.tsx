@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { Text } from '@astryxdesign/core/Text';
+import { X } from 'lucide-react';
 import { useT } from '../../../i18n';
 import { Button, Progress, Screen } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import { maxRenderableLogMAR, minRenderableLogMAR, optotypeHeightPx } from '../logic/optotype';
 import {
   answerStaircase,
@@ -159,11 +162,13 @@ export function ETest({
       >
         <Optotype dir={st.current} sizePx={heightPx} label={t('test.letter')} />
       </div>
-      <p className="vision-test__hint">{hint}</p>
+      <Text type="supporting" color="secondary" display="block" justify="center" textWrap="balance" className="vision-test__hint">
+        {hint}
+      </Text>
       <div className={`vision-test__pad vision-test__pad--${mode}`}>
         <DirectionPad onAnswer={answer} disabled={blank} cantSeeLabel={t('test.cantSee')} />
       </div>
-      <Button variant="ghost" size="md" onClick={onStop}>
+      <Button variant="ghost" size="md" className="vision-test__stop" icon={<X size={18} strokeWidth={STROKE} aria-hidden="true" />} onClick={onStop}>
         {t('test.stop')}
       </Button>
     </Screen>

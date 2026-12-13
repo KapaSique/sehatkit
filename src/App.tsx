@@ -1,29 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { navigate, useRoute } from './core/router';
 import { LANGS, useSettings } from './core/settings';
 import { onStorageError } from './core/safeStorage';
 import { getCurrent } from './core/store';
 import { useT } from './i18n';
-import { About } from './screens/About';
-import { Calibrate } from './screens/Calibrate';
 import { Home } from './screens/Home';
-import { Onboarding } from './screens/Onboarding';
-import { Profile } from './screens/Profile';
-import { Results } from './screens/Results';
-import { Settings } from './screens/Settings';
-import { TestRunner } from './screens/TestRunner';
-import { NotFound } from './screens/NotFound';
-import { ReferralCard } from './screens/referral/ReferralCard';
-import { ReferralViewer } from './screens/referral/ReferralViewer';
-import { Register } from './screens/chw/Register';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
 import { CloudCheck, Globe, Settings as SettingsIcon } from 'lucide-react';
-import { LanguageList, LogoMark, Sheet, Toaster } from './screens/parts';
+import { LogoMark, Toaster } from './screens/parts';
 import { STROKE } from './ui/icons';
 import { usePwa } from './screens/pwa';
 import { toast } from './screens/toast';
+
+/* Every screen but Home loads on demand (precached by the service worker, so still offline). */
+const About = lazy(() => import('./screens/About').then((m) => ({ default: m.About })));
+const Calibrate = lazy(() => import('./screens/Calibrate').then((m) => ({ default: m.Calibrate })));
+const Onboarding = lazy(() => import('./screens/Onboarding').then((m) => ({ default: m.Onboarding })));
+const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
+const Results = lazy(() => import('./screens/Results').then((m) => ({ default: m.Results })));
+const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
+const TestRunner = lazy(() => import('./screens/TestRunner').then((m) => ({ default: m.TestRunner })));
+const NotFound = lazy(() => import('./screens/NotFound').then((m) => ({ default: m.NotFound })));
+const ReferralCard = lazy(() => import('./screens/referral/ReferralCard').then((m) => ({ default: m.ReferralCard })));
+const ReferralViewer = lazy(() => import('./screens/referral/ReferralViewer').then((m) => ({ default: m.ReferralViewer })));
+const LanguageSheet = lazy(() => import('./screens/LanguageSheet').then((m) => ({ default: m.LanguageSheet })));
+const Register = lazy(() => import('./screens/chw/Register').then((m) => ({ default: m.Register })));
 
 /** Routes that work without onboarding (e.g. a health worker opening a scanned referral on a fresh phone). */
 const OPEN_ROUTES = new Set(['r', 'about', 'onboarding']);
@@ -101,8 +104,8 @@ export default function App() {
         {t('skip.main')}
       </a>
       {!bare && <Header />}
-      <main id="main" tabIndex={-1} className={`sk-main ${bare ? 'sk-main--bare' : ''} ${page === '' && !gated ? 'sk-main--wide' : ''}`} key={key}>
-        {view}
+      <main id="main" tabIndex={-1} className={`sk-main ${bare ? 'sk-main--bare' : ''} ${(page === '' || page === 'chw') && !gated ? 'sk-main--wide' : ''}`} key={key}>
+        <Suspense fallback={null}>{view}</Suspense>
       </main>
       <footer className="sk-foot">
         <Text type="supporting" color="secondary" display="block" justify="center" textWrap="pretty">
@@ -123,9 +126,15 @@ function useRouteFocus(key: string) {
   useEffect(() => {
     // new page starts at the top (also when the hash is changed by a link or the browser's back button)
     if (!first.current) window.scrollTo(0, 0);
-    const raf = requestAnimationFrame(() => {
+    let raf = 0;
+    // Screens load lazily: wait up to ~0.5 s (30 frames) for the page heading before falling back to <main>.
+    const settle = (tries: number) => {
       const main = document.getElementById('main');
       const h1 = main?.querySelector('h1');
+      if (!h1 && tries < 30) {
+        raf = requestAnimationFrame(() => settle(tries + 1));
+        return;
+      }
       const name = h1?.textContent?.trim();
       document.title = name && key !== '' ? `${name} · SehatKit` : 'SehatKit';
       if (first.current) {
@@ -137,16 +146,19 @@ function useRouteFocus(key: string) {
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
       }
-    });
+    };
+    raf = requestAnimationFrame(() => settle(0));
     return () => cancelAnimationFrame(raf);
   }, [key]);
 }
 
 function Header() {
   const t = useT();
-  const { settings, update } = useSettings();
+  const { settings } = useSettings();
   const pwa = usePwa();
   const [langOpen, setLangOpen] = useState(false);
+  // Mount the sheet on first open and keep it, so its closing animation can run.
+  const [langUsed, setLangUsed] = useState(false);
   const current = LANGS.find((l) => l.code === settings.lang) ?? LANGS[0];
 
   return (
@@ -180,7 +192,10 @@ function Header() {
             size="md"
             aria-haspopup="dialog"
             icon={<Globe size={18} strokeWidth={STROKE} aria-hidden="true" />}
-            onClick={() => setLangOpen(true)}
+            onClick={() => {
+              setLangUsed(true);
+              setLangOpen(true);
+            }}
           >
             {/* full native name on wider screens, short one on narrow phones (CSS picks) */}
             <span lang={current.code} className="sk-pillbtn__long" aria-hidden="true">
@@ -199,15 +214,11 @@ function Header() {
           />
         </div>
       </div>
-      <Sheet open={langOpen} onClose={() => setLangOpen(false)} title={t('lang.title')}>
-        <LanguageList
-          value={settings.lang}
-          onPick={(lang) => {
-            update({ lang });
-            setLangOpen(false);
-          }}
-        />
-      </Sheet>
+      {langUsed && (
+        <Suspense fallback={null}>
+          <LanguageSheet open={langOpen} onClose={() => setLangOpen(false)} />
+        </Suspense>
+      )}
     </header>
   );
 }

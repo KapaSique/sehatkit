@@ -1,3 +1,4 @@
+import { Text } from '@astryxdesign/core/Text';
 import type { TestResult } from '../../../core/types';
 import { useFormatNumber, useT } from '../../../i18n';
 import { decodeQuick, decodeThresholds } from '../logic/metrics';
@@ -21,14 +22,14 @@ export function HearingResultView({ result }: { result: TestResult }) {
     return (
       <div className="hearing-rv">
         {hasDetail && <Audiogram R={decodeThresholds(m.rt)} L={decodeThresholds(m.lt)} compact />}
-        <p className="hearing-small">
+        <Text as="p" type="supporting" color="secondary" display="block" hasTabularNumbers>
           {typeof m.r === 'number' && typeof m.l === 'number' && (
             <>
               {t('result.avgShort', { r: fmt(m.r), l: fmt(m.l) })}
               {g && <> · {t('result.grade', { grade: t(`grade.${g}`) })}</>}
             </>
           )}
-        </p>
+        </Text>
       </div>
     );
   }

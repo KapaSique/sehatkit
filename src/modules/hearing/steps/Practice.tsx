@@ -1,10 +1,15 @@
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Text } from '@astryxdesign/core/Text';
+import { Ban, CircleCheck, Hourglass, Pointer, Volume1 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { stopSpeaking } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Screen } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import type { ToneEngine } from '../audio/engine';
 import { TrialRunner } from '../audio/runner';
 import { ListenPad, useListenInput } from '../components/ListenPad';
+import { StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import { FIRST_EAR, PRACTICE_LEVEL_HL, PRACTICE_RETRY_LEVEL_HL, TIMING } from '../logic/constants';
 import { uniform, type Rng } from '../logic/rng';
@@ -86,16 +91,27 @@ export function Practice({
         )
       }
     >
-      <div className="hearing-qicon" aria-hidden="true">
-        {state === 'good' ? '🎉' : '👆'}
-      </div>
+      <StepGlyph icon={state === 'good' ? CircleCheck : Pointer} />
       <Say text={text} />
       {state === 'idle' && (
-        <ul className="hearing-tips">
-          <li>{t('practice.tip1')}</li>
-          <li>{t('practice.tip2')}</li>
-          <li>{t('practice.tip3')}</li>
-        </ul>
+        <List edge="flush" hasDividers density="compact">
+          {[
+            { icon: Volume1, text: t('practice.tip1') },
+            { icon: Hourglass, text: t('practice.tip2') },
+            { icon: Ban, text: t('practice.tip3') },
+          ].map(({ icon: Icon, text: tip }) => (
+            <ListItem
+              key={tip}
+              align="first-line"
+              label={
+                <Text textWrap="pretty" display="block">
+                  {tip}
+                </Text>
+              }
+              startContent={<Icon className="hearing-tipicon" size={20} strokeWidth={STROKE} aria-hidden="true" />}
+            />
+          ))}
+        </List>
       )}
       {state === 'good' && (
         <Button block variant="ghost" onClick={() => tryIt(PRACTICE_LEVEL_HL, 'idle')}>

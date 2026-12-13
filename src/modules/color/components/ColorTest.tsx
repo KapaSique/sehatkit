@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { EyeOff, Glasses, Info, Lightbulb, MoonStar, Palette, Pointer, Ruler, SunMedium, type LucideIcon } from 'lucide-react';
 import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { Button, Callout, Card, ChoiceGrid, Progress, Screen, StatusBadge, Steps } from '../../../ui';
-import { Lead, Speak } from '../../pulse/components/shared';
+import { Button, Callout, ChoiceGrid, Progress, Screen } from '../../../ui';
+import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
+import { AdviceList, Lead, Needs, Report, Speak, StepScreen } from '../../pulse/components/shared';
 import { classifyColor, needsTritanTieBreak, type PlateAnswer } from '../logic/classify';
 import { buildSequence, extraTritanPlate, type PlateItem } from '../logic/sequence';
 import { ColorSummary } from './ColorResultView';
@@ -10,6 +15,9 @@ import { Plate } from './Plate';
 import '../color.css';
 
 type Phase = 'intro' | 'setup' | 'plates' | 'result';
+
+/** A Lucide glyph at the app's stroke (decorative: the words next to it carry the meaning). */
+const glyph = (Icon: LucideIcon, size = 24) => <Icon size={size} strokeWidth={STROKE} aria-hidden="true" />;
 
 const newSeed = () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
 
@@ -96,58 +104,60 @@ export function ColorTest({ onComplete, onExit }: ModuleProps) {
           </Button>
         }
       >
-        <Lead icon="🎨" title={t('intro.heading')} speak={`${t('intro.heading')}. ${t('intro.why')} ${t('intro.how')}`} />
-        <div className="color-intro">
+        <Lead icon={glyph(Palette)} title={t('intro.heading')} speak={`${t('intro.heading')}. ${t('intro.why')} ${t('intro.how')}`} />
+        <HStack gap={4} vAlign="center" className="color-intro">
           <Plate spec={SAMPLE} label={t('intro.sampleAria')} className="color-plate--small" />
-          <div>
-            <p>{t('intro.why')}</p>
-            <p>{t('intro.how')}</p>
-          </div>
-        </div>
-        <Card>
-          <p className="color-needs">
-            <span aria-hidden="true">💡</span> {t('common:need.light')} · <span aria-hidden="true">⏱️</span>{' '}
-            {t('common:minutes', { n: 2 })}
-          </p>
-        </Card>
-        <Callout icon="ℹ️">{t('calibration')}</Callout>
+          <Text type="large" weight="medium" textWrap="pretty" className="color-intro__how">
+            {t('intro.how')}
+          </Text>
+        </HStack>
+        <Text color="secondary" textWrap="pretty" display="block">
+          {t('intro.why')}
+        </Text>
+        <Needs
+          items={[
+            { icon: NEED_ICON.light, label: t('common:need.light') },
+            { icon: TIME_ICON, label: t('common:minutes', { n: 2 }) },
+          ]}
+        />
+        <Callout icon={glyph(Info, 20)}>{t('calibration')}</Callout>
       </Screen>
     );
   }
 
   if (phase === 'setup') {
     const steps = [
-      { icon: '☀️', text: t('setup.bright') },
-      { icon: '🌙', text: t('setup.night') },
-      { icon: '💡', text: t('setup.light') },
-      { icon: '👓', text: t('setup.glasses') },
-      { icon: '📏', text: t('setup.distance') },
-      { icon: '👆', text: t('setup.answer') },
+      { icon: SunMedium, text: t('setup.bright') },
+      { icon: MoonStar, text: t('setup.night') },
+      { icon: Lightbulb, text: t('setup.light') },
+      { icon: Glasses, text: t('setup.glasses') },
+      { icon: Ruler, text: t('setup.distance') },
+      { icon: Pointer, text: t('setup.answer') },
     ];
     return (
-      <Screen
+      <StepScreen
         title={t('title')}
-        onBack={() => setPhase('intro')}
-        footer={
-          <Button block onClick={() => setPhase('plates')}>
-            {t('setup.go')}
-          </Button>
-        }
-      >
-        <Lead icon="📋" title={t('setup.heading')} speak={[t('setup.heading'), ...steps.map((s) => s.text)].join('. ')} />
-        <Steps items={steps} />
-      </Screen>
+        heading={t('setup.heading')}
+        steps={steps}
+        doneLabel={t('setup.go')}
+        onDone={() => setPhase('plates')}
+        onExit={() => setPhase('intro')}
+      />
     );
   }
 
   if (phase === 'plates') {
     return (
       <Screen title={t('title')} onBack={restart}>
-        <div className="color-platehead">
-          <span className="color-platehead__count">{t('plate.count', { n: idx + 1, total: plates.length })}</span>
-          <Speak text={t('plate.ask')} />
-        </div>
-        <Progress value={idx} max={plates.length} label={t('plate.count', { n: idx + 1, total: plates.length })} />
+        <VStack gap={2}>
+          <HStack gap={3} hAlign="between" vAlign="center">
+            <Text type="label" color="secondary" hasTabularNumbers className="color-count">
+              {t('plate.count', { n: idx + 1, total: plates.length })}
+            </Text>
+            <Speak text={t('plate.ask')} />
+          </HStack>
+          <Progress value={idx} max={plates.length} label={t('plate.count', { n: idx + 1, total: plates.length })} />
+        </VStack>
         <Plate key={`${plate.seed}-${idx}`} spec={plate} label={t('plate.aria', { n: idx + 1 })} />
         <p className="color-ask" aria-live="polite">
           {t('plate.ask')}
@@ -157,7 +167,7 @@ export function ColorTest({ onComplete, onExit }: ModuleProps) {
           options={plate.options.map((d) => ({ value: String(d), label: d, ariaLabel: t('plate.digit', { d }) }))}
           onChoose={answer}
         />
-        <Button variant="secondary" block icon="🚫" onClick={() => answer('none')}>
+        <Button variant="secondary" block icon={glyph(EyeOff, 22)} className="color-none" onClick={() => answer('none')}>
           {t('plate.none')}
         </Button>
       </Screen>
@@ -179,19 +189,13 @@ export function ColorTest({ onComplete, onExit }: ModuleProps) {
         </>
       }
     >
-      <Lead icon="🎨" title={t('result.heading')} speak={t(outcome.summary)} />
-      <Card tone={outcome.status}>
-        <StatusBadge status={outcome.status} />
-        <p className="color-summary">{t(outcome.summary)}</p>
-      </Card>
-      {!outcome.demoFailed && (
-        <ColorSummary e={outcome.rgErrors} tr={outcome.tritanErrors} trTotal={tritanShown} ty={outcome.type} />
-      )}
-      <ul className="color-advice">
-        {outcome.advice.map((k) => (
-          <li key={k}>{t(k)}</li>
-        ))}
-      </ul>
+      <Lead icon={glyph(Palette)} title={t('result.heading')} speak={t(outcome.summary)} />
+      <Report status={outcome.status} summary={t(outcome.summary)}>
+        {!outcome.demoFailed && (
+          <ColorSummary e={outcome.rgErrors} tr={outcome.tritanErrors} trTotal={tritanShown} ty={outcome.type} />
+        )}
+      </Report>
+      <AdviceList title={t('common:results.advice')} items={outcome.advice.map((k) => t(k))} />
     </Screen>
   );
 }

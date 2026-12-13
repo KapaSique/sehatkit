@@ -1,17 +1,78 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import {
+  Activity,
+  Armchair,
+  Baby,
+  Cake,
+  CameraOff,
+  Check,
+  Feather,
+  Fingerprint,
+  Frown,
+  HeartCrack,
+  HeartPulse,
+  Hourglass,
+  ShieldCheck,
+  Stethoscope,
+  ThermometerSun,
+  Timer,
+  UserRound,
+  Wind,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { updatePerson } from '../../../core/store';
 import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge, Steps } from '../../../ui';
+import { Button, Callout, ChoiceGrid, Screen } from '../../../ui';
+import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
 import { PPG_FS, analysePpg } from '../logic/ppg';
 import { triagePulse } from '../logic/triage';
 import { FingerIllustration } from './FingerIllustration';
 import { PulseGauge } from './PulseResultView';
 import { PulseMeasure, type CamError, type Recording } from './PulseMeasure';
-import { Lead, Ring, Wave, buzz, useWakeLock } from './shared';
+import { AdviceList, Figure, Lead, Needs, Report, Ring, StepScreen, Wave, buzz, useWakeLock } from './shared';
 import '../pulse.css';
 
 type Phase = 'intro' | 'age' | 'rest' | 'resting' | 'howto' | 'measure' | 'camFail' | 'symptoms' | 'result';
+
+type T = (k: string, p?: Record<string, string | number>) => string;
+
+/** A Lucide glyph at the app's stroke (decorative: the words next to it carry the meaning). */
+const glyph = (Icon: LucideIcon, size = 24) => <Icon size={size} strokeWidth={STROKE} aria-hidden="true" />;
+
+/** Yes / No answer labels: glyph + word. */
+const yesNo = (t: T) => [
+  {
+    value: 'yes',
+    label: (
+      <span className="pulse-yn">
+        <Check size={26} strokeWidth={2.25} aria-hidden="true" />
+        {t('common:yes')}
+      </span>
+    ),
+  },
+  {
+    value: 'no',
+    label: (
+      <span className="pulse-yn">
+        <X size={26} strokeWidth={2.25} aria-hidden="true" />
+        {t('common:no')}
+      </span>
+    ),
+  },
+];
+
+/** Warning symptoms asked after the measurement, each with a line picture. */
+const SYMPTOMS: { key: string; icon: LucideIcon }[] = [
+  { key: 'sym.chest', icon: HeartCrack },
+  { key: 'sym.faint', icon: Frown },
+  { key: 'sym.breath', icon: Wind },
+];
 
 /** AHA/ESC: resting heart rate is measured after about 5 minutes of quiet sitting. */
 const REST_S = 5 * 60;
@@ -79,17 +140,26 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
           </Button>
         }
       >
-        <Lead icon="❤️" title={t('intro.heading')} speak={`${t('intro.heading')}. ${t('intro.why')} ${t('intro.how')}`} />
-        <FingerIllustration label={t('howto.aria')} />
-        <p>{t('intro.why')}</p>
-        <p>{t('intro.how')}</p>
-        <Card>
-          <p className="pulse-needs">
-            <span aria-hidden="true">📷</span> {t('common:need.camera')} · <span aria-hidden="true">💡</span>{' '}
-            {t('common:need.light')} · <span aria-hidden="true">⏱️</span> {t('common:minutes', { n: 1 })}
-          </p>
-        </Card>
-        <p className="pulse-note">{t('intro.note')}</p>
+        <Lead icon={glyph(HeartPulse)} title={t('intro.heading')} speak={`${t('intro.heading')}. ${t('intro.why')} ${t('intro.how')}`} />
+        <div className="pulse-panel pulse-panel--bleed">
+          <FingerIllustration label={t('howto.aria')} />
+        </div>
+        <Text type="large" weight="medium" textWrap="pretty" display="block">
+          {t('intro.how')}
+        </Text>
+        <Text color="secondary" textWrap="pretty" display="block">
+          {t('intro.why')}
+        </Text>
+        <Needs
+          items={[
+            { icon: NEED_ICON.camera, label: t('common:need.camera') },
+            { icon: NEED_ICON.light, label: t('common:need.light') },
+            { icon: TIME_ICON, label: t('common:minutes', { n: 1 }) },
+          ]}
+        />
+        <Text type="supporting" color="secondary" textWrap="pretty" display="block">
+          {t('intro.note')}
+        </Text>
       </Screen>
     );
   }
@@ -111,14 +181,13 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
   if (phase === 'rest') {
     return (
       <Screen title={t('title')} onBack={() => setPhase('intro')}>
-        <Lead icon="🪑" title={t('rest.heading')} speak={`${t('rest.heading')} ${t('rest.why')}`} />
-        <p>{t('rest.why')}</p>
+        <Lead icon={glyph(Armchair)} title={t('rest.heading')} speak={`${t('rest.heading')} ${t('rest.why')}`} />
+        <Text color="secondary" textWrap="pretty" display="block">
+          {t('rest.why')}
+        </Text>
         <ChoiceGrid
           columns={2}
-          options={[
-            { value: 'yes', label: `✓ ${t('common:yes')}` },
-            { value: 'no', label: `✕ ${t('common:no')}` },
-          ]}
+          options={yesNo(t)}
           onChoose={(v) => {
             if (v === 'yes') {
               setResting(true);
@@ -160,27 +229,30 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
 
   if (phase === 'howto') {
     const steps = [
-      { icon: '🪑', text: t('howto.sit') },
-      { icon: '☝️', text: t('howto.cover') },
-      { icon: '🪶', text: t('howto.gentle') },
-      { icon: '🤫', text: t('howto.still') },
-      { icon: '🔥', text: t('howto.warm') },
+      { icon: Armchair, text: t('howto.sit') },
+      { icon: Fingerprint, text: t('howto.cover') },
+      { icon: Feather, text: t('howto.gentle') },
+      { icon: Timer, text: t('howto.still') },
+      { icon: ThermometerSun, text: t('howto.warm') },
     ];
     return (
-      <Screen
+      <StepScreen
         title={t('title')}
-        onBack={() => setPhase('rest')}
-        footer={
-          <Button block onClick={() => setPhase('measure')}>
-            {t('howto.go')}
-          </Button>
+        heading={t('howto.heading')}
+        steps={steps}
+        illustration={<FingerIllustration label={t('howto.aria')} />}
+        note={
+          <HStack gap={2} vAlign="start" className="pulse-note">
+            {glyph(ShieldCheck, 18)}
+            <Text type="supporting" color="secondary" textWrap="pretty">
+              {t('howto.privacy')}
+            </Text>
+          </HStack>
         }
-      >
-        <Lead icon="☝️" title={t('howto.heading')} speak={[t('howto.heading'), ...steps.map((s) => s.text)].join('. ')} />
-        <FingerIllustration label={t('howto.aria')} />
-        <Steps items={steps} />
-        <p className="pulse-note">{t('howto.privacy')}</p>
-      </Screen>
+        doneLabel={t('howto.go')}
+        onDone={() => setPhase('measure')}
+        onExit={() => setPhase('rest')}
+      />
     );
   }
 
@@ -225,7 +297,7 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
           </>
         }
       >
-        <Lead icon="📷" title={msg} speak={`${t('cam.heading')}. ${msg}`} />
+        <Lead icon={glyph(CameraOff)} title={msg} speak={`${t('cam.heading')}. ${msg}`} />
       </Screen>
     );
   }
@@ -233,24 +305,22 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
   if (phase === 'symptoms') {
     return (
       <Screen title={t('sym.heading')}>
-        <Lead icon="🩺" title={t('sym.q')} speak={t('sym.q')} />
+        <Lead icon={glyph(Stethoscope)} title={t('sym.q')} speak={t('sym.q')} />
         <ul className="pulse-symlist">
-          <li>
-            <span aria-hidden="true">💔</span> {t('sym.chest')}
-          </li>
-          <li>
-            <span aria-hidden="true">😵</span> {t('sym.faint')}
-          </li>
-          <li>
-            <span aria-hidden="true">😮‍💨</span> {t('sym.breath')}
-          </li>
+          {SYMPTOMS.map(({ key, icon }) => (
+            <li key={key} className="pulse-symlist__item">
+              <span className="pulse-tile" aria-hidden="true">
+                {glyph(icon, 22)}
+              </span>
+              <Text type="large" weight="medium" textWrap="pretty">
+                {t(key)}
+              </Text>
+            </li>
+          ))}
         </ul>
         <ChoiceGrid
           columns={2}
-          options={[
-            { value: 'yes', label: `✓ ${t('common:yes')}` },
-            { value: 'no', label: `✕ ${t('common:no')}` },
-          ]}
+          options={yesNo(t)}
           onChoose={(v) => {
             setSymptoms(v === 'yes');
             setPhase('result');
@@ -280,35 +350,32 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
         </>
       }
     >
-      <Lead icon="❤️" title={t('result.heading')} speak={`${summary} ${tri.advice.map((k) => t(k)).join(' ')}`} />
-      <Card tone={tri.status}>
-        <StatusBadge status={tri.status} />
-        {bpm != null && (
-          <p className="pulse-bpm" aria-hidden="true">
-            {bpm}
-            <small>{t('gauge.perMin')}</small>
-          </p>
-        )}
-        <p className="pulse-summary">{summary}</p>
-      </Card>
-      {bpm != null && <PulseGauge bpm={bpm} lo={range.passLo} hi={range.passHi} mlo={range.monLo} mhi={range.monHi} />}
+      <Lead icon={glyph(HeartPulse)} title={t('result.heading')} speak={`${summary} ${tri.advice.map((k) => t(k)).join(' ')}`} />
+      <Report
+        status={tri.status}
+        figure={bpm != null ? <Figure value={bpm} unit={t('gauge.perMin')} /> : undefined}
+        summary={summary}
+        source={`${t('rv.quality', { q: quality })} · ${t(resting ? 'rv.rest' : 'rv.notRest')}`}
+      >
+        {bpm != null && <PulseGauge bpm={bpm} lo={range.passLo} hi={range.passHi} mlo={range.monLo} mhi={range.monHi} />}
+      </Report>
       {est?.irregular && (
-        <Callout tone="refer" icon="〰️">
+        <Callout tone="refer" icon={glyph(Activity, 20)}>
           {t('result.irrNote')}
         </Callout>
       )}
       {est && est.peaks.length > 2 && tri.status !== 'inconclusive' && (
-        <BeatStrip wave={est.waveform} peaks={est.peaks} label={t('result.beats')} />
+        <Card padding={4}>
+          <VStack gap={3}>
+            <Text type="label">{t('result.beats')}</Text>
+            <BeatStrip wave={est.waveform} peaks={est.peaks} label={t('result.beats')} />
+          </VStack>
+        </Card>
       )}
-      <p className="pulse-quality">{t('result.quality', { q: quality })}</p>
-      <ul className="pulse-advice">
-        {tri.advice.map((k) => (
-          <li key={k}>{t(k)}</li>
-        ))}
-      </ul>
-      <p className="pulse-disclaimer">
+      <AdviceList title={t('common:results.advice')} items={tri.advice.map((k) => t(k))} />
+      <Text type="supporting" color="secondary" textWrap="pretty" display="block">
         {t('result.limits')}
-      </p>
+      </Text>
     </Screen>
   );
 }
@@ -335,15 +402,33 @@ function AgeStep({ onAge, onBack }: { onAge: (years: number) => void; onBack: ()
         ) : undefined
       }
     >
-      <Lead icon="🎂" title={q} speak={kind === 'kind' ? `${q} ${t('age.why')}` : q} />
+      <Lead icon={glyph(Cake)} title={q} speak={kind === 'kind' ? `${q} ${t('age.why')}` : q} />
       {kind === 'kind' && (
         <>
-          <p>{t('age.why')}</p>
+          <Text color="secondary" textWrap="pretty" display="block">
+            {t('age.why')}
+          </Text>
           <ChoiceGrid
             columns={1}
             options={[
-              { value: 'baby', label: `👶 ${t('age.baby')}` },
-              { value: 'older', label: `🧑 ${t('age.older')}` },
+              {
+                value: 'baby',
+                label: (
+                  <span className="pulse-kind">
+                    {glyph(Baby, 28)}
+                    {t('age.baby')}
+                  </span>
+                ),
+              },
+              {
+                value: 'older',
+                label: (
+                  <span className="pulse-kind">
+                    {glyph(UserRound, 28)}
+                    {t('age.older')}
+                  </span>
+                ),
+              },
             ]}
             onChoose={(v) => setKind(v === 'baby' ? 'months' : 'years')}
           />
@@ -364,7 +449,7 @@ function AgeStep({ onAge, onBack }: { onAge: (years: number) => void; onBack: ()
       {kind === 'years' && (
         <>
           <label className="pulse-field">
-            <span>{t('age.label')}</span>
+            <Text type="label">{t('age.label')}</Text>
             <input
               className="pulse-input"
               type="number"
@@ -413,13 +498,15 @@ function RestTimer({ onDone }: { onDone: () => void }) {
   const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   return (
     <>
-      <Lead icon="🧘" title={t('rest.timer')} speak={t('rest.timer')} />
+      <Lead icon={glyph(Hourglass)} title={t('rest.timer')} speak={t('rest.timer')} />
       <Ring value={(REST_S - left) / REST_S} size={220}>
         <p className="pulse-rest__time" role="timer" aria-label={t('rest.left', { time })}>
           {time}
         </p>
       </Ring>
-      <p className="pulse-hint">{t('rest.why')}</p>
+      <Text color="secondary" justify="center" textWrap="pretty" display="block">
+        {t('rest.why')}
+      </Text>
     </>
   );
 }

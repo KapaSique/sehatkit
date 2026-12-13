@@ -1,16 +1,27 @@
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Camera, Home as HomeIcon, Lock, Printer, QrCode, Share2 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../core/router';
 import { useCurrent } from '../../core/store';
 import { useT } from '../../i18n';
 import { getModule } from '../../modules/registry';
-import { Button, Screen } from '../../ui';
-import { Icon, LogoMark } from '../parts';
+import { Screen } from '../../ui';
+import { STATUS_ICON, STROKE } from '../../ui/icons';
+import { LogoMark } from '../parts';
 import { formatDate, personParts, STATUS_GLYPH, useLang } from '../format';
 import { toast } from '../toast';
 import { worstStatus } from '../triage';
 import { encodeReferral, referralUrl, screeningToReferral } from './codec';
 import { ReferralRows } from './ReferralRows';
+import '../results.css';
+
+const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 /**
  * Printable referral card with a QR code. The QR holds a link whose #fragment carries the results, so any phone
@@ -28,10 +39,11 @@ export function ReferralCard() {
   useEffect(() => {
     if (!url) return;
     let alive = true;
-    // Black on white regardless of theme: QR scanners need maximum contrast. ECC "M" while small, "L" when long.
+    // Black on white regardless of theme, with the standard 4-module quiet zone: QR scanners need maximum contrast.
+    // ECC "M" while small, "L" when long.
     QRCode.toString(url, {
       type: 'svg',
-      margin: 2,
+      margin: 4,
       errorCorrectionLevel: url.length > 380 ? 'L' : 'M',
       color: { dark: '#000000', light: '#ffffff' },
     })
@@ -45,19 +57,22 @@ export function ReferralCard() {
   if (!current || !data || data.results.length === 0) {
     return (
       <Screen title={t('card.title')} back="/results">
-        <div className="sk-empty">
-          <span className="sk-empty__icon" aria-hidden="true">🪪</span>
-          <p>{t('card.noResults')}</p>
-        </div>
-        <Button block onClick={() => navigate('/')}>
-          {t('nav.home')}
-        </Button>
+        <VStack gap={2} hAlign="center" className="sk-void">
+          <span className="sk-glyph" aria-hidden="true">
+            <QrCode size={26} strokeWidth={STROKE} />
+          </span>
+          <Text type="large" textWrap="pretty" justify="center">
+            {t('card.noResults')}
+          </Text>
+        </VStack>
+        <Button label={t('nav.home')} variant="primary" size="lg" width="100%" icon={<HomeIcon {...glyph} />} onClick={() => navigate('/')} />
       </Screen>
     );
   }
 
   const worst = worstStatus(data.results.map((r) => r.status))!;
   const who = data.name || t('card.someone');
+  const Verdict = STATUS_ICON[worst];
 
   const share = async () => {
     const lines = data.results.map((r) => {
@@ -93,80 +108,102 @@ export function ReferralCard() {
       title={t('card.title')}
       back="/results"
       footer={
-        <div className="sk-btnrow">
-          <Button icon={<Icon name="share" />} onClick={() => void share()}>
-            {t('card.share')}
-          </Button>
-          <Button variant="secondary" icon={<Icon name="print" />} onClick={() => window.print()}>
-            {t('card.print')}
-          </Button>
+        <div className="sk-actions">
+          <Button label={t('card.share')} variant="primary" size="lg" width="100%" icon={<Share2 {...glyph} />} onClick={() => void share()} />
+          <Button label={t('card.print')} variant="secondary" size="lg" width="100%" icon={<Printer {...glyph} />} onClick={() => window.print()} />
         </div>
       }
     >
-      <article className="sk-rcard sk-printable" aria-labelledby="rcard-title">
-        <header className="sk-rcard__band">
-          <LogoMark size={34} />
-          <div className="sk-rcard__brandtext">
-            <p className="sk-rcard__brand">SehatKit</p>
-            <h2 id="rcard-title" className="sk-rcard__title">
-              {t('card.heading')}
-            </h2>
-          </div>
-          <time className="sk-rcard__date" dateTime={new Date(data.date).toISOString()}>
-            {formatDate(data.date, lang, false)}
-          </time>
-        </header>
+      <article className="sk-ticket sk-printable" aria-labelledby="rcard-title">
+        <VStack gap={1} className={`sk-ticket__strip sk-tone--${worst}`}>
+          <HStack gap={2} vAlign="start">
+            <Verdict size={22} strokeWidth={2.25} aria-hidden="true" className="sk-ticket__stripicon" />
+            <Text type="large" weight="semibold" textWrap="balance">
+              {t(`overall.${worst}.title`)}
+            </Text>
+          </HStack>
+          <Text type="supporting" textWrap="pretty" display="block">
+            {t(`overall.${worst}.next`)}
+          </Text>
+        </VStack>
 
-        <dl className="sk-rcard__facts">
+        <VStack as="header" gap={2}>
+          <HStack hAlign="between" vAlign="center" gap={3}>
+            <HStack gap={2} vAlign="center">
+              <LogoMark size={28} />
+              <Text type="label" className="sk-ticket__brand">
+                SehatKit
+              </Text>
+            </HStack>
+            <time dateTime={new Date(data.date).toISOString()}>
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {/* isolated, direction from its own text: the month name is localised, so a forced ltr would scramble ur/ar */}
+                <bdi>{formatDate(data.date, lang, false)}</bdi>
+              </Text>
+            </time>
+          </HStack>
+          <Heading level={2} textWrap="balance" className="sk-ticket__title" {...({ id: 'rcard-title' } as object)}>
+            {t('card.heading')}
+          </Heading>
+        </VStack>
+
+        <dl className="sk-facts">
           {facts.map((f) => (
             <div key={f.k}>
-              <dt>{f.k}</dt>
-              <dd>{f.v}</dd>
+              <dt>
+                <Text type="supporting" color="secondary">
+                  {f.k}
+                </Text>
+              </dt>
+              <dd dir="auto">
+                <Text type="label" weight="semibold">
+                  {f.v}
+                </Text>
+              </dd>
             </div>
           ))}
         </dl>
 
-        <div className={`sk-rcard__overall sk-rcard__overall--${worst}`}>
-          <span className="sk-rcard__glyph" aria-hidden="true">
-            {STATUS_GLYPH[worst]}
-          </span>
-          <div>
-            <p className="sk-rcard__overalltitle">{t(`overall.${worst}.title`)}</p>
-            <p className="sk-rcard__overallnext">{t(`overall.${worst}.next`)}</p>
-          </div>
-        </div>
-
         <ReferralRows results={data.results} />
 
-        <div className="sk-rcard__perf" aria-hidden="true" />
+        <div className="sk-ticket__perf" aria-hidden="true" />
 
-        <div className="sk-rcard__qrwrap">
+        <div className="sk-ticket__scan">
           {qr ? (
-            <div className="sk-rcard__qr" role="img" aria-label={t('card.qrAlt')} dangerouslySetInnerHTML={{ __html: qr }} />
+            <div className="sk-qr" role="img" aria-label={t('card.qrAlt')} dangerouslySetInnerHTML={{ __html: qr }} />
           ) : (
-            <div className="sk-rcard__qr sk-rcard__qr--loading" aria-hidden="true" />
+            <div className="sk-qr sk-qr--loading" aria-hidden="true" />
           )}
-          <div className="sk-rcard__qrtext">
-            <p className="sk-rcard__scan">
-              <span aria-hidden="true">📷 </span>
-              {t('card.scan')}
-            </p>
-            <p className="sk-rcard__privacy">
-              <Icon name="lock" size={16} className="sk-inline-icon" /> {t('card.privacy')}
-            </p>
-          </div>
+          <VStack gap={2}>
+            <HStack gap={2} vAlign="start" className="sk-ticket__scanline">
+              <Camera size={20} strokeWidth={STROKE} aria-hidden="true" className="sk-ticket__scanicon" />
+              <Text type="label" weight="semibold" textWrap="pretty">
+                {t('card.scan')}
+              </Text>
+            </HStack>
+            <HStack gap={2} vAlign="start" className="sk-meta">
+              <Lock size={16} strokeWidth={STROKE} aria-hidden="true" />
+              <Text type="supporting" color="secondary" textWrap="pretty">
+                {t('card.privacy')}
+              </Text>
+            </HStack>
+          </VStack>
         </div>
 
-        <p className="sk-rcard__foot">{t('disclaimer')}</p>
+        <Text type="supporting" color="secondary" textWrap="pretty" display="block" className="sk-ticket__foot">
+          {t('disclaimer')}
+        </Text>
       </article>
 
       {manual && (
-        <div className="sk-field">
-          <label htmlFor="card-link" className="sk-label">
-            {t('card.copyFail')}
-          </label>
-          <textarea id="card-link" className="sk-input sk-input--mono" readOnly rows={4} value={url} onFocus={(e) => e.currentTarget.select()} />
-        </div>
+        <TextArea
+          {...({ id: 'card-link' } as object)}
+          label={t('card.copyFail')}
+          value={url}
+          isReadOnly
+          rows={4}
+          onFocus={(e) => e.currentTarget.select()}
+        />
       )}
     </Screen>
   );

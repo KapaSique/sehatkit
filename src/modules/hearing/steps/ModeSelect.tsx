@@ -1,7 +1,19 @@
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { HStack } from '@astryxdesign/core/HStack';
+import { SelectableCard } from '@astryxdesign/core/SelectableCard';
+import { SelectableCardGroup } from '@astryxdesign/core/SelectableCardGroup';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { ChartSpline, Timer, type LucideIcon } from 'lucide-react';
 import { useT } from '../../../i18n';
 import { Button, Screen } from '../../../ui';
+import { StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import type { HearingMode } from '../logic/triage';
+
+/** Quick = a short timed screen; full = draws the hearing chart. */
+const MODE_ICON: Record<HearingMode, LucideIcon> = { quick: Timer, full: ChartSpline };
+const MODES: HearingMode[] = ['quick', 'full'];
 
 export function ModeSelect({
   mode,
@@ -17,10 +29,6 @@ export function ModeSelect({
   onBack: () => void;
 }) {
   const t = useT('hearing');
-  const options: { id: HearingMode; icon: string }[] = [
-    { id: 'quick', icon: '⚡' },
-    { id: 'full', icon: '📈' },
-  ];
   return (
     <Screen
       title={t('mode.title')}
@@ -32,34 +40,39 @@ export function ModeSelect({
       }
     >
       <Say text={t('mode.lead')} />
-      <div className="hearing-modes" role="radiogroup" aria-label={t('mode.title')}>
-        {options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={mode === o.id}
-            className={`hearing-mode ${mode === o.id ? 'is-selected' : ''}`}
-            onClick={() => onChange(o.id, include8k)}
+      {/* Radio group (arrow keys move the choice); each card is named by its title. */}
+      <SelectableCardGroup
+        label={t('mode.title')}
+        isLabelHidden
+        orientation="vertical"
+        value={mode}
+        onChange={(v: string) => onChange(v as HearingMode, include8k)}
+        controlClassName="hearing-modes"
+      >
+        {MODES.map((id) => (
+          <SelectableCard
+            key={id}
+            value={id}
+            label={t(`mode.${id}`)}
+            padding={4}
+            {...({ className: `hearing-mode ${mode === id ? 'is-selected' : ''}` } as object)}
           >
-            <span className="hearing-mode__icon" aria-hidden="true">
-              {o.icon}
-            </span>
-            <span className="hearing-mode__text">
-              <strong>{t(`mode.${o.id}`)}</strong>
-              <span>{t(`mode.${o.id}Desc`)}</span>
-            </span>
-            <span className="hearing-mode__check" aria-hidden="true">
-              {mode === o.id ? '●' : '○'}
-            </span>
-          </button>
+            <HStack gap={3} vAlign="start">
+              <StepGlyph icon={MODE_ICON[id]} size="sm" />
+              <VStack gap={1} className="hearing-grow">
+                <Text type="label" weight="semibold" className="hearing-mode__title">
+                  {t(`mode.${id}`)}
+                </Text>
+                <Text color="secondary" textWrap="pretty" display="block">
+                  {t(`mode.${id}Desc`)}
+                </Text>
+              </VStack>
+            </HStack>
+          </SelectableCard>
         ))}
-      </div>
+      </SelectableCardGroup>
       {mode === 'full' && (
-        <label className="hearing-check">
-          <input type="checkbox" checked={include8k} onChange={(e) => onChange(mode, e.target.checked)} />
-          <span>{t('mode.high')}</span>
-        </label>
+        <CheckboxInput label={t('mode.high')} value={include8k} onChange={(checked: boolean) => onChange(mode, checked)} />
       )}
     </Screen>
   );

@@ -1,14 +1,38 @@
 import { useCallback, useState } from 'react';
+import { Heading } from '@astryxdesign/core/Heading';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import {
+  CircleAlert,
+  CircleCheck,
+  Circle,
+  EyeOff,
+  Eye,
+  FileText,
+  Glasses,
+  Hand,
+  Lightbulb,
+  MessageCircleOff,
+  PenLine,
+  RotateCcw,
+  Ruler,
+  Smartphone,
+  TriangleAlert,
+  Users,
+} from 'lucide-react';
 import { type Calibration, ESTIMATE, getCalibration } from '../../../core/calibration';
 import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { Button, Callout, Card, Screen, StatusBadge, Steps } from '../../../ui';
+import { Button, Callout, Card, Screen, StatusBadge } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
 import { AcuityScale } from '../components/AcuityScale';
 import { ETest } from '../components/ETest';
 import { CoverEye, DistancePicture, Pinhole, Pointing } from '../components/Illustrations';
-import { Lead, Say } from '../components/Say';
+import { AdviceList, Disclaimer, IconSteps, Note, Verdict } from '../components/Parts';
+import { Lead } from '../components/Say';
 import { r1, snellen } from '../logic/acuity';
 import { encodeAcuity, type EyeAcuity } from '../logic/staircase';
 import {
@@ -78,6 +102,8 @@ export function buildDistanceResult(
 
 /** Tumbling-E testing works from about 3 years of age. */
 const validAge = (n: number) => Number.isInteger(n) && n >= 3 && n <= 110;
+
+const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 /** Distance visual acuity with a helper: tumbling E at 2 or 3 m, right eye then left, optional pinhole. */
 export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
@@ -149,23 +175,28 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           }
         >
           <Lead
+            hasOrb
             text={t('intro.lead')}
             speak={[t('intro.lead'), t('intro.helper'), t('intro.point'), t('intro.glasses')].join(' ')}
           />
           <Pointing />
-          <Steps
+          <IconSteps
             items={[
-              { icon: '🧍', text: t('intro.helper') },
-              { icon: '👉', text: t('intro.point') },
-              { icon: '👓', text: t('intro.glasses') },
+              { icon: Users, text: t('intro.helper') },
+              { icon: Hand, text: t('intro.point') },
+              { icon: Glasses, text: t('intro.glasses') },
             ]}
           />
           {cal && (
-            <Callout tone={isCard ? 'pass' : 'monitor'} icon={isCard ? '✓' : '!'}>
-              <p>{t(isCard ? 'intro.calCard' : 'intro.calEstimate')}</p>
-              <Button variant="secondary" size="md" onClick={() => setStep({ k: 'calibrate' })}>
-                {t(isCard ? 'intro.measureAgain' : 'intro.measure')}
-              </Button>
+            <Callout tone={isCard ? 'pass' : 'monitor'} icon={isCard ? <CircleCheck {...glyph} /> : <TriangleAlert {...glyph} />}>
+              <Text display="block" textWrap="pretty">
+                {t(isCard ? 'intro.calCard' : 'intro.calEstimate')}
+              </Text>
+              <span className="vision-callout__action">
+                <Button variant="secondary" size="md" onClick={() => setStep({ k: 'calibrate' })}>
+                  {t(isCard ? 'intro.measureAgain' : 'intro.measure')}
+                </Button>
+              </span>
             </Callout>
           )}
         </Screen>
@@ -194,9 +225,11 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
             </Button>
           }
         >
-          <Lead text={t('age.lead')} />
+          <Lead hasOrb text={t('age.lead')} />
           <label className="vision-field">
-            <span>{t('age.label')}</span>
+            <Text type="label" weight="semibold">
+              {t('age.label')}
+            </Text>
             <input
               className="vision-input"
               type="number"
@@ -211,7 +244,8 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           </label>
           {ageInput !== '' && !ok && (
             <p className="vision-error" role="alert">
-              {t('age.invalid')}
+              <CircleAlert size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{t('age.invalid')}</span>
             </p>
           )}
         </Screen>
@@ -240,27 +274,44 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
             </Button>
           }
         >
-          <Lead text={t('dist.lead')} speak={[t('dist.lead'), t(`dist.${distanceM}hint`), t('dist.tip')].join(' ')} />
+          <Lead
+            hasOrb
+            text={t('dist.lead')}
+            speak={[t('dist.lead'), t(`dist.${distanceM}hint`), t('dist.tip')].join(' ')}
+          />
           <DistancePicture metres={distanceM} />
           <div className="vision-options" role="radiogroup" aria-label={t('dist.title')}>
-            {[2, 3].map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={distanceM === m}
-                className={`vision-option ${distanceM === m ? 'vision-option--on' : ''}`}
-                onClick={() => setDistanceM(m)}
-              >
-                <strong>{t(`dist.${m}`)}</strong>
-                <span>{t(`dist.${m}hint`)}</span>
-              </button>
-            ))}
+            {[2, 3].map((m) => {
+              const on = distanceM === m;
+              const Mark = on ? CircleCheck : Circle;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={`vision-option ${on ? 'vision-option--on' : ''}`}
+                  onClick={() => setDistanceM(m)}
+                >
+                  <Mark className="vision-option__mark" size={24} strokeWidth={on ? 2.25 : STROKE} aria-hidden="true" />
+                  <span className="vision-option__body">
+                    <Text type="large" weight="semibold" display="block" className="vision-option__title">
+                      {t(`dist.${m}`)}
+                    </Text>
+                    <Text type="supporting" color="secondary" display="block" textWrap="pretty" className="vision-option__hint">
+                      {t(`dist.${m}hint`)}
+                    </Text>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <Callout tone="monitor" icon="📏">
-            {t('dist.tip')}
+          <Callout tone="monitor" icon={<Ruler {...glyph} />}>
+            <Text display="block" textWrap="pretty">
+              {t('dist.tip')}
+            </Text>
           </Callout>
-          <p className="vision-muted">{t('dist.light')}</p>
+          <Note icon={Lightbulb}>{t('dist.light')}</Note>
         </Screen>
       );
 
@@ -276,16 +327,16 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           }
         >
           <Lead
+            hasOrb
             text={t('howto.person')}
             speak={[t('howto.person'), t('howto.helper'), t('howto.cantSee'), t('howto.noHelp')].join(' ')}
           />
           <Pointing />
-          <Steps
+          <IconSteps
             items={[
-              { icon: '👉', text: t('howto.person') },
-              { icon: '👆', text: t('howto.helper') },
-              { icon: '?', text: t('howto.cantSee') },
-              { icon: '🤐', text: t('howto.noHelp') },
+              { icon: Smartphone, text: t('howto.helper') },
+              { icon: EyeOff, text: t('howto.cantSee') },
+              { icon: MessageCircleOff, text: t('howto.noHelp') },
             ]}
           />
         </Screen>
@@ -312,15 +363,17 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
             </Button>
           }
         >
-          <Lead text={text} />
+          <Lead hasOrb text={text} />
           {closerUsed && (
-            <Callout tone="monitor" icon="📏">
-              {t('closer.back', { m: distanceM })}
+            <Callout tone="monitor" icon={<Ruler {...glyph} />}>
+              <Text display="block" textWrap="pretty">
+                {t('closer.back', { m: distanceM })}
+              </Text>
             </Callout>
           )}
           <CoverEye covered={other} />
           {step.pinhole && <Pinhole />}
-          <p className="vision-muted">{t('cover.tip')}</p>
+          <Note icon={Hand}>{t('cover.tip')}</Note>
         </Screen>
       );
     }
@@ -377,9 +430,9 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
             </>
           }
         >
-          <Lead text={t('closer.lead')} speak={[t('closer.lead'), t('closer.how')].join(' ')} />
+          <Lead hasOrb text={t('closer.lead')} speak={[t('closer.lead'), t('closer.how')].join(' ')} />
           <DistancePicture metres={CLOSER_DISTANCE_M} />
-          <p>{t('closer.how')}</p>
+          <Note icon={Ruler}>{t('closer.how')}</Note>
         </Screen>
       );
 
@@ -400,15 +453,16 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           }
         >
           <Lead
+            hasOrb
             text={t(`pin.lead.${step.eye}`)}
             speak={[t(`pin.lead.${step.eye}`), t('pin.step1'), t('pin.step2'), t('pin.step3')].join(' ')}
           />
           <Pinhole />
-          <Steps
+          <IconSteps
             items={[
-              { icon: '📄', text: t('pin.step1') },
-              { icon: '🖊️', text: t('pin.step2') },
-              { icon: '👁️', text: t('pin.step3') },
+              { icon: FileText, text: t('pin.step1') },
+              { icon: PenLine, text: t('pin.step2') },
+              { icon: Eye, text: t('pin.step3') },
             ]}
           />
         </Screen>
@@ -438,8 +492,10 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
             </>
           }
         >
-          <Lead text={t('stopped.lead')} />
-          <StatusBadge status="inconclusive" />
+          <Lead hasOrb text={t('stopped.lead')} />
+          <span className="vision-badge-row">
+            <StatusBadge status="inconclusive" />
+          </span>
         </Screen>
       );
     }
@@ -473,49 +529,43 @@ function DistanceResultScreen({ result, onDone, onRetry }: { result: TestResult;
           <Button block onClick={onDone}>
             {t('common:done')}
           </Button>
-          <Button block variant="ghost" size="md" onClick={onRetry}>
+          <Button block variant="ghost" size="md" icon={<RotateCcw className="sk-flip" {...glyph} />} onClick={onRetry}>
             {t('common:retry')}
           </Button>
         </>
       }
     >
-      <Card tone={result.status}>
-        <div className="vision-result__head">
-          <StatusBadge status={result.status} />
-          <Say text={[summary, ...advice].join(' ')} />
-        </div>
-        <p className="vision-result__summary">{summary}</p>
+      <Verdict status={result.status} summary={summary} speak={[summary, ...advice].join(' ')} />
+      <Card className="vision-report">
+        <DistanceScale result={result} />
       </Card>
-      <DistanceScale result={result} />
-      <ul className="vision-advice">
-        {advice.map((a) => (
-          <li key={a}>{a}</li>
-        ))}
-      </ul>
-      <p className="vision-muted">{t('common:disclaimer')}</p>
+      <AdviceList items={advice} />
+      <Disclaimer />
     </Screen>
   );
 }
 
-/** Scale + numbers for a finished distance result (also used as the module's ResultView). */
+/**
+ * Per-eye figures, scale and facts for a finished distance result (also the module's ResultView). Renders
+ * no card of its own, so it sits inside whatever container shows it.
+ */
 export function DistanceScale({ result }: { result: TestResult }) {
   const t = useT('vision');
   const rows = distanceRows(result.metrics, t);
   if (!rows) return null;
   return (
-    <Card>
-      <h2 className="vision-h2">{t('scale.title')}</h2>
+    <VStack gap={4} className="vision-report__body">
+      <Heading level={2} className="vision-section">
+        {t('scale.title')}
+      </Heading>
       <AcuityScale kind="distance" rows={rows.rows} />
-      <dl className="vision-facts">
+      <MetadataList className="vision-facts">
         {rows.facts.map((f) => (
-          <div key={f.k}>
-            <dt>{f.k}</dt>
-            <dd>
-              <bdi>{f.v}</bdi>
-            </dd>
-          </div>
+          <MetadataListItem key={f.k} label={f.k}>
+            <bdi>{f.v}</bdi>
+          </MetadataListItem>
         ))}
-      </dl>
-    </Card>
+      </MetadataList>
+    </VStack>
   );
 }

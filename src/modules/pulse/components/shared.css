@@ -1,22 +1,179 @@
-/* Widgets shared by the sensor modules (pulse / breath / colour). */
-.pulse-lead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* Widgets shared by the sensor modules (pulse / breath / colour). Prefix: pulse-.
+   Flat paper and ink: theme tokens only, no gradients, glows, textures or elevation shadows. Logical properties
+   only (RTL). Letter-spacing only on Latin scripts (it breaks Arabic/Urdu joining and the Devanagari headline). */
+
+/* ---------- lead: glyph tile + heading + read aloud ---------- */
+.pulse-lead__text {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.pulse-lead__icon {
-  font-size: 2.2rem;
-  line-height: 1;
+.pulse-lead > .pulse-lead__text {
+  padding-block-start: var(--spacing-1);
+}
+
+/* module glyphs: ink on muted paper (one glyph colour, never a pastel tint) */
+.pulse-tile,
+.pulse-glyph {
+  display: inline-grid;
+  place-items: center;
   flex: none;
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  color: var(--color-icon-primary);
 }
 
-.pulse-lead__title {
-  flex: 1;
-  font-size: 1.25rem;
+.pulse-tile {
+  width: var(--size-element-lg);
+  height: var(--size-element-lg);
+}
+
+/* IMCI urgent: solid red, white glyph */
+.pulse-tile--urgent {
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+/* the big glyph of a one-instruction screen or a question */
+.pulse-glyph {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+
+.pulse-kicker {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+:root:is(:lang(en), :lang(es), :lang(fr), :lang(sw)) .pulse-lead__title {
+  letter-spacing: -0.02em;
+}
+
+/* the instruction itself: 22–24 px */
+.pulse-step__text {
+  font-size: var(--font-size-xl);
+  line-height: 1.3;
+}
+
+:root[data-contrast='high'] .pulse-tile,
+:root[data-contrast='high'] .pulse-glyph {
+  background: transparent;
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+}
+
+:root[data-contrast='high'] .pulse-tile--urgent {
+  background: var(--color-error);
+  color: var(--color-on-error);
+  box-shadow: none;
+}
+
+/* ---------- needs (icon + words) ---------- */
+.pulse-needs {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-5);
 }
 
+.pulse-needs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-icon-secondary);
+}
+
+.pulse-needs__item > :last-child {
+  color: var(--color-text-primary);
+}
+
+/* ---------- illustration panel: the set-up drawing on white ---------- */
+.pulse-panel {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--spacing-5) var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-card);
+}
+
+/* the drawing enters from the bottom edge (the hand) */
+.pulse-panel--bleed {
+  padding-block-end: 0;
+  align-items: end;
+}
+
+/* under a one-instruction step: no frame, the step card carries the weight */
+.pulse-panel--quiet {
+  padding-block: var(--spacing-2);
+  border-color: transparent;
+  background: transparent;
+}
+
+/* ---------- large value + muted unit (about 2.2 : 1) ---------- */
+.pulse-figure {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-1) var(--spacing-2);
+  color: var(--color-text-primary);
+}
+
+.pulse-figure__value {
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  font-size: var(--font-size-5xl);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-figure__unit {
+  font-size: var(--font-size-xl);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- result report ---------- */
+.pulse-report__detail {
+  padding-block-start: var(--spacing-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* ---------- advice list ---------- */
+.pulse-advice__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.pulse-advice__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+}
+
+.pulse-advice__bullet {
+  flex: none;
+  margin-block-start: 0.2em;
+  color: var(--color-icon-accent);
+}
+
+/* ---------- monitor: live reading + the real signal ---------- */
+.pulse-monitor .pulse-wave {
+  border: none;
+  border-radius: 0;
+}
+
+/* ---------- ring ---------- */
 .pulse-ring {
   position: relative;
   display: grid;
@@ -24,22 +181,23 @@
   margin-inline: auto;
 }
 
-.pulse-ring svg {
+/* only the ring's own svg: icons inside the ring must stay in flow */
+.pulse-ring > svg {
   position: absolute;
   inset: 0;
 }
 
 .pulse-ring__track {
-  stroke: var(--surface-2);
+  stroke: var(--color-track);
 }
 
 .pulse-ring__bar {
-  stroke: var(--brand);
+  stroke: var(--color-accent);
   transition: stroke-dashoffset 0.25s linear;
 }
 
 .pulse-ring__bar--urgent {
-  stroke: var(--urgent);
+  stroke: var(--color-error);
 }
 
 .pulse-ring__inner {
@@ -49,24 +207,25 @@
   text-align: center;
 }
 
+/* ---------- waveform ---------- */
 .pulse-wave {
   display: block;
   width: 100%;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
 }
 
-/* Gauge */
+/* ---------- gauge: zones with the cut-offs printed under them ---------- */
 .pulse-gauge {
-  padding: 34px 0 4px;
+  padding-block: var(--spacing-10) var(--spacing-1);
 }
 
 .pulse-gauge__track {
   position: relative;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--surface-2);
+  height: var(--spacing-8);
+  border-radius: var(--radius-inner);
+  background: var(--color-background-muted);
 }
 
 .pulse-gauge__zone {
@@ -76,42 +235,63 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: 650;
+  /* a hairline of paper between zones */
+  box-shadow: inset -1px 0 0 var(--color-background-card);
+}
+
+[dir='rtl'] .pulse-gauge__zone {
+  box-shadow: inset 1px 0 0 var(--color-background-card);
 }
 
 .pulse-gauge__zone:first-child {
-  border-start-start-radius: 999px;
-  border-end-start-radius: 999px;
+  border-start-start-radius: var(--radius-inner);
+  border-end-start-radius: var(--radius-inner);
 }
 
 .pulse-gauge__zone:nth-last-child(2) {
-  border-start-end-radius: 999px;
-  border-end-end-radius: 999px;
+  border-start-end-radius: var(--radius-inner);
+  border-end-end-radius: var(--radius-inner);
+  box-shadow: none;
 }
 
 .pulse-gauge__zone--pass {
-  background: var(--pass-soft);
-  color: var(--pass);
+  background: var(--color-success-muted);
+  color: var(--color-on-success-muted);
 }
 
 .pulse-gauge__zone--monitor {
-  background: var(--monitor-soft);
-  color: var(--monitor);
+  background: var(--color-warning-muted);
+  color: var(--color-on-warning-muted);
 }
 
 .pulse-gauge__zone--refer {
-  background: var(--refer-soft);
-  color: var(--refer);
+  background: var(--color-warning);
+  color: var(--color-on-warning);
 }
 
 .pulse-gauge__zone--urgent {
-  background: var(--urgent-soft);
-  color: var(--urgent);
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+:root[data-contrast='high'] .pulse-gauge__zone {
+  background: transparent;
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.pulse-gauge__zone--label-start {
+  justify-items: start;
+}
+
+.pulse-gauge__zone--label-end {
+  justify-items: end;
 }
 
 .pulse-gauge__zonelabel {
-  padding-inline: 4px;
+  padding-inline: var(--spacing-1);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -120,12 +300,13 @@
 
 .pulse-gauge__marker {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
-  width: 4px;
-  margin-inline-start: -2px;
+  top: -8px;
+  bottom: -8px;
+  width: 3px;
+  margin-inline-start: -1.5px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--color-text-primary);
+  box-shadow: 0 0 0 1.5px var(--color-background-card);
 }
 
 .pulse-gauge__value {
@@ -133,14 +314,17 @@
   bottom: 100%;
   inset-inline-start: 50%;
   transform: translateX(-50%);
-  margin-bottom: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 800;
-  font-size: 0.85rem;
+  margin-block-end: var(--spacing-1);
+  padding: 2px var(--spacing-2);
+  border-radius: var(--radius-inner);
+  background: var(--color-text-primary);
+  color: var(--color-background-card);
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  unicode-bidi: isolate;
 }
 
 [dir='rtl'] .pulse-gauge__value {
@@ -150,9 +334,10 @@
 .pulse-gauge__ticks {
   position: relative;
   height: 1.3em;
-  margin-top: 4px;
-  font-size: 0.75rem;
-  color: var(--ink-3);
+  margin-block-start: var(--spacing-1);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
 }
 
 .pulse-gauge__ticks span {
@@ -162,6 +347,13 @@
 
 [dir='rtl'] .pulse-gauge__ticks span {
   transform: translateX(50%);
+}
+
+/* ---------- answers: glyph + word ---------- */
+.pulse-yn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

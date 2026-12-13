@@ -1,21 +1,19 @@
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, EyeOff, type LucideIcon } from 'lucide-react';
 import type { Dir } from '../logic/staircase';
 import { useT } from '../../../i18n';
 
-/** Arrow drawn in SVG so it never mirrors in right-to-left languages (directions are physical). */
+const ARROW: Record<Dir, LucideIcon> = { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight };
+
+/** Physical-direction arrow. Never gets `sk-flip`: directions are physical and must not mirror in RTL. */
 export function Arrow({ dir }: { dir: Dir }) {
-  const rot = { right: 0, down: 90, left: 180, up: 270 }[dir];
-  return (
-    <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" focusable="false">
-      <g transform={`rotate(${rot} 12 12)`}>
-        <path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </svg>
-  );
+  const Glyph = ARROW[dir];
+  return <Glyph size={30} strokeWidth={2.25} aria-hidden="true" focusable="false" />;
 }
 
 /**
  * Four big physical-direction buttons in a cross plus a middle "can't see" button.
  * `dir="ltr"` pins the layout: in Urdu/Arabic the left button must stay on the left.
+ * All five buttons look the same (size, colour, no selected state, no motion), so no answer is suggested.
  */
 export function DirectionPad({
   onAnswer,
@@ -36,6 +34,9 @@ export function DirectionPad({
       onClick={() => onAnswer(d)}
     >
       <Arrow dir={d} />
+      <span className="vision-pad__word" aria-hidden="true">
+        {t(`dir.${d}`)}
+      </span>
     </button>
   );
   return (
@@ -43,7 +44,7 @@ export function DirectionPad({
       {btn('up')}
       {btn('left')}
       <button type="button" className="vision-pad__btn vision-pad__mid" disabled={disabled} onClick={() => onAnswer(null)}>
-        <span aria-hidden="true" className="vision-pad__q">?</span>
+        <EyeOff className="vision-pad__q" size={22} strokeWidth={2} aria-hidden="true" />
         <span className="vision-pad__midlabel">{cantSeeLabel}</span>
       </button>
       {btn('right')}

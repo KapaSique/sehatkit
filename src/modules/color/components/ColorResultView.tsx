@@ -1,16 +1,21 @@
+import { Check, X } from 'lucide-react';
 import type { TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
 import '../color.css';
 
-/** Row of plate markers: ✓ seen, ✕ missed (shape + colour, never colour alone). */
+/** Row of plate markers: check = seen, cross = missed (shape + colour, never colour alone). */
 function Marks({ total, missed }: { total: number; missed: number }) {
   return (
     <span className="color-marks" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`color-mark ${i < total - missed ? 'color-mark--ok' : 'color-mark--miss'}`}>
-          {i < total - missed ? '✓' : '✕'}
-        </span>
-      ))}
+      {Array.from({ length: total }, (_, i) => {
+        const ok = i < total - missed;
+        const Glyph = ok ? Check : X;
+        return (
+          <span key={i} className={`color-mark ${ok ? 'color-mark--ok' : 'color-mark--miss'}`}>
+            <Glyph size={14} strokeWidth={2.5} />
+          </span>
+        );
+      })}
     </span>
   );
 }

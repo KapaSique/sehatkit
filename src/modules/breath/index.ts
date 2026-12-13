@@ -1,8 +1,11 @@
+import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
-import { BreathResultView } from './components/BreathResultView';
-import { BreathTest } from './components/BreathTest';
 import { formatBreathMetric } from './format';
 import { strings } from './strings';
+
+// Test screens load on demand: the home screen ships without them.
+const BreathResultView = lazy(() => import('./components/BreathResultView').then((m) => ({ default: m.BreathResultView })));
+const BreathTest = lazy(() => import('./components/BreathTest').then((m) => ({ default: m.BreathTest })));
 
 /** Child breathing rate (WHO IMCI fast-breathing sign of pneumonia), tap counting + accelerometer auto mode. */
 export const breathModule: ScreeningModule = {

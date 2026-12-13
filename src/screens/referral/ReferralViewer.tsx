@@ -1,16 +1,26 @@
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { ArrowRight, CalendarDays, Info, Unlink, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { navigate } from '../../core/router';
 import { useSettings } from '../../core/settings';
 import { newPerson, saveResult, startScreening } from '../../core/store';
 import { useT } from '../../i18n';
 import { getModule } from '../../modules/registry';
-import { Button, Callout, Screen } from '../../ui';
-import { OverallBanner } from '../Results';
-import { Icon } from '../parts';
+import { Callout, Screen } from '../../ui';
+import { STROKE } from '../../ui/icons';
+import { OverallBanner, PersonLine } from '../Results';
 import { formatDate, personParts, useLang } from '../format';
 import { worstStatus } from '../triage';
 import { decodeReferral } from './codec';
 import { ReferralRows } from './ReferralRows';
+import '../results.css';
+
+const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 /**
  * Read-only view of a scanned referral (#/r/<payload>). Works on a phone that has never used SehatKit:
@@ -26,14 +36,18 @@ export function ReferralViewer({ payload }: { payload?: string }) {
   if (!data) {
     return (
       <Screen title={t('viewer.title')}>
-        <div className="sk-empty">
-          <span className="sk-empty__icon" aria-hidden="true">🧩</span>
-          <p className="sk-empty__title">{t('viewer.invalid')}</p>
-          <p className="sk-muted">{t('viewer.invalidHint')}</p>
-        </div>
-        <Button block onClick={() => navigate('/')}>
-          {t('viewer.open')}
-        </Button>
+        <VStack gap={2} hAlign="center" className="sk-void">
+          <span className="sk-glyph" aria-hidden="true">
+            <Unlink size={26} strokeWidth={STROKE} />
+          </span>
+          <Heading level={2} textWrap="balance">
+            {t('viewer.invalid')}
+          </Heading>
+          <Text color="secondary" textWrap="pretty">
+            {t('viewer.invalidHint')}
+          </Text>
+        </VStack>
+        <Button label={t('viewer.open')} variant="primary" size="lg" width="100%" endContent={<ArrowRight className="sk-flip" {...glyph} />} onClick={() => navigate('/')} />
       </Screen>
     );
   }
@@ -44,7 +58,7 @@ export function ReferralViewer({ payload }: { payload?: string }) {
     .filter((r) => r.status !== 'pass')
     .map((r) => {
       const m = getModule(r.testId);
-      return { icon: m?.icon ?? '•', title: m ? t(`${m.ns}:${m.title}`) : r.testId, status: r.status };
+      return { id: r.testId, title: m ? t(`${m.ns}:${m.title}`) : r.testId, status: r.status };
     });
 
   /** Community health worker: copy this referral into the local register to follow the person up. */
@@ -66,42 +80,44 @@ export function ReferralViewer({ payload }: { payload?: string }) {
 
   return (
     <Screen title={t('viewer.title')}>
-      <div className="sk-viewer__meta">
-        <p className="sk-personline">
-          <Icon name="user" size={18} /> {parts.length ? parts.join(' · ') : t('card.someone')}
-        </p>
-        <p className="sk-muted">{t('viewer.from', { date: formatDate(data.date, lang) })}</p>
-      </div>
+      <PersonLine
+        name={data.name}
+        parts={parts.length ? parts : [t('card.someone')]}
+        meta={
+          <HStack gap={1} vAlign="center" className="sk-meta">
+            <CalendarDays size={15} strokeWidth={STROKE} aria-hidden="true" />
+            <Text type="supporting" color="secondary" hasTabularNumbers>
+              {t('viewer.from', { date: formatDate(data.date, lang) })}
+            </Text>
+          </HStack>
+        }
+      />
 
-      {worst ? (
-        <OverallBanner status={worst} attention={attention} />
-      ) : (
-        <Callout>{t('viewer.empty')}</Callout>
-      )}
+      {worst ? <OverallBanner status={worst} attention={attention} /> : <Callout>{t('viewer.empty')}</Callout>}
 
       {data.results.length > 0 && (
-        <section aria-labelledby="viewer-res" className="sk-stack">
-          <h2 id="viewer-res" className="sk-h2">
+        <VStack as="section" gap={3} {...({ 'aria-labelledby': 'viewer-res' } as object)}>
+          <Heading level={2} className="sk-sechead" {...({ id: 'viewer-res' } as object)}>
             {t('results.each')}
-          </h2>
-          <div className="sk-card sk-card--flush">
-            <ReferralRows results={data.results} />
-          </div>
-        </section>
+          </Heading>
+          <Card padding={0}>
+            <ReferralRows results={data.results} inset />
+          </Card>
+        </VStack>
       )}
 
-      <Callout icon="ⓘ">{t('viewer.note')}</Callout>
+      <Callout icon={<Info size={20} strokeWidth={STROKE} />}>
+        <Text color="secondary" textWrap="pretty">
+          {t('viewer.note')}
+        </Text>
+      </Callout>
 
-      <div className="sk-stack">
+      <VStack gap={2}>
         {settings.chw && settings.onboarded && (
-          <Button block disabled={saved} icon={<Icon name="users" />} onClick={addToRegister}>
-            {t('viewer.save')}
-          </Button>
+          <Button label={t('viewer.save')} variant="primary" size="lg" width="100%" isDisabled={saved} icon={<Users {...glyph} />} onClick={addToRegister} />
         )}
-        <Button variant="secondary" block onClick={() => navigate('/')}>
-          {t('viewer.open')}
-        </Button>
-      </div>
+        <Button label={t('viewer.open')} variant="secondary" size="lg" width="100%" endContent={<ArrowRight className="sk-flip" {...glyph} />} onClick={() => navigate('/')} />
+      </VStack>
     </Screen>
   );
 }

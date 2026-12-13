@@ -1,12 +1,34 @@
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Button } from '@astryxdesign/core/Button';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  CloudOff,
+  ShieldCheck,
+  Smartphone,
+  Stethoscope,
+  UserRoundX,
+  Users,
+  Volume2,
+  WifiOff,
+} from 'lucide-react';
 import { navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import type { Lang } from '../core/types';
 import { speak, useSpeak, useSpeakOnChange } from '../core/voice';
 import { translate, useT } from '../i18n';
 import { MODULES } from '../modules/registry';
-import { Button, SpeakButton } from '../ui';
-import { Icon, LanguageList, LogoMark } from './parts';
+import { ModuleIcon, STROKE } from '../ui/icons';
+import { Orb } from '../ui/Orb';
+import { InkTheme } from '../ui/theme';
+import { LanguageList, LogoMark } from './parts';
+import './shell.css';
 
 /**
  * First run: language → what it does → privacy → screening-not-diagnosis → who is using it.
@@ -14,6 +36,8 @@ import { Icon, LanguageList, LogoMark } from './parts';
  */
 const SLIDES = ['what', 'privacy', 'screen'] as const;
 const TOTAL = SLIDES.length + 2;
+
+const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 export function Onboarding() {
   const t = useT();
@@ -32,128 +56,272 @@ export function Onboarding() {
   };
 
   const slide = step >= 1 && step <= SLIDES.length ? SLIDES[step - 1] : null;
-  const spoken =
-    step === 0 ? undefined : slide ? `${t(`onb.${slide}.title`)}. ${t(`onb.${slide}.text`)}` : t('onb.role.title');
+  const isRole = step === SLIDES.length + 1;
+  const spoken = step === 0 ? undefined : slide ? `${t(`onb.${slide}.title`)}. ${t(`onb.${slide}.text`)}` : t('onb.role.title');
   useSpeakOnChange(spoken);
 
   return (
-    <section className="sk-onb" aria-roledescription="carousel">
-      <div className="sk-onb__top">
-        <Dots step={step} label={t('onb.step', { n: step + 1, total: TOTAL })} />
-        {step > 0 && step <= SLIDES.length && (
-          <button type="button" className="sk-linkbtn" onClick={() => setStep(SLIDES.length + 1)}>
-            {t('skip')}
-          </button>
+    <section className={`sk-ob ${step === 0 ? 'sk-ob--lang' : ''}`} aria-roledescription="carousel">
+      <InkTheme>
+        {step === 0 ? (
+          <WelcomeStage hasOrb={settings.contrast !== 'high'}>
+            <VStack gap={3}>
+              <HStack gap={2} vAlign="center">
+                <Wordmark />
+              </HStack>
+              <Heading level={1} type="display-1" textWrap="balance" className="sk-ob__tagline">
+                {t('tagline')}
+              </Heading>
+            </VStack>
+          </WelcomeStage>
+        ) : (
+          <div className="sk-ob__stage" key={step}>
+            <Art kind={slide ?? 'role'} />
+            <span className="sk-ob__mark" aria-hidden="true">
+              <Wordmark />
+            </span>
+          </div>
         )}
-      </div>
+      </InkTheme>
 
-      {step === 0 && (
-        <div className="sk-onb__slide">
-          <div className="sk-onb__hero">
-            <LogoMark size={72} />
-            <p className="sk-onb__brand">SehatKit</p>
-          </div>
-          <h1 className="sk-onb__title">{t('onb.lang.title')}</h1>
-          <LanguageList value={settings.lang} onPick={pickLang} />
+      <div className="sk-ob__panel">
+        <div className="sk-ob__top">
+          <Meter step={step} label={t('onb.step', { n: step + 1, total: TOTAL })} />
+          {step > 0 && step <= SLIDES.length && (
+            <Button label={t('skip')} variant="ghost" size="lg" onClick={() => setStep(SLIDES.length + 1)} />
+          )}
         </div>
-      )}
 
-      {slide && (
-        <div className="sk-onb__slide" key={slide}>
-          <Illustration kind={slide} />
-          <div className="sk-onb__copy">
-            <h1 className="sk-onb__title">{t(`onb.${slide}.title`)}</h1>
-            <p className="sk-onb__text">{t(`onb.${slide}.text`)}</p>
-            {spoken && <SpeakButton label={t('listen')} onSpeak={() => say(spoken)} />}
+        {step === 0 && (
+          <div className="sk-ob__body">
+            <Heading level={2} className="sk-ob__title" textWrap="balance">
+              {t('onb.lang.title')}
+            </Heading>
+            <LanguageList value={settings.lang} onPick={pickLang} />
           </div>
-        </div>
-      )}
+        )}
 
-      {step === SLIDES.length + 1 && (
-        <div className="sk-onb__slide">
-          <h1 className="sk-onb__title">{t('onb.role.title')}</h1>
-          <div className="sk-roles">
-            <button type="button" className="sk-role" onClick={() => finish(false)}>
-              <span className="sk-role__icon" aria-hidden="true">👨‍👩‍👧</span>
-              <span className="sk-role__text">
-                <span className="sk-role__title">{t('onb.role.self')}</span>
-                <span className="sk-role__hint">{t('onb.role.selfHint')}</span>
+        {slide && (
+          <div className="sk-ob__body" key={slide}>
+            <VStack gap={3}>
+              <Heading level={1} className="sk-ob__title" textWrap="balance">
+                {t(`onb.${slide}.title`)}
+              </Heading>
+              <Text type="large" color="secondary" weight="normal" textWrap="pretty" display="block">
+                {t(`onb.${slide}.text`)}
+              </Text>
+            </VStack>
+            {slide === 'what' && <CheckList />}
+            {spoken && (
+              <span>
+                <Button label={t('listen')} variant="secondary" size="lg" icon={<Volume2 {...glyph} />} onClick={() => say(spoken)} />
               </span>
-              <Icon name="chevron" />
-            </button>
-            <button type="button" className="sk-role" onClick={() => finish(true)}>
-              <span className="sk-role__icon" aria-hidden="true">🩺</span>
-              <span className="sk-role__text">
-                <span className="sk-role__title">{t('onb.role.chw')}</span>
-                <span className="sk-role__hint">{t('onb.role.chwHint')}</span>
-              </span>
-              <Icon name="chevron" />
-            </button>
+            )}
           </div>
-          <p className="sk-muted sk-center">{t('onb.role.later')}</p>
-        </div>
-      )}
+        )}
 
-      <div className="sk-onb__nav">
-        {step > 0 && (
-          <Button variant="ghost" onClick={() => setStep(step - 1)}>
-            <span className="sk-flip" aria-hidden="true">←</span> {t('back')}
-          </Button>
+        {isRole && (
+          <div className="sk-ob__body">
+            <Heading level={1} className="sk-ob__title" textWrap="balance">
+              {t('onb.role.title')}
+            </Heading>
+            <div className="sk-ob__roles">
+              <Role
+                icon={<Users {...glyph} size={24} />}
+                title={t('onb.role.self')}
+                hint={t('onb.role.selfHint')}
+                onPick={() => finish(false)}
+              />
+              <Role
+                icon={<Stethoscope {...glyph} size={24} />}
+                title={t('onb.role.chw')}
+                hint={t('onb.role.chwHint')}
+                onPick={() => finish(true)}
+              />
+            </div>
+            <Text type="supporting" color="secondary" display="block" textWrap="pretty">
+              {t('onb.role.later')}
+            </Text>
+          </div>
         )}
-        {step <= SLIDES.length && (
-          <Button className="sk-onb__next" onClick={() => setStep(step + 1)}>
-            {t(step === 0 ? 'continue' : 'next')} <span className="sk-flip" aria-hidden="true">→</span>
-          </Button>
-        )}
+
+        <div className={`sk-ob__nav ${isRole ? 'sk-ob__nav--back' : ''}`}>
+          {step > 0 && (
+            <Button
+              label={t('back')}
+              variant="secondary"
+              size="lg"
+              icon={<ArrowLeft className="sk-flip" {...glyph} size={18} />}
+              onClick={() => setStep(step - 1)}
+            />
+          )}
+          {step <= SLIDES.length && (
+            <Button
+              label={t(step === 0 ? 'continue' : 'next')}
+              variant="primary"
+              size="lg"
+              endContent={<ArrowRight className="sk-flip" {...glyph} size={18} />}
+              onClick={() => setStep(step + 1)}
+            />
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-function Dots({ step, label }: { step: number; label: string }) {
+/**
+ * The welcome stage. The orb idles in its inline-end top corner (never behind the words, never in high contrast);
+ * its shader blends into the ink surface, so it is handed the surface colour read from the theme token.
+ */
+function WelcomeStage({ hasOrb, children }: { hasOrb: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [ink, setInk] = useState('');
+  useLayoutEffect(() => {
+    if (ref.current) setInk(getComputedStyle(ref.current).getPropertyValue('--color-background-body').trim());
+  }, []);
   return (
-    <div className="sk-dots" role="img" aria-label={label}>
-      {Array.from({ length: TOTAL }, (_, i) => (
-        <span key={i} className={`sk-dots__dot ${i === step ? 'is-on' : ''} ${i < step ? 'is-done' : ''}`} />
-      ))}
+    <div ref={ref} className={`sk-ob__stage sk-ob__stage--welcome ${hasOrb ? '' : 'sk-ob__stage--plain'}`}>
+      {hasOrb && ink && <Orb className="sk-ob__orb" background={ink} />}
+      {children}
     </div>
   );
 }
 
-function Illustration({ kind }: { kind: (typeof SLIDES)[number] }) {
+function Wordmark() {
+  return (
+    <>
+      <LogoMark size={28} />
+      <Text type="large" className="sk-ob__word">
+        Sehat<span className="sk-ob__word-kit">Kit</span>
+      </Text>
+    </>
+  );
+}
+
+/** Where you are in the five steps: a short bar per step (the current one longer) and "2 / 5". */
+function Meter({ step, label }: { step: number; label: string }) {
+  return (
+    <div className="sk-ob__meter" role="img" aria-label={label}>
+      <span className="sk-ob__bars">
+        {Array.from({ length: TOTAL }, (_, i) => (
+          <span key={i} className={`sk-ob__bar ${i === step ? 'is-on' : ''} ${i < step ? 'is-done' : ''}`} />
+        ))}
+      </span>
+      <Text type="supporting" className="sk-ob__count" hasTabularNumbers {...({ dir: 'ltr' } as object)}>
+        {step + 1} / {TOTAL}
+      </Text>
+    </div>
+  );
+}
+
+/** The six checks, named, under the "what it does" slide. */
+function CheckList() {
   const t = useT();
+  return (
+    <ul className="sk-ob__checks" aria-label={t('home.tests')}>
+      {MODULES.map((m, i) => (
+        <li key={m.id} className="sk-ob__check" style={{ '--i': i } as CSSProperties}>
+          <span className="sk-shico" aria-hidden="true">
+            <ModuleIcon id={m.id} size={18} />
+          </span>
+          <Text type="supporting" weight="medium" textWrap="pretty">
+            {t(`${m.ns}:${m.title}`)}
+          </Text>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Role({ icon, title, hint, onPick }: { icon: React.ReactNode; title: string; hint: string; onPick: () => void }) {
+  return (
+    <ClickableCard label={`${title}. ${hint}`} onClick={onPick} padding={4}>
+      <HStack gap={3} vAlign="center">
+        <span className="sk-shico sk-shico--lg" aria-hidden="true">
+          {icon}
+        </span>
+        <VStack gap={0.5} className="sk-grow">
+          <Text type="label" weight="semibold">
+            {title}
+          </Text>
+          <Text type="supporting" color="secondary" textWrap="pretty">
+            {hint}
+          </Text>
+        </VStack>
+        <ChevronRight className="sk-flip sk-meta" {...glyph} />
+      </HStack>
+    </ClickableCard>
+  );
+}
+
+/** Line drawings for the ink stage, built from the app's own glyphs. Decorative: the words carry the meaning. */
+function Art({ kind }: { kind: (typeof SLIDES)[number] | 'role' }) {
   if (kind === 'what') {
     return (
-      <ul className="sk-onb__tests" aria-label={t('home.tests')}>
-        {MODULES.map((m, i) => (
-          <li key={m.id} className="sk-onb__test" style={{ '--i': i } as CSSProperties}>
-            <span className="sk-onb__testicon" aria-hidden="true">{m.icon}</span>
-            <span>{t(`${m.ns}:${m.title}`)}</span>
+      <div className="sk-art" aria-hidden="true">
+        <ul className="sk-art__ring">
+          <li className="sk-art__center">
+            <LogoMark size={56} />
           </li>
-        ))}
-      </ul>
+          {MODULES.map((m, i) => (
+            <li key={m.id} className="sk-art__node" style={{ '--i': i } as CSSProperties}>
+              <ModuleIcon id={m.id} size={22} />
+            </li>
+          ))}
+        </ul>
+      </div>
     );
   }
   if (kind === 'privacy') {
     return (
-      <div className="sk-onb__art" aria-hidden="true">
-        <svg viewBox="0 0 200 150" width="220" height="165">
-          <circle cx="100" cy="75" r="68" className="sk-art__halo" />
-          <rect x="70" y="22" width="60" height="106" rx="12" className="sk-art__phone" />
-          <rect x="77" y="34" width="46" height="80" rx="5" className="sk-art__screen" />
-          <path d="M100 52l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V58z" className="sk-art__shield" />
-          <path d="m93 72 5 5 9-10" className="sk-art__tick" />
-          <path d="M150 36c8 0 13 5 13 11 6 0 10 4 10 9s-4 9-10 9h-26c-6 0-10-4-10-9s4-8 9-8c1-7 7-12 14-12z" className="sk-art__cloud" />
-          <path d="M138 30l34 40" className="sk-art__strike" />
-        </svg>
+      <div className="sk-art" aria-hidden="true">
+        <span className="sk-art__node sk-art__node--hero">
+          <ShieldCheck size={40} strokeWidth={STROKE} />
+        </span>
+        <span className="sk-art__orbit">
+          <span className="sk-art__node sk-art__node--off">
+            <UserRoundX size={22} strokeWidth={STROKE} />
+          </span>
+          <span className="sk-art__node sk-art__node--off">
+            <WifiOff size={22} strokeWidth={STROKE} />
+          </span>
+          <span className="sk-art__node sk-art__node--off">
+            <CloudOff size={22} strokeWidth={STROKE} />
+          </span>
+        </span>
+      </div>
+    );
+  }
+  if (kind === 'screen') {
+    return (
+      <div className="sk-art" aria-hidden="true">
+        <span className="sk-art__row">
+          <span className="sk-art__node sk-art__node--hero">
+            <Smartphone size={36} strokeWidth={STROKE} />
+          </span>
+          <span className="sk-art__path" />
+          <ArrowRight className="sk-flip sk-art__arrow" size={22} strokeWidth={STROKE} />
+          <span className="sk-art__node sk-art__node--hero">
+            <Stethoscope size={36} strokeWidth={STROKE} />
+          </span>
+        </span>
       </div>
     );
   }
   return (
-    <div className="sk-onb__flow" aria-hidden="true">
-      <span className="sk-onb__bubble">📱</span>
-      <span className="sk-onb__arrow sk-flip">➜</span>
-      <span className="sk-onb__bubble">🧑‍⚕️</span>
+    <div className="sk-art" aria-hidden="true">
+      <span className="sk-art__row">
+        <span className="sk-art__node sk-art__node--hero">
+          <Users size={36} strokeWidth={STROKE} />
+        </span>
+        <span className="sk-art__path" />
+        <LogoMark size={36} />
+        <span className="sk-art__path" />
+        <span className="sk-art__node sk-art__node--hero">
+          <Stethoscope size={36} strokeWidth={STROKE} />
+        </span>
+      </span>
     </div>
   );
 }

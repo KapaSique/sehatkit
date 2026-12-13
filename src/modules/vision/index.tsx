@@ -1,12 +1,17 @@
+import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
 import { registerStrings } from '../../i18n';
 import { CalibrateScreen } from './calibrate/CalibrateScreen';
-import { DistanceScale, DistanceTest } from './distance/DistanceTest';
 import { formatDistanceMetric } from './distance/format';
 import { formatNearMetric } from './near/format';
-import { NearDetails, NearTest } from './near/NearTest';
 import { nearStrings } from './strings/near';
 import { visionStrings } from './strings/vision';
+
+// Test screens load on demand: the home screen ships without them.
+const DistanceTest = lazy(() => import('./distance/DistanceTest').then((m) => ({ default: m.DistanceTest })));
+const DistanceScale = lazy(() => import('./distance/DistanceTest').then((m) => ({ default: m.DistanceScale })));
+const NearTest = lazy(() => import('./near/NearTest').then((m) => ({ default: m.NearTest })));
+const NearDetails = lazy(() => import('./near/NearTest').then((m) => ({ default: m.NearDetails })));
 
 // CalibrateScreen may be opened from settings before any module screen: make sure its strings are registered.
 registerStrings('vision', visionStrings);

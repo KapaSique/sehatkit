@@ -1,0 +1,4 @@
+/* Fonts for the Sehat theme. Figtree (body) and Bricolage Grotesque with its optical-size axis (display) are
+   self-hosted and precached; Arabic, Urdu and Devanagari use the phone's system fonts (nothing to download). */
+@import '@astryxdesign/theme-neutral/fonts.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';

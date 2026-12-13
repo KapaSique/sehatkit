@@ -9,6 +9,8 @@ import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Token } from '@astryxdesign/core/Token';
 import { ArrowLeft, Volume2 } from 'lucide-react';
 import { navigate } from '../core/router';
+import { useSettings } from '../core/settings';
+import { useSpeaking } from '../core/voice';
 import type { Status } from '../core/types';
 import { useT } from '../i18n';
 import { STATUS_COLOR, STATUS_ICON, STROKE } from './icons';
@@ -198,14 +200,14 @@ export function StatusBadge({ status }: { status: Status }) {
   );
 }
 
-/** Numbered instruction list with optional illustration emoji per step. */
-export function Steps({ items }: { items: { icon?: string; text: ReactNode }[] }) {
+/** Numbered instruction list; a step may carry its own glyph (a Lucide icon) instead of its number. */
+export function Steps({ items }: { items: { icon?: ReactNode; text: ReactNode }[] }) {
   return (
     <ol className="sk-steps">
       {items.map((it, i) => (
         <li key={i} className="sk-steps__item">
           <span className="sk-steps__num" aria-hidden="true">
-            {it.icon ?? String(i + 1).padStart(2, '0')}
+            {it.icon ?? i + 1}
           </span>
           <span className="sk-steps__text">{it.text}</span>
         </li>
@@ -215,15 +217,27 @@ export function Steps({ items }: { items: { icon?: string; text: ReactNode }[] }
 }
 
 /** Button that reads text aloud (speaker icon). */
-export function SpeakButton({ onSpeak, label }: { onSpeak: () => void; label: string }) {
+/**
+ * Read-aloud control. With `hasOrb`, a small orb beside it says "SehatKit is speaking" while speech plays — the
+ * orb's only meaning. Opt-in, and only on instruction screens: never during a stimulus or a measuring window
+ * (it could leak a tone, pace a child's breathing or pass for a pulse).
+ */
+export function SpeakButton({ onSpeak, label, hasOrb = false }: { onSpeak: () => void; label: string; hasOrb?: boolean }) {
+  const speaking = useSpeaking();
+  const { settings } = useSettings();
   return (
-    <IconButton
-      label={label}
-      tooltip={label}
-      variant="secondary"
-      size="lg"
-      icon={<Volume2 size={20} strokeWidth={STROKE} aria-hidden="true" />}
-      onClick={onSpeak}
-    />
+    <HStack gap={2} vAlign="center" className="sk-speak">
+      <IconButton
+        label={label}
+        tooltip={label}
+        variant="secondary"
+        size="lg"
+        icon={<Volume2 size={20} strokeWidth={STROKE} aria-hidden="true" />}
+        onClick={onSpeak}
+      />
+      {hasOrb && settings.contrast !== 'high' && (
+        <span className={`sk-orb sk-orb--css sk-orb--mini ${speaking ? 'is-speaking' : ''}`} aria-hidden="true" />
+      )}
+    </HStack>
   );
 }

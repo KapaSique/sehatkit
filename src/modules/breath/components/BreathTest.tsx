@@ -1,13 +1,48 @@
 import { useCallback, useMemo, useState } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import {
+  Activity,
+  AudioWaveform,
+  Baby,
+  BedSingle,
+  Cake,
+  Check,
+  ChevronRight,
+  ChevronsDownUp,
+  Eye,
+  EyeClosed,
+  Frown,
+  Hand,
+  MilkOff,
+  PersonStanding,
+  Pointer,
+  Shirt,
+  Siren,
+  Smartphone,
+  Tally5,
+  ThermometerSun,
+  Timer,
+  TriangleAlert,
+  Wind,
+  X,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { updatePerson } from '../../../core/store';
 import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { Button, Callout, Card, ChoiceGrid, Progress, Screen, StatusBadge, Steps } from '../../../ui';
-import { Lead, Wave } from '../../pulse/components/shared';
+import { Button, Callout, ChoiceGrid, Progress, Screen } from '../../../ui';
+import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
+import { AdviceList, Figure, Lead, Needs, Report, Speak, StepScreen, Wave } from '../../pulse/components/shared';
 import type { BreathEstimate } from '../logic/accel';
 import { rateFromTaps, recountRate, tapsLookUneven } from '../logic/taps';
 import { fastThreshold, needsRecount, triageBreath } from '../logic/triage';
 import { AutoCounter, motionSupported, requestMotionPermission, type AutoFailure } from './AutoCounter';
+import { ageLabel } from '../format';
 import { BreathGauge } from './BreathResultView';
 import { BabyIllustration } from './Illustration';
 import { TapCounter } from './TapCounter';
@@ -28,14 +63,78 @@ type Phase =
   | 'result';
 
 /** IMCI general danger signs + chest indrawing + stridor in a calm child ("yes" = sign present). */
-const SIGNS = [
-  { id: 'drink', icon: '🍼' },
-  { id: 'vomit', icon: '🤮' },
-  { id: 'fits', icon: '⚡' },
-  { id: 'sleepy', icon: '😴' },
-  { id: 'indrawing', icon: '🫁' },
-  { id: 'stridor', icon: '🔊' },
-] as const;
+const SIGNS = [{ id: 'drink' }, { id: 'vomit' }, { id: 'fits' }, { id: 'sleepy' }, { id: 'indrawing' }, { id: 'stridor' }] as const;
+type SignId = (typeof SIGNS)[number]['id'];
+
+/** A line picture per danger sign (helps people who read slowly; the question text carries the meaning). */
+const SIGN_ICON: Record<SignId, LucideIcon> = {
+  drink: MilkOff,
+  vomit: Frown,
+  fits: Zap,
+  sleepy: EyeClosed,
+  indrawing: ChevronsDownUp,
+  stridor: AudioWaveform,
+};
+
+type T = (k: string, p?: Record<string, string | number>) => string;
+
+/** A Lucide glyph at the app's stroke (decorative: the words next to it carry the meaning). */
+const glyph = (Icon: LucideIcon, size = 24) => <Icon size={size} strokeWidth={STROKE} aria-hidden="true" />;
+
+/** Yes / No answer labels: glyph + word. */
+const yesNo = (t: T) => [
+  {
+    value: 'yes',
+    label: (
+      <span className="pulse-yn">
+        <Check size={26} strokeWidth={2.25} aria-hidden="true" />
+        {t('common:yes')}
+      </span>
+    ),
+  },
+  {
+    value: 'no',
+    label: (
+      <span className="pulse-yn">
+        <X size={26} strokeWidth={2.25} aria-hidden="true" />
+        {t('common:no')}
+      </span>
+    ),
+  },
+];
+
+/** The danger signs that were answered "yes", each with its picture. */
+function SignList({ ids, t }: { ids: readonly SignId[]; t: T }) {
+  return (
+    <ul className="breath-signlist">
+      {ids.map((id) => {
+        const Icon = SIGN_ICON[id];
+        return (
+          <li key={id} className="breath-signlist__item">
+            <Icon size={20} strokeWidth={STROKE} aria-hidden="true" />
+            <Text textWrap="pretty">{t(`danger.${id}`)}</Text>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** One counting method: a large card-like button (icon tile, title, one line of help). */
+function MethodCard({ icon, title, sub, onClick }: { icon: LucideIcon; title: string; sub: string; onClick: () => void }) {
+  return (
+    <button type="button" className="breath-method" onClick={onClick}>
+      <span className="pulse-tile" aria-hidden="true">
+        {glyph(icon, 26)}
+      </span>
+      <span className="breath-method__text">
+        <span className="breath-method__title">{title}</span>
+        <span className="breath-method__sub">{sub}</span>
+      </span>
+      <ChevronRight className="sk-flip breath-method__chev" size={20} strokeWidth={STROKE} aria-hidden="true" />
+    </button>
+  );
+}
 
 export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
   const t = useT('breath');
@@ -112,6 +211,8 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
   };
 
   // ---------- screens ----------
+  const foundSigns = SIGNS.filter((_, i) => signs[i]).map((s) => s.id);
+
   if (phase === 'intro') {
     return (
       <Screen
@@ -123,16 +224,22 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
           </Button>
         }
       >
-        <Lead icon="🫁" title={t('intro.heading')} speak={`${t('intro.heading')}. ${t('intro.why')} ${t('intro.how')}`} />
-        <BabyIllustration label={t('illu.tap')} />
-        <p>{t('intro.why')}</p>
-        <p>{t('intro.how')}</p>
-        <Card>
-          <p className="breath-needs">
-            <span aria-hidden="true">🧑‍🤝‍🧑</span> {t('common:need.helper')} · <span aria-hidden="true">⏱️</span>{' '}
-            {t('common:minutes', { n: 3 })}
-          </p>
-        </Card>
+        <Lead icon={glyph(Wind)} title={t('intro.heading')} speak={`${t('intro.heading')}. ${t('intro.why')} ${t('intro.how')}`} />
+        <div className="pulse-panel">
+          <BabyIllustration label={t('illu.tap')} />
+        </div>
+        <Text type="large" weight="medium" textWrap="pretty" display="block">
+          {t('intro.how')}
+        </Text>
+        <Text color="secondary" textWrap="pretty" display="block">
+          {t('intro.why')}
+        </Text>
+        <Needs
+          items={[
+            { icon: NEED_ICON.helper, label: t('common:need.helper') },
+            { icon: TIME_ICON, label: t('common:minutes', { n: 3 }) },
+          ]}
+        />
       </Screen>
     );
   }
@@ -150,13 +257,29 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
         title={t('title')}
         onBack={() => (ageStep === 'kind' || person.age === 0 ? setPhase('intro') : setAgeStep('kind'))}
       >
-        <Lead icon="🎂" title={q} speak={q} />
+        <Lead icon={glyph(Cake)} title={q} speak={q} />
         {ageStep === 'kind' && (
           <ChoiceGrid
             columns={1}
             options={[
-              { value: 'baby', label: `👶 ${t('age.baby')}` },
-              { value: 'child', label: `🧒 ${t('age.child')}` },
+              {
+                value: 'baby',
+                label: (
+                  <span className="breath-kind">
+                    {glyph(Baby, 28)}
+                    {t('age.baby')}
+                  </span>
+                ),
+              },
+              {
+                value: 'child',
+                label: (
+                  <span className="breath-kind">
+                    {glyph(PersonStanding, 28)}
+                    {t('age.child')}
+                  </span>
+                ),
+              },
             ]}
             onChoose={(v) => setAgeStep(v === 'baby' ? 'months' : 'years')}
           />
@@ -183,7 +306,11 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
             onChoose={(v) => pick(Number(v) * 12)}
           />
         )}
-        {ageStep !== 'kind' && <p className="breath-hint">{ageStep === 'months' ? t('age.monthsHint') : t('age.yearsHint')}</p>}
+        {ageStep !== 'kind' && (
+          <Text color="secondary" textWrap="pretty" display="block">
+            {ageStep === 'months' ? t('age.monthsHint') : t('age.yearsHint')}
+          </Text>
+        )}
       </Screen>
     );
   }
@@ -191,26 +318,38 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
   if (phase === 'danger') {
     const s = SIGNS[signIdx];
     const q = t(`danger.${s.id}`);
+    const Icon = SIGN_ICON[s.id];
+    const count = t('danger.count', { n: signIdx + 1, total: SIGNS.length });
     return (
       <Screen
         title={t('danger.heading')}
         onBack={() => (signIdx > 0 ? setSignIdx(signIdx - 1) : setPhase(knownMonths === undefined ? 'age' : 'intro'))}
       >
-        <Progress value={signIdx} max={SIGNS.length} label={t('danger.count', { n: signIdx + 1, total: SIGNS.length })} />
-        <p className="breath-hint">{t('danger.count', { n: signIdx + 1, total: SIGNS.length })}</p>
-        <div className="breath-sign" aria-hidden="true">
-          {s.icon}
-        </div>
-        <Lead title={q} speak={q} />
-        {s.id === 'indrawing' && <p className="breath-hint">{t('danger.indrawingHint')}</p>}
-        <ChoiceGrid
-          columns={2}
-          options={[
-            { value: 'yes', label: `✓ ${t('common:yes')}` },
-            { value: 'no', label: `✕ ${t('common:no')}` },
-          ]}
-          onChoose={(v) => answerSign(v === 'yes')}
-        />
+        <Progress value={signIdx} max={SIGNS.length} label={count} />
+        <Card padding={5} {...({ className: 'breath-q' } as object)}>
+          <VStack gap={4}>
+            <HStack gap={3} hAlign="between" vAlign="start">
+              <span className="pulse-glyph" aria-hidden="true">
+                <Icon size={40} strokeWidth={STROKE} />
+              </span>
+              <Speak text={q} />
+            </HStack>
+            <VStack gap={2}>
+              <Text type="label" color="secondary" hasTabularNumbers className="pulse-kicker">
+                {count}
+              </Text>
+              <Heading level={2} textWrap="balance" className="pulse-lead__title">
+                {q}
+              </Heading>
+            </VStack>
+            {s.id === 'indrawing' && (
+              <Text color="secondary" textWrap="pretty" display="block">
+                {t('danger.indrawingHint')}
+              </Text>
+            )}
+          </VStack>
+        </Card>
+        <ChoiceGrid columns={2} options={yesNo(t)} onChoose={(v) => answerSign(v === 'yes')} />
       </Screen>
     );
   }
@@ -231,18 +370,15 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
           </>
         }
       >
-        <Lead icon="🚨" title={t('alert.text')} speak={`${t('alert.heading')} ${t('alert.text')}`} />
-        <Callout tone="urgent" icon="‼">
-          <strong>{t('alert.signs')}</strong>
-          <ul className="breath-signlist">
-            {SIGNS.filter((_, i) => signs[i]).map((s) => (
-              <li key={s.id}>
-                <span aria-hidden="true">{s.icon}</span> {t(`danger.${s.id}`)}
-              </li>
-            ))}
-          </ul>
+        <Lead tone="urgent" icon={glyph(Siren)} title={t('alert.text')} speak={`${t('alert.heading')} ${t('alert.text')}`} />
+        <Callout tone="urgent" icon={glyph(TriangleAlert, 20)}>
+          <Text weight="semibold">{t('alert.signs')}</Text>
+          <SignList ids={foundSigns} t={t} />
         </Callout>
-        <p>{t('advice.keepWarm')}</p>
+        <HStack gap={3} vAlign="start" className="breath-note">
+          {glyph(ThermometerSun, 22)}
+          <Text textWrap="pretty">{t('advice.keepWarm')}</Text>
+        </HStack>
       </Screen>
     );
   }
@@ -251,52 +387,33 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
     const canAuto = motionSupported();
     return (
       <Screen title={t('title')} onBack={() => setPhase(dangerSign ? 'alert' : 'danger')}>
-        <Lead icon="🤔" title={t('method.heading')} speak={`${t('method.heading')} ${t('method.tap')}. ${t('method.tapSub')}`} />
-        <button type="button" className="breath-method" onClick={() => setPhase('tapIntro')}>
-          <span className="breath-method__icon" aria-hidden="true">
-            👆
-          </span>
-          <span>
-            <strong>{t('method.tap')}</strong>
-            <span className="breath-method__sub">{t('method.tapSub')}</span>
-          </span>
-        </button>
-        {canAuto && (
-          <button type="button" className="breath-method" onClick={() => setPhase('autoIntro')}>
-            <span className="breath-method__icon" aria-hidden="true">
-              📱
-            </span>
-            <span>
-              <strong>{t('method.auto')}</strong>
-              <span className="breath-method__sub">{t('method.autoSub')}</span>
-            </span>
-          </button>
-        )}
+        <Lead icon={glyph(Tally5)} title={t('method.heading')} speak={`${t('method.heading')} ${t('method.tap')}. ${t('method.tapSub')}`} />
+        <VStack gap={3}>
+          <MethodCard icon={Pointer} title={t('method.tap')} sub={t('method.tapSub')} onClick={() => setPhase('tapIntro')} />
+          {canAuto && <MethodCard icon={Smartphone} title={t('method.auto')} sub={t('method.autoSub')} onClick={() => setPhase('autoIntro')} />}
+        </VStack>
       </Screen>
     );
   }
 
   if (phase === 'tapIntro') {
     const steps = [
-      { icon: '😴', text: t('tap.calm') },
-      { icon: '👕', text: t('tap.clothes') },
-      { icon: '👀', text: t('tap.watch') },
-      { icon: '👆', text: t('tap.tap') },
+      { icon: BedSingle, text: t('tap.calm') },
+      { icon: Shirt, text: t('tap.clothes') },
+      { icon: Eye, text: t('tap.watch') },
+      { icon: Pointer, text: t('tap.tap') },
     ];
     return (
-      <Screen
+      <StepScreen
+        key="tap"
         title={t('title')}
-        onBack={() => setPhase('method')}
-        footer={
-          <Button block onClick={() => setPhase('tap')}>
-            {t('tap.go')}
-          </Button>
-        }
-      >
-        <Lead icon="👀" title={t('tap.heading')} speak={[t('tap.heading'), ...steps.map((s) => s.text)].join('. ')} />
-        <BabyIllustration label={t('illu.tap')} />
-        <Steps items={steps} />
-      </Screen>
+        heading={t('tap.heading')}
+        steps={steps}
+        illustration={<BabyIllustration label={t('illu.tap')} />}
+        doneLabel={t('tap.go')}
+        onDone={() => setPhase('tap')}
+        onExit={() => setPhase('method')}
+      />
     );
   }
 
@@ -342,38 +459,42 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
           )
         }
       >
-        <Lead icon="⏱️" title={msg} speak={`${t('done.heading')}. ${msg}${close ? ` ${t('done.close', { limit })}` : ''}`} />
-        <p className="breath-bigrate" aria-hidden="true">
-          {rate}
-          <small>{t('gauge.perMin')}</small>
-        </p>
-        {counts.length === 1 && needsRecount(rate, age) && <Callout tone="monitor">{t('done.close', { limit })}</Callout>}
-        {counts.length === 1 && uneven && <Callout tone="monitor">{t('done.uneven')}</Callout>}
+        <Lead icon={glyph(Timer)} title={msg} speak={`${t('done.heading')}. ${msg}${close ? ` ${t('done.close', { limit })}` : ''}`} />
+        <Card padding={5}>
+          <Figure value={rate} unit={t('gauge.perMin')} />
+        </Card>
+        {counts.length === 1 && needsRecount(rate, age) && (
+          <Callout tone="monitor" icon={glyph(TriangleAlert, 20)}>
+            {t('done.close', { limit })}
+          </Callout>
+        )}
+        {counts.length === 1 && uneven && (
+          <Callout tone="monitor" icon={glyph(Activity, 20)}>
+            {t('done.uneven')}
+          </Callout>
+        )}
       </Screen>
     );
   }
 
   if (phase === 'autoIntro') {
     const steps = [
-      { icon: '🛏️', text: t('auto.lie') },
-      { icon: '📱', text: t('auto.place') },
-      { icon: '🤫', text: t('auto.hands') },
-      { icon: '👆', text: t('auto.note') },
+      { icon: BedSingle, text: t('auto.lie') },
+      { icon: Smartphone, text: t('auto.place') },
+      { icon: Hand, text: t('auto.hands') },
+      { icon: Pointer, text: t('auto.note') },
     ];
     return (
-      <Screen
+      <StepScreen
+        key="auto"
         title={t('title')}
-        onBack={() => setPhase('method')}
-        footer={
-          <Button block onClick={() => void startAuto()}>
-            {t('auto.go')}
-          </Button>
-        }
-      >
-        <Lead icon="📱" title={t('auto.heading')} speak={[t('auto.heading'), ...steps.map((s) => s.text)].join('. ')} />
-        <BabyIllustration phone label={t('illu.auto')} />
-        <Steps items={steps} />
-      </Screen>
+        heading={t('auto.heading')}
+        steps={steps}
+        illustration={<BabyIllustration phone label={t('illu.auto')} />}
+        doneLabel={t('auto.go')}
+        onDone={() => void startAuto()}
+        onExit={() => setPhase('method')}
+      />
     );
   }
 
@@ -423,15 +544,14 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
           )
         }
       >
-        <Lead icon={good ? '📈' : '⚠️'} title={msg} speak={msg} />
-        {good && (
-          <p className="breath-bigrate" aria-hidden="true">
-            {auto.rate}
-            <small>{t('gauge.perMin')}</small>
-          </p>
-        )}
-        {auto && auto.waveform.length > 0 && (
-          <WaveSnippet values={auto.waveform} label={t('auto.wave')} />
+        <Lead icon={glyph(good ? Activity : TriangleAlert)} title={msg} speak={msg} />
+        {(good || (auto && auto.waveform.length > 0)) && (
+          <Card padding={5}>
+            <VStack gap={4}>
+              {good && <Figure value={auto.rate} unit={t('gauge.perMin')} />}
+              {auto && auto.waveform.length > 0 && <WaveSnippet values={auto.waveform} label={t('auto.wave')} />}
+            </VStack>
+          </Card>
         )}
       </Screen>
     );
@@ -449,27 +569,22 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
         </Button>
       }
     >
-      <Lead icon="🫁" title={t('result.heading')} speak={`${summary} ${tri.advice.map((k) => t(k)).join(' ')}`} />
-      <Card tone={tri.status}>
-        <StatusBadge status={tri.status} />
-        <p className="breath-summary">{summary}</p>
-      </Card>
-      {final && <BreathGauge rate={final.rate} ageMonths={age} />}
+      <Lead icon={glyph(Wind)} title={t('result.heading')} speak={`${summary} ${tri.advice.map((k) => t(k)).join(' ')}`} />
+      <Report
+        status={tri.status}
+        figure={final ? <Figure value={final.rate} unit={t('gauge.perMin')} /> : undefined}
+        summary={summary}
+        source={[t('rv.age', { age: ageLabel(t, age) }), final ? t(`rv.mode.${final.mode}`) : ''].filter(Boolean).join(' · ')}
+      >
+        {final && <BreathGauge rate={final.rate} ageMonths={age} />}
+      </Report>
       {dangerSign && (
-        <Callout tone="urgent" icon="‼">
-          <strong>{t('result.signs')}</strong>
-          <ul className="breath-signlist">
-            {SIGNS.filter((_, i) => signs[i]).map((s) => (
-              <li key={s.id}>{t(`danger.${s.id}`)}</li>
-            ))}
-          </ul>
+        <Callout tone="urgent" icon={glyph(TriangleAlert, 20)}>
+          <Text weight="semibold">{t('result.signs')}</Text>
+          <SignList ids={foundSigns} t={t} />
         </Callout>
       )}
-      <ul className="breath-advice">
-        {tri.advice.map((k) => (
-          <li key={k}>{t(k)}</li>
-        ))}
-      </ul>
+      <AdviceList title={t('common:results.advice')} items={tri.advice.map((k) => t(k))} />
     </Screen>
   );
 }

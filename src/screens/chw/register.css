@@ -1,0 +1,293 @@
+/* CHW register: a dense, quiet dashboard. Tokens only; high contrast and large text follow the theme. */
+@layer app {
+  /* status inks for glyphs, IMCI-aligned like the StatusBadge stamps. Plain theme tokens (no scoped variables), so
+     they also work in the selector's popover and follow high contrast. */
+  .sk-reg-ink--pass {
+    color: var(--color-text-success);
+  }
+  .sk-reg-ink--monitor {
+    color: var(--color-text-warning);
+  }
+  .sk-reg-ink--refer {
+    color: var(--color-icon-warning);
+  }
+  .sk-reg-ink--urgent {
+    color: var(--color-text-error);
+  }
+  .sk-reg-ink--inconclusive {
+    color: var(--color-text-secondary);
+  }
+  :root[data-contrast='high'] .sk-reg-ink--refer {
+    color: var(--color-text-warning);
+  }
+
+  .sk-reg,
+  .sk-reg__side,
+  .sk-reg__main {
+    min-width: 0;
+  }
+
+  /* ---------- summary ---------- */
+  .sk-reg-kicker {
+    line-height: 1.3;
+  }
+  .sk-reg-num {
+    font-family: var(--font-family-heading);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--color-text-primary);
+  }
+  .sk-reg-num.is-refer {
+    color: var(--color-text-warning);
+  }
+  .sk-reg-num small {
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin-inline-start: 0.08em;
+    color: var(--color-text-secondary);
+  }
+
+  .sk-reg-bar {
+    display: flex;
+    gap: var(--spacing-0-5);
+    width: 100%;
+    height: 6px;
+    border-radius: var(--radius-inner);
+    overflow: hidden;
+    background: var(--color-track);
+  }
+  .sk-reg-bar--lg {
+    height: 10px;
+  }
+  .sk-reg-bar__seg {
+    flex: 0 1 0;
+    min-width: 4px;
+    border-radius: var(--radius-inner);
+  }
+  .sk-reg-bar__rest {
+    background: var(--color-track);
+  }
+  /* bar fills: pass green, monitor saffron tint with a rule, refer solid saffron, urgent red, not completed a grey
+     dashed outline, so lightness and shape differ as well as hue */
+  .sk-reg-fill--pass {
+    background: var(--color-success);
+  }
+  .sk-reg-fill--monitor {
+    background: var(--color-warning-muted);
+    box-shadow: inset 0 0 0 1px var(--color-border-warning);
+  }
+  .sk-reg-fill--refer {
+    background: var(--color-warning);
+  }
+  .sk-reg-fill--urgent {
+    background: var(--color-error);
+  }
+  .sk-reg-fill--inconclusive {
+    background: var(--color-background-card);
+    border: 1px dashed var(--color-icon-secondary);
+  }
+
+  /* a small ledger: glyph + words, count at the end */
+  .sk-reg-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+    column-gap: var(--spacing-5);
+  }
+  .sk-reg-legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-width: 0;
+    min-height: 2.25em;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .sk-reg-legend__item > svg {
+    flex: none;
+  }
+  .sk-reg-legend__n {
+    font-family: var(--font-family-heading);
+  }
+  .sk-reg-legend__item.is-zero {
+    opacity: 0.6;
+  }
+  :root[data-contrast='high'] .sk-reg-legend__item.is-zero {
+    opacity: 1;
+  }
+
+  /* ---------- results by check ---------- */
+  .sk-reg-chart {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--spacing-4);
+  }
+  .sk-reg-chart__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-3);
+  }
+  .sk-reg-chart__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-width: 0;
+    color: var(--color-text-primary);
+  }
+  .sk-reg-chart__label > svg {
+    flex: none;
+    color: var(--color-icon-secondary);
+  }
+  .sk-reg-chart__n {
+    font-family: var(--font-family-heading);
+  }
+  .sk-reg-chart__row > .sk-reg-bar {
+    grid-column: 1 / -1;
+  }
+
+  .sk-reg-numbers {
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--spacing-1);
+    margin-block-end: calc(-1 * var(--spacing-2));
+  }
+  .sk-reg-numbers button {
+    min-height: 48px;
+  }
+  /* status headers wrap (they are long in every language); the table still scrolls sideways if it must */
+  .sk-reg-numbers th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  .sk-reg-numbers tbody th {
+    min-width: 7rem;
+  }
+  .sk-reg-th {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+  }
+  .sk-reg-th > svg {
+    flex: none;
+    margin-block-start: 0.2em;
+  }
+
+  /* ---------- rows ---------- */
+  .sk-reg-panel {
+    overflow: hidden;
+  }
+  .sk-reg-place__pin {
+    color: var(--color-icon-secondary);
+  }
+  .sk-reg-place__ref {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+  .sk-reg-place__ref.is-on {
+    color: var(--color-text-warning);
+  }
+  .sk-reg-place__ref.is-on > svg {
+    color: var(--color-icon-warning);
+  }
+  :root[data-contrast='high'] .sk-reg-place__ref.is-on > svg {
+    color: var(--color-text-warning);
+  }
+
+  .sk-reg-row__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-2);
+  }
+  .sk-reg-row__unnamed {
+    color: var(--color-text-secondary);
+  }
+  .sk-reg-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-0-5);
+    margin-block-start: var(--spacing-1);
+  }
+  .sk-reg-row__checks {
+    display: inline-flex;
+    gap: var(--spacing-0-5);
+  }
+  .sk-reg-row__check {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-inner);
+    background: var(--color-background-muted);
+  }
+  .sk-reg-row__check {
+    color: var(--color-icon-primary);
+  }
+  :root[data-contrast='high'] .sk-reg-row__check {
+    background: transparent;
+    border: 1px solid var(--color-border);
+  }
+
+  /* ---------- empty ---------- */
+  .sk-reg-empty {
+    border: 1px dashed var(--color-border-emphasized);
+    border-radius: var(--radius-container);
+  }
+  .sk-reg-empty__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-background-muted);
+    color: var(--color-icon-accent);
+  }
+
+  /* the field draws its own focus ring; the legacy global ring would draw a second one on the inner input */
+  .sk-reg-search input:focus-visible,
+  .sk-reg-filter button:focus-visible {
+    box-shadow: none;
+  }
+
+  /* ---------- filters and footer: side by side, stacked when large text leaves no room ---------- */
+  .sk-reg-filter {
+    flex: 1 1 9rem;
+    min-width: 0;
+  }
+  .sk-reg-actions {
+    width: 100%;
+  }
+  .sk-reg-actions > * {
+    flex: 1 1 9rem;
+    min-width: 0;
+  }
+
+  /* ---------- wide screens: stats on the left (sticky), people on the right ---------- */
+  @media (min-width: 1024px) {
+    .sk-main:has(.sk-reg) {
+      max-width: 1120px;
+    }
+    .sk-reg {
+      align-items: start;
+    }
+    .sk-reg__side {
+      position: sticky;
+      top: 88px;
+    }
+    .sk-reg-actions {
+      justify-content: flex-end;
+    }
+    .sk-reg-actions > * {
+      flex: 0 0 auto;
+      min-width: 220px;
+    }
+  }
+}

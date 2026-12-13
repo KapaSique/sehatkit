@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { LANGS, useSettings } from './settings';
 import type { Lang } from './types';
 
@@ -55,6 +55,33 @@ function currentVoices(): SpeechSynthesisVoice[] {
   return cachedVoices;
 }
 
+/* "Is SehatKit speaking right now?" — drives the orb. Set from the utterance's own start/end events
+   (onboundary never fires on Android Chrome). A timeout backs up onend, which some engines drop. */
+let speaking = false;
+let current: SpeechSynthesisUtterance | null = null;
+let safety: ReturnType<typeof setTimeout> | undefined;
+const listeners = new Set<() => void>();
+
+function setSpeaking(next: boolean): void {
+  if (next === speaking) return;
+  speaking = next;
+  listeners.forEach((l) => l());
+}
+
+export function subscribeSpeaking(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function isSpeaking(): boolean {
+  return speaking;
+}
+
+/** True while an instruction is being read aloud. */
+export function useSpeaking(): boolean {
+  return useSyncExternalStore(subscribeSpeaking, isSpeaking, () => false);
+}
+
 export function speak(text: string, lang: Lang): void {
   if (typeof speechSynthesis === 'undefined' || !text) return;
   const plan = speechPlan(currentVoices(), lang);
@@ -64,11 +91,30 @@ export function speak(text: string, lang: Lang): void {
   if (plan.voice) u.voice = plan.voice;
   u.lang = plan.lang;
   u.rate = 0.95;
+  // Holding the utterance in `current` also keeps Chrome from garbage-collecting it mid-sentence.
+  current = u;
+  const done = () => {
+    if (current !== u) return;
+    current = null;
+    clearTimeout(safety);
+    setSpeaking(false);
+  };
+  u.onstart = () => {
+    if (current !== u) return;
+    clearTimeout(safety);
+    safety = setTimeout(done, 2000 + text.length * 120);
+    setSpeaking(true);
+  };
+  u.onend = done;
+  u.onerror = done;
   speechSynthesis.speak(u);
 }
 
 export function stopSpeaking(): void {
   if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  current = null;
+  clearTimeout(safety);
+  setSpeaking(false);
 }
 
 /** Returns speak(text) bound to current language; no-op when voice guidance is off. */

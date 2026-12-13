@@ -30,6 +30,27 @@ Read `AGENTS.md` for the Astryx CLI; use `npx astryx component <Name>` before us
 7. **Medical validity:** do not change test logic, thresholds, stimulus sizes, calibration maths, plate colours or audio. Optotype and plate areas keep their exact colours.
 8. **Strings:** reuse existing i18n keys. A new key must exist in all 7 languages; `common.test.ts` checks this.
 
+## Decisions from the reference brief
+
+The full brief, with references (Oura, Function Health, NHS care cards, Apple Hearing Test, WHO IMCI, Simple.org), is in `submission/design/REFERENCES.md`.
+
+- **Palette:** 80% paper and ink, 15% clinic green, at most 5% saffron. The hero is deep green `#0B3B36`, not near-black.
+- **Saffron has three jobs:** fill with ink text, text `#8A5600`, icon or border `#C67716`. It is never used as text on paper, and never under white text.
+- **Status stamps follow WHO IMCI:** urgent solid red · refer solid saffron · monitor saffron tint · pass green outline · inconclusive grey dashed ("do again", never green). Each stamp combines colour, icon and word, with a distinct shape per status.
+- **The orb means one thing: "SehatKit is speaking."**
+  - **Where it appears:** the home hero at rest, and as an opt-in mini orb beside a read-aloud button (`SpeakButton hasOrb`) on instruction screens.
+  - **Where it never appears:** stimuli, measuring windows, results, forms, or high contrast.
+  - **How it is driven:** by the utterance's `onstart` and `onend` events in `src/core/voice.ts`. Under reduced motion it holds still.
+- **Layout:** register rows, not card grids. Radius follows role: chip 8, cell 12, card 20, sheet 28. Shadows go only on overlays. No uppercase kickers, no 01/02 numbering, no gradients or glows.
+- **Touch targets:** primary actions 56px, everything else at least 48px, test answers at least 64px.
+- **Test answers get colour feedback only:** no press scaling, no motion.
+- **Type:**
+  - **Families:** Bricolage Grotesque (optical-size axis) for display, Figtree for body.
+  - **Arabic, Urdu and Devanagari:** use system fonts per language (`src/ui/sehat.css`), with no tracking.
+  - **Line heights:** Urdu Nastaliq at 2.2. Hindi and Arabic 1.6 for body; Arabic display type 1.4–1.45.
+  - **Old Android:** Chrome/WebView older than 134.0.6998.88 falls back to Naskh, because Nastaliq v3.007 can freeze it.
+- **Loading:** every screen except Home, and every test UI, loads lazily. The service worker precaches them, so they still work offline.
+
 ## Checks
 
 ```bash

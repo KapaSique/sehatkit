@@ -1,7 +1,11 @@
+import { Text } from '@astryxdesign/core/Text';
+import { CircleCheck, CircleHelp, Mic, MicOff, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../../i18n';
 import { Button, Callout, Screen } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import { measureAmbientNoise } from '../audio/noise';
+import { StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import { classifyNoise, type NoiseLevel } from '../logic/noise';
 
@@ -12,7 +16,8 @@ type State =
   | { kind: 'unavailable' };
 
 const TONE: Record<NoiseLevel, 'pass' | 'monitor' | 'refer'> = { quiet: 'pass', ok: 'monitor', loud: 'refer' };
-const ICON: Record<NoiseLevel, string> = { quiet: '✓', ok: '•', loud: '!' };
+const ICON: Record<NoiseLevel, LucideIcon> = { quiet: CircleCheck, ok: CircleHelp, loud: TriangleAlert };
+const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 /** Meter position: 30 dB (very quiet) … 80 dB (loud street) → 0..100 %. */
 const meterPct = (spl: number) => Math.max(0, Math.min(100, ((spl - 30) / 50) * 100));
@@ -45,6 +50,7 @@ export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) =>
   const spl = state.kind === 'measuring' || state.kind === 'done' ? state.spl : null;
   const resultText =
     state.kind === 'done' ? t(`noise.${state.level}`) : state.kind === 'unavailable' ? t('noise.denied') : '';
+  const LevelIcon = state.kind === 'done' ? ICON[state.level] : null;
 
   return (
     <Screen
@@ -64,23 +70,26 @@ export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) =>
         </>
       }
     >
+      <StepGlyph icon={state.kind === 'unavailable' ? MicOff : Mic} />
       <Say text={t('noise.lead')} />
-      <div className="hearing-qicon" aria-hidden="true">
-        🎤
-      </div>
       {spl !== null && (
-        <div className="hearing-meter" aria-hidden="true">
-          <span className="hearing-meter__fill" style={{ width: `${meterPct(spl)}%` }} />
+        // Instrument-style level meter (decorative; the result is given in words below).
+        <div className={`hearing-meter ${state.kind === 'done' ? `hearing-meter--${state.level}` : ''}`} aria-hidden="true">
+          <span className="hearing-meter__fill" style={{ inlineSize: `${meterPct(spl)}%` }} />
         </div>
       )}
-      <div aria-live="polite">
-        {measuring && <p className="hearing-center">{t('noise.measuring')}</p>}
-        {state.kind === 'done' && (
-          <Callout tone={TONE[state.level]} icon={ICON[state.level]}>
+      <div aria-live="polite" className="hearing-live">
+        {measuring && (
+          <Text as="p" color="secondary" justify="center" display="block">
+            {t('noise.measuring')}
+          </Text>
+        )}
+        {state.kind === 'done' && LevelIcon && (
+          <Callout tone={TONE[state.level]} icon={<LevelIcon {...glyph} />}>
             {resultText}
           </Callout>
         )}
-        {state.kind === 'unavailable' && <Callout icon="🎤">{resultText}</Callout>}
+        {state.kind === 'unavailable' && <Callout icon={<MicOff {...glyph} />}>{resultText}</Callout>}
       </div>
       {state.kind !== 'unavailable' && (
         <Button
@@ -88,12 +97,14 @@ export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) =>
           variant={state.kind === 'done' ? 'secondary' : 'primary'}
           disabled={measuring}
           onClick={() => void measure()}
-          icon="🎤"
+          icon={<Mic {...glyph} />}
         >
           {state.kind === 'done' ? t('noise.again') : t('noise.measure')}
         </Button>
       )}
-      <p className="hearing-small">{t('noise.private')}</p>
+      <Text type="supporting" color="secondary" display="block">
+        {t('noise.private')}
+      </Text>
     </Screen>
   );
 }

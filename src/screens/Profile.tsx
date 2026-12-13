@@ -1,11 +1,24 @@
+import { Button } from '@astryxdesign/core/Button';
+import { Field } from '@astryxdesign/core/Field';
+import { FormLayout } from '@astryxdesign/core/FormLayout';
+import { HStack } from '@astryxdesign/core/HStack';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Check, CircleHelp, Lock, Minus, Plus, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import { getCurrent, newPerson, startScreening, updatePerson, useCurrent, useRegister } from '../core/store';
 import type { Person } from '../core/types';
 import { useT } from '../i18n';
-import { Button, Screen } from '../ui';
-import { Icon, Segmented } from './parts';
+import { Screen } from '../ui';
+import { STROKE } from '../ui/icons';
+import './results.css';
+
+const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 /** Who is being screened. Everything is optional; age helps modules pick thresholds (e.g. child breathing). */
 export function Profile() {
@@ -19,6 +32,7 @@ export function Profile() {
 }
 
 type Unit = 'years' | 'months';
+type Sex = NonNullable<Person['sex']>;
 const MAX = { years: 120, months: 23 } as const;
 
 function ProfileForm({ person }: { person: Person }) {
@@ -71,140 +85,148 @@ function ProfileForm({ person }: { person: Person }) {
     requestAnimationFrame(() => document.getElementById('pf-name')?.focus());
   };
 
+  const unitLabel = t(unit === 'years' ? 'profile.years' : 'profile.months');
+
   return (
     <Screen
       title={t('profile.title')}
       back="/"
       footer={
         <>
-          <Button block type="submit" form="profile-form" icon={<Icon name="check" />}>
-            {t('profile.save')}
-          </Button>
+          <Button label={t('profile.save')} variant="primary" size="lg" width="100%" type="submit" form="profile-form" icon={<Check {...glyph} />} />
           {settings.chw && (
-            <Button
-              variant="secondary"
-              block
-              icon={<Icon name="plus" />}
-              onClick={next}
-            >
-              {t('profile.newPerson')}
-            </Button>
+            <Button label={t('profile.newPerson')} variant="secondary" size="lg" width="100%" icon={<UserPlus {...glyph} />} onClick={next} />
           )}
         </>
       }
     >
-      <p className="sk-muted">
-        <Icon name="lock" size={18} className="sk-inline-icon" /> {t('profile.why')}
-      </p>
-      <form id="profile-form" className="sk-form" onSubmit={save}>
-        <div className="sk-field">
-          <label htmlFor="pf-name" className="sk-label">
-            {t('profile.name')}
-          </label>
-          <input
-            id="pf-name"
-            className="sk-input"
+      <HStack gap={2} vAlign="start" className="sk-meta">
+        <Lock size={16} strokeWidth={STROKE} aria-hidden="true" className="sk-profile__lock" />
+        <Text type="supporting" color="secondary" textWrap="pretty">
+          {t('profile.why')}
+        </Text>
+      </HStack>
+
+      <form id="profile-form" className="sk-profile-form" onSubmit={save}>
+        <FormLayout>
+          <TextInput
+            {...({ id: 'pf-name', maxLength: 60 } as object)}
+            label={t('profile.name')}
             value={name}
-            maxLength={60}
+            size="lg"
             autoComplete="off"
             placeholder={t('profile.namePh')}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(v) => setName(v)}
           />
-        </div>
 
-        <fieldset className="sk-field sk-fieldset">
-          <legend className="sk-label">{t('profile.age')}</legend>
-          <Segmented<Unit>
-            label={t('profile.unit')}
-            value={unit}
-            onChange={switchUnit}
-            options={[
-              { value: 'years', label: t('profile.years') },
-              { value: 'months', label: t('profile.months') },
-            ]}
-          />
-          <div className="sk-stepper">
-            <button
-              type="button"
-              className="sk-stepper__btn"
-              aria-label={t('profile.less')}
-              disabled={ageN === 0}
-              onClick={() => step(-1)}
+          <Field
+            label={t('profile.age')}
+            description={t('profile.babyHint')}
+            inputID="pf-age"
+            labelID="pf-age-label"
+            descriptionID="pf-age-hint"
+            isGroupLabel
+          >
+            <VStack gap={2} {...({ role: 'group', 'aria-labelledby': 'pf-age-label', 'aria-describedby': 'pf-age-hint' } as object)}>
+              <ToggleButtonGroup
+                label={t('profile.unit')}
+                size="lg"
+                value={unit}
+                onChange={(v) => typeof v === 'string' && switchUnit(v as Unit)}
+                className="sk-toggles"
+              >
+                <ToggleButton value="years" label={t('profile.years')}>
+                  {t('profile.years')}
+                </ToggleButton>
+                <ToggleButton value="months" label={t('profile.months')}>
+                  {t('profile.months')}
+                </ToggleButton>
+              </ToggleButtonGroup>
+
+              <div className="sk-age">
+                <IconButton
+                  label={t('profile.less')}
+                  variant="secondary"
+                  size="lg"
+                  className="sk-age__btn"
+                  isDisabled={ageN === 0}
+                  icon={<Minus size={26} strokeWidth={2} aria-hidden="true" />}
+                  onClick={() => step(-1)}
+                />
+                <label className="sk-age__value">
+                  <span className="sr-only">{unitLabel}</span>
+                  <input
+                    id="pf-age"
+                    className="sk-age__input"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={MAX[unit]}
+                    value={ageN ?? ''}
+                    placeholder="–"
+                    onChange={(e) => setAgeN(e.target.value === '' ? null : clamp(Number(e.target.value)))}
+                  />
+                  <Text type="supporting" color="secondary" weight="semibold" {...({ 'aria-hidden': true } as object)}>
+                    {unitLabel}
+                  </Text>
+                </label>
+                <IconButton
+                  label={t('profile.more')}
+                  variant="secondary"
+                  size="lg"
+                  className="sk-age__btn"
+                  isDisabled={ageN === MAX[unit]}
+                  icon={<Plus size={26} strokeWidth={2} aria-hidden="true" />}
+                  onClick={() => step(1)}
+                />
+              </div>
+
+              {ageN !== null && (
+                <HStack hAlign="end">
+                  <Button label={t('profile.ageUnknown')} variant="ghost" size="md" icon={<CircleHelp {...glyph} />} onClick={() => setAgeN(null)} />
+                </HStack>
+              )}
+            </VStack>
+          </Field>
+
+          <Field label={t('profile.sex')} inputID="pf-sex" labelID="pf-sex-label" isGroupLabel>
+            <ToggleButtonGroup
+              {...({ id: 'pf-sex' } as object)}
+              label={t('profile.sex')}
+              size="lg"
+              value={sex ?? null}
+              onChange={(v) => setSex(typeof v === 'string' ? (v as Sex) : undefined)}
+              className="sk-toggles"
             >
-              <Icon name="minus" size={28} />
-            </button>
-            <label className="sk-stepper__value">
-              <span className="sr-only">{t(unit === 'years' ? 'profile.years' : 'profile.months')}</span>
-              <input
-                className="sk-stepper__input"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={MAX[unit]}
-                value={ageN ?? ''}
-                placeholder="–"
-                onChange={(e) => setAgeN(e.target.value === '' ? null : clamp(Number(e.target.value)))}
-              />
-              <span className="sk-stepper__unit" aria-hidden="true">
-                {t(unit === 'years' ? 'profile.years' : 'profile.months')}
-              </span>
-            </label>
-            <button
-              type="button"
-              className="sk-stepper__btn"
-              aria-label={t('profile.more')}
-              disabled={ageN === MAX[unit]}
-              onClick={() => step(1)}
-            >
-              <Icon name="plus" size={28} />
-            </button>
-          </div>
-          <div className="sk-field__foot">
-            <span className="sk-hint">{t('profile.babyHint')}</span>
-            {ageN !== null && (
-              <button type="button" className="sk-linkbtn" onClick={() => setAgeN(null)}>
-                {t('profile.ageUnknown')}
-              </button>
-            )}
-          </div>
-        </fieldset>
+              <ToggleButton value="f" label={t('sex.f')}>
+                {t('sex.f')}
+              </ToggleButton>
+              <ToggleButton value="m" label={t('sex.m')}>
+                {t('sex.m')}
+              </ToggleButton>
+              <ToggleButton value="x" label={t('sex.x')}>
+                {t('sex.x')}
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </Field>
 
-        <fieldset className="sk-field sk-fieldset">
-          <legend className="sk-label">{t('profile.sex')}</legend>
-          <Segmented<NonNullable<Person['sex']>>
-            label={t('profile.sex')}
-            value={sex}
-            onChange={(v) => setSex(v === sex ? undefined : v)}
-            options={[
-              { value: 'f', label: t('sex.f') },
-              { value: 'm', label: t('sex.m') },
-              { value: 'x', label: t('sex.x') },
-            ]}
-          />
-        </fieldset>
-
-        <div className="sk-field">
-          <label htmlFor="pf-place" className="sk-label">
-            {t('profile.place')}
-          </label>
-          <input
-            id="pf-place"
-            className="sk-input"
+          <TextInput
+            {...({ id: 'pf-place', maxLength: 60, list: places.length ? 'pf-places' : undefined } as object)}
+            label={t('profile.place')}
             value={place}
-            maxLength={60}
+            size="lg"
             autoComplete="off"
-            list={places.length ? 'pf-places' : undefined}
             placeholder={t('profile.placePh')}
-            onChange={(e) => setPlace(e.target.value)}
+            onChange={(v) => setPlace(v)}
           />
-          {places.length > 0 && (
-            <datalist id="pf-places">
-              {places.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-          )}
-        </div>
+        </FormLayout>
+        {places.length > 0 && (
+          <datalist id="pf-places">
+            {places.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+        )}
       </form>
     </Screen>
   );

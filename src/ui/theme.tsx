@@ -79,19 +79,19 @@ export function AppTheme({ children }: { children: ReactNode }) {
   );
 }
 
-/** "Ink" surface for the hero: deep green-black with a saffron action colour. Nested inside AppTheme. */
+/** "Ink" surface for the hero: deep clinic green (12.4:1 with white) and a saffron action. Nested inside AppTheme. */
 const INK = {
-  '--color-background-body': '#0E1A18',
-  '--color-background-surface': '#0E1A18',
-  '--color-background-card': '#15231F',
-  '--color-background-muted': '#1B2B27',
+  '--color-background-body': '#0B3B36',
+  '--color-background-surface': '#0B3B36',
+  '--color-background-card': '#0F4640',
+  '--color-background-muted': '#134E47',
   '--color-neutral': 'rgba(255, 255, 255, 0.1)',
   '--color-overlay-hover': 'rgba(255, 255, 255, 0.08)',
   '--color-overlay-pressed': 'rgba(255, 255, 255, 0.14)',
   '--color-text-primary': '#F6F2E9',
-  '--color-text-secondary': '#B9C4BF',
+  '--color-text-secondary': '#BFD3CD',
   '--color-icon-primary': '#F6F2E9',
-  '--color-icon-secondary': '#9FB0AA',
+  '--color-icon-secondary': '#A9C2BB',
   '--color-accent': '#F2A541',
   '--color-accent-muted': 'rgba(242, 165, 65, 0.18)',
   '--color-on-accent': '#1A1205',

@@ -1,8 +1,11 @@
+import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
-import { HearingResultView } from './components/HearingResultView';
-import { HearingTest } from './HearingTest';
 import { formatHearingMetric } from './logic/metrics';
 import { hearingStrings } from './strings';
+
+// Test screens load on demand: the home screen ships without them.
+const HearingResultView = lazy(() => import('./components/HearingResultView').then((m) => ({ default: m.HearingResultView })));
+const HearingTest = lazy(() => import('./HearingTest').then((m) => ({ default: m.HearingTest })));
 
 /**
  * Hearing screen: red-flag questions + pure-tone screening with consumer earphones.

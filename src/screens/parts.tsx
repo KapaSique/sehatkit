@@ -1,11 +1,20 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { LANGS } from '../core/settings';
+import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import { BottomSheet } from '@astryxdesign/core/BottomSheet';
+import { Button as AxButton } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Switch } from '@astryxdesign/core/Switch';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { LANGS, RTL_LANGS } from '../core/settings';
 import type { Lang } from '../core/types';
 import { useT } from '../i18n';
 import { useToastText } from './toast';
 import {
   Check,
   ChevronRight,
+  CircleCheck,
   CloudCheck,
   Download,
   Globe,
@@ -27,6 +36,8 @@ import {
   X,
 } from 'lucide-react';
 import { STROKE } from '../ui/icons';
+import { textOf } from '../ui/text';
+import './shell.css';
 
 /** Building blocks used only by the app shell screens (shared primitives stay in src/ui). */
 
@@ -82,54 +93,39 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   );
 }
 
-// ---------------------------------------------------------------- modal sheet (native <dialog>: focus trap + Esc)
+// ---------------------------------------------------------------- modal sheet (Astryx BottomSheet: native modal
+// <dialog>, focus trap, Esc / scrim / swipe to close, focus goes to [data-autofocus] and returns to the opener)
 
-export function Sheet({
-  open,
-  onClose,
-  title,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: ReactNode;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
   const id = useId();
   const t = useT();
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      d.showModal();
-      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    } else if (!open && d.open) d.close();
-  }, [open]);
   return (
-    <dialog
-      ref={ref}
-      className="sk-sheet"
-      aria-labelledby={id}
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose();
+    <BottomSheet
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
       }}
+      label={textOf(title)}
+      height="hug"
+      padding={4}
+      {...({ className: 'sk-sheet2' } as object)}
     >
-      {open && (
-        <div className="sk-sheet__inner">
-          <div className="sk-sheet__head">
-            <h2 id={id} className="sk-sheet__title">
-              {title}
-            </h2>
-            <button type="button" className="sk-iconbtn" aria-label={t('close')} onClick={onClose}>
-              <Icon name="close" size={20} />
-            </button>
-          </div>
-          {children}
-        </div>
-      )}
-    </dialog>
+      <VStack gap={3}>
+        <HStack gap={3} vAlign="center" hAlign="between" className="sk-sheet2__head">
+          <Heading level={2} id={id} className="sk-sheet2__title">
+            {title}
+          </Heading>
+          <IconButton
+            label={t('close')}
+            variant="secondary"
+            size="lg"
+            icon={<X size={20} strokeWidth={STROKE} aria-hidden="true" />}
+            onClick={onClose}
+          />
+        </HStack>
+        {children}
+      </VStack>
+    </BottomSheet>
   );
 }
 
@@ -151,16 +147,22 @@ export function ConfirmSheet({
   const t = useT();
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      <p className="sk-muted">{text}</p>
-      <div className="sk-stack">
-        <button type="button" className="sk-btn sk-btn--danger sk-btn--lg sk-btn--block" onClick={onConfirm}>
-          <Icon name="trash" />
-          <span>{confirmLabel}</span>
-        </button>
-        <button type="button" className="sk-btn sk-btn--secondary sk-btn--lg sk-btn--block" data-autofocus onClick={onClose}>
-          <span>{t('cancel')}</span>
-        </button>
-      </div>
+      <VStack gap={5}>
+        <Text type="large" color="secondary" weight="normal" textWrap="pretty" display="block">
+          {text}
+        </Text>
+        <VStack gap={3}>
+          <AxButton
+            label={confirmLabel}
+            variant="destructive"
+            size="lg"
+            width="100%"
+            icon={<Trash2 size={20} strokeWidth={STROKE} aria-hidden="true" />}
+            onClick={onConfirm}
+          />
+          <AxButton label={t('cancel')} variant="secondary" size="lg" width="100%" data-autofocus onClick={onClose} />
+        </VStack>
+      </VStack>
     </Sheet>
   );
 }
@@ -169,77 +171,89 @@ export function ConfirmSheet({
 
 export function LanguageList({ value, onPick }: { value: Lang; onPick: (l: Lang) => void }) {
   return (
-    <ul className="sk-langs" role="list">
-      {LANGS.map((l) => (
-        <li key={l.code}>
-          <button
-            type="button"
-            className="sk-lang"
-            aria-pressed={l.code === value}
-            data-autofocus={l.code === value ? true : undefined}
-            onClick={() => onPick(l.code)}
-          >
-            <span className="sk-lang__native" lang={l.code} dir={l.code === 'ur' || l.code === 'ar' ? 'rtl' : 'ltr'}>
-              {l.native}
-            </span>
-            <span className="sk-lang__en" lang="en">
-              {l.english}
-            </span>
-            <span className="sk-lang__tick" aria-hidden="true">
-              {l.code === value && <Icon name="check" size={22} />}
-            </span>
-          </button>
-        </li>
-      ))}
+    <ul className="sk-langlist" role="list">
+      {LANGS.map((l) => {
+        const on = l.code === value;
+        return (
+          <li key={l.code}>
+            <button
+              type="button"
+              className="sk-langopt"
+              aria-pressed={on}
+              data-autofocus={on ? true : undefined}
+              onClick={() => onPick(l.code)}
+            >
+              <span className="sk-langopt__text">
+                <Text
+                  type="large"
+                  className="sk-langopt__native"
+                  {...({ lang: l.code, dir: RTL_LANGS.includes(l.code) ? 'rtl' : 'ltr' } as object)}
+                >
+                  {l.native}
+                </Text>
+                {l.native !== l.english && (
+                  <Text type="supporting" className="sk-langopt__en" {...({ lang: 'en' } as object)}>
+                    {l.english}
+                  </Text>
+                )}
+              </span>
+              <span className="sk-langopt__mark" aria-hidden="true">
+                {on && <Check size={16} strokeWidth={2.5} />}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 // ---------------------------------------------------------------- form controls
 
-/** Accessible on/off switch row. */
+/** Accessible on/off switch row (Astryx Switch: a native checkbox with role="switch"; the hint describes it). */
 export function Toggle({
   label,
   hint,
   checked,
   onChange,
+  icon,
 }: {
   label: string;
   hint?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
+  /** Optional leading glyph, so the row lines up with the other settings rows. */
+  icon?: ReactNode;
 }) {
-  const id = useId();
   return (
-    <div className="sk-row">
-      <div className="sk-row__text">
-        <span id={`${id}-l`} className="sk-row__label">
-          {label}
+    <div className="sk-toggle">
+      {icon != null && (
+        <span className="sk-shico" aria-hidden="true">
+          {icon}
         </span>
-        {hint && (
-          <span id={`${id}-h`} className="sk-row__hint">
-            {hint}
-          </span>
-        )}
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-labelledby={`${id}-l`}
-        aria-describedby={hint ? `${id}-h` : undefined}
-        className="sk-switch"
-        onClick={() => onChange(!checked)}
-      >
-        <span className="sk-switch__knob" aria-hidden="true">
-          {checked ? '✓' : ''}
-        </span>
-      </button>
+      )}
+      <Switch
+        className="sk-toggle__switch"
+        label={label}
+        description={hint}
+        value={checked}
+        onChange={(v) => onChange(v)}
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+        // a native switch toggles on Space; keep Enter working too, as the old button did
+        onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+          if (e.key === 'Enter' && (e.target as HTMLElement).matches('input')) {
+            e.preventDefault();
+            onChange(!checked);
+          }
+        }}
+      />
     </div>
   );
 }
 
-/** Row of mutually exclusive buttons (aria-pressed). */
+/** Row of mutually exclusive buttons (aria-pressed). Pressing the chosen one again still calls onChange. */
 export function Segmented<T extends string>({
   label,
   value,
@@ -268,7 +282,12 @@ export function Toaster() {
   const text = useToastText();
   return (
     <div className="sk-toast-wrap" role="status" aria-live="polite">
-      {text && <div className="sk-toast">{text}</div>}
+      {text && (
+        <Text type="label" className="sk-toast">
+          <CircleCheck size={18} strokeWidth={STROKE} aria-hidden="true" />
+          {text}
+        </Text>
+      )}
     </div>
   );
 }

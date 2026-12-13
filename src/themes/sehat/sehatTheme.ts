@@ -7,8 +7,9 @@ import { defineTheme } from '@astryxdesign/core/theme';
  */
 export const colorModes = ['light'] as const;
 
-const SYSTEM_SCRIPTS =
-  "'Noto Sans', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+// Generic system fallbacks only: Arabic, Urdu (Nastaliq) and Devanagari stacks are set per language in
+// src/ui/sehat.css, using fonts already on the phone.
+const SYSTEM_SCRIPTS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export const sehatTheme = defineTheme({
   name: 'sehat',
@@ -28,7 +29,8 @@ export const sehatTheme = defineTheme({
       { when: { width: { from: 'lg' } }, value: { typography: { scale: { base: 17, ratio: 1.25 } } } },
     ],
   },
-  motion: { fast: 140, medium: 320, slow: 700, ratio: 0.75 },
+  // Press 120–150 ms, enter 220 ms, sheets 450 ms (brief §Motion).
+  motion: { fast: 150, medium: 220, slow: 450, ratio: 0.75 },
   tokens: {
     // Surfaces: warm paper, not grey.
     '--color-background-body': '#F3EFE6',
@@ -36,7 +38,7 @@ export const sehatTheme = defineTheme({
     '--color-background-card': '#FFFFFF',
     '--color-background-popover': '#FFFFFF',
     '--color-background-muted': '#ECE6DA',
-    '--color-background-inverted': '#0E1A18',
+    '--color-background-inverted': '#0B3B36',
     '--color-neutral': 'rgba(18, 26, 24, 0.06)',
     '--color-overlay': 'rgba(14, 26, 24, 0.5)',
     '--color-overlay-hover': 'rgba(18, 26, 24, 0.05)',
@@ -77,7 +79,10 @@ export const sehatTheme = defineTheme({
     '--color-warning-muted': '#FBEAD2',
     '--color-on-warning': '#1F1300',
     '--color-on-warning-muted': '#6E4300',
+    // Saffron splits by job: fill (ink text only), text 4.8:1+, icon/border 3:1.
     '--color-text-warning': '#8A5600',
+    '--color-icon-warning': '#C67716',
+    '--color-border-warning': '#C67716',
     '--color-error': '#B42318',
     '--color-error-muted': '#FBE2DE',
     '--color-on-error': '#FFFFFF',
@@ -89,15 +94,20 @@ export const sehatTheme = defineTheme({
     '--color-on-info-muted': '#0B4A45',
     '--color-text-info': '#0B5D56',
 
-    // Touch-first control heights: every tap target ≥ 44 px (WCAG 2.5.5), primary actions 52 px.
+    // Touch-first control heights: every tap target ≥ 48 px, primary actions 56 px.
     '--size-element-sm': '36px',
-    '--size-element-md': '44px',
-    '--size-element-lg': '52px',
+    '--size-element-md': '48px',
+    '--size-element-lg': '56px',
 
     // Shape: soft, generous corners
     '--radius-inner': '8px',
     '--radius-element': '12px',
     '--radius-container': '20px',
     '--radius-page': '28px',
+
+    // Motion curves: arrive / move (Emil Kowalski, brief §Motion).
+    '--ease-entrance': 'cubic-bezier(0.23, 1, 0.32, 1)',
+    '--ease-standard': 'cubic-bezier(0.23, 1, 0.32, 1)',
+    '--ease-move': 'cubic-bezier(0.77, 0, 0.175, 1)',
   },
 });

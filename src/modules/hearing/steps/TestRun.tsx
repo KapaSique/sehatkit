@@ -1,10 +1,14 @@
+import { Text } from '@astryxdesign/core/Text';
+import { Headphones, Pause, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stopSpeaking } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Progress, Screen } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import type { ToneEngine } from '../audio/engine';
 import { sleep, TrialRunner } from '../audio/runner';
 import { ListenPad, useListenInput } from '../components/ListenPad';
+import { EarSymbol, StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import { TIMING, type Ear } from '../logic/constants';
 import type { TestProcedure } from '../logic/procedure';
@@ -125,13 +129,23 @@ export function TestRun({
         }
       >
         <Progress value={prog.fraction * 100} max={100} label={t('test.title')} />
-        <div className="hearing-earbig" dir="ltr" aria-hidden="true">
-          <span className={ear === 'L' ? 'is-active' : ''}>◀ L</span>
-          <span className="hearing-earbig__head">🙂</span>
-          <span className={ear === 'R' ? 'is-active' : ''}>R ▶</span>
+        {/* Which ear is next: physical left/right, never mirrored in right-to-left languages. No tones play here. */}
+        <div className="hearing-earstage" dir="ltr" aria-hidden="true">
+          {(['L', 'R'] as const).map((side) => (
+            <span key={side} className={`hearing-earside hearing-earside--${side} ${ear === side ? 'is-active' : ''}`}>
+              <EarSymbol ear={side} size={22} />
+              <span className="hearing-earside__letter">{side}</span>
+              <span className="hearing-earside__word">{t(`test.ear.${side}`)}</span>
+            </span>
+          ))}
+          <span className="hearing-earstage__head">
+            <Headphones size={52} strokeWidth={STROKE} />
+          </span>
         </div>
-        <Say text={t(key)} speech={`${t(key)} ${t('test.reminder')}`} />
-        <p className="hearing-small">{t('test.reminder')}</p>
+        <Say text={t(key)} speech={`${t(key)} ${t('test.reminder')}`} lead />
+        <Text color="secondary" textWrap="pretty" display="block">
+          {t('test.reminder')}
+        </Text>
       </Screen>
     );
   }
@@ -151,9 +165,7 @@ export function TestRun({
           </>
         }
       >
-        <div className="hearing-qicon" aria-hidden="true">
-          {interrupted ? '🔇' : '⏸️'}
-        </div>
+        <StepGlyph icon={interrupted ? VolumeX : Pause} />
         <Say text={interrupted ? t('test.interruptedLead') : t('test.pausedLead')} />
       </Screen>
     );
@@ -164,16 +176,22 @@ export function TestRun({
       title={t('test.title')}
       onBack={() => setPhase('pause')}
       footer={
-        <Button block variant="ghost" size="md" onClick={() => setPhase('pause')}>
-          ⏸ {t('test.pause')}
+        <Button
+          block
+          variant="ghost"
+          size="md"
+          icon={<Pause size={18} strokeWidth={STROKE} aria-hidden="true" />}
+          onClick={() => setPhase('pause')}
+        >
+          {t('test.pause')}
         </Button>
       }
     >
       <Progress value={prog.fraction * 100} max={100} label={t('test.title')} />
       {/* Progress changes once per frequency block, never with tone timing. */}
-      <p className="hearing-small hearing-center" aria-live="polite">
+      <Text as="p" type="supporting" color="secondary" justify="center" display="block" hasTabularNumbers {...({ 'aria-live': 'polite' } as object)}>
         {t('test.progress', { ear: t(`test.ear.${ear}`), n: prog.n, total: prog.total })}
-      </p>
+      </Text>
       <ListenPad listening={listening} ear={ear} tapCount={tapCount} onPress={press} />
     </Screen>
   );

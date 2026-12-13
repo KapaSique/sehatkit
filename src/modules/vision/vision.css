@@ -1,610 +1,783 @@
-/* Vision & near-vision modules (classes prefixed vision-). Theme colours via variables; the optotype area is
-   deliberately literal black-on-white (physically meaningful contrast). */
-
-.vision-lead {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.vision-lead__text {
-  flex: 1;
-  min-width: 0;
-}
-
-.vision-lead__text p {
-  margin: 0;
-  font-size: 1.08rem;
-  font-weight: 550;
-}
-
-.vision-muted {
-  color: var(--ink-2);
-  font-size: 0.92rem;
-  margin: 0;
-}
-
-.vision-tech {
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
-.vision-h2 {
-  font-size: 1.05rem;
-  margin: 0 0 12px;
-}
-
-.vision-emoji {
-  font-size: 3.5rem;
-  text-align: center;
-  line-height: 1;
-}
-
-/* ---------- Illustrations ---------- */
-.vision-ill {
-  display: block;
-  width: 100%;
-  max-width: 300px;
-  height: auto;
-  margin-inline: auto;
-  color: var(--ink);
-}
-
-.vision-ill .ill-line {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.vision-ill .ill-thin {
-  fill: none;
-  stroke: var(--ink-2);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.vision-ill .ill-dash {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 2;
-  stroke-dasharray: 6 5;
-}
-
-.vision-ill .ill-paper {
-  fill: var(--surface);
-}
-
-.vision-ill .ill-skin {
-  fill: var(--accent-soft);
-}
-
-.vision-ill .ill-brand {
-  fill: var(--brand);
-}
-
-.vision-ill .ill-accent {
-  fill: var(--accent);
-}
-
-.vision-ill .ill-soft,
-.vision-ill .ill-soft-fill {
-  fill: var(--brand-soft);
-  stroke: var(--brand);
-  stroke-width: 1.5;
-}
-
-.vision-ill .ill-ink {
-  fill: var(--ink);
-}
-
-.vision-ill .ill-card {
-  fill: var(--brand-soft);
-  stroke: var(--brand);
-  stroke-width: 2.5;
-}
-
-.vision-ill .ill-arrow {
-  stroke: var(--brand);
-}
-
-.vision-ill .ill-eface {
-  fill: #fff;
-}
-
-.vision-ill .ill-ebar {
-  fill: #000;
-}
-
-.vision-ill text {
-  fill: var(--ink);
-  font: 700 15px var(--font);
-}
-
-.vision-ill .ill-big {
-  font-size: 22px;
-}
-
-/* ---------- Choice of distance ---------- */
-.vision-options {
-  display: grid;
-  gap: 10px;
-}
-
-.vision-option {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: 64px;
-  padding: 12px 16px;
-  text-align: start;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--line);
-  background: var(--surface);
-  cursor: pointer;
-}
-
-.vision-option strong {
-  font-size: 1.15rem;
-}
-
-.vision-option span {
-  color: var(--ink-2);
-  font-size: 0.95rem;
-}
-
-.vision-option--on {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  box-shadow: inset 0 0 0 1px var(--brand);
-}
-
-.vision-option--on strong::before {
-  content: '✓ ';
-  color: var(--brand);
-}
-
-/* ---------- Test ---------- */
-.vision-test__status {
-  margin: 0;
-  font-weight: 650;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.vision-test__hint {
-  margin: 0;
-  text-align: center;
-  color: var(--ink-2);
-  font-size: 0.95rem;
-}
-
-.vision-ebox {
-  display: grid;
-  place-items: center;
-  background: #fff;
-  color: #000;
-  border-radius: var(--radius);
-  border: 2px solid var(--line);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: grab;
-}
-
-.vision-ebox--blank .vision-optotype {
-  visibility: hidden;
-}
-
-.vision-optotype {
-  display: block;
-  shape-rendering: geometricPrecision;
-}
-
-.vision-test__pad--self {
-  position: sticky;
-  bottom: 0;
-  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-  background: var(--bg);
-}
-
-.vision-pad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-areas:
-    '. up .'
-    'left mid right'
-    '. down .';
-  gap: 10px;
-  max-width: 360px;
-  margin-inline: auto;
-  width: 100%;
-}
-
-.vision-pad__btn {
-  display: grid;
-  place-items: center;
-  min-height: 68px;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--brand);
-  background: var(--surface);
-  color: var(--brand);
-  cursor: pointer;
-  transition: transform 0.08s ease, background-color 0.15s ease;
-}
-
-.vision-pad__btn:active:not(:disabled) {
-  transform: scale(0.95);
-  background: var(--brand-soft);
-}
-
-.vision-pad__btn:disabled {
-  opacity: 0.55;
-}
-
-.vision-pad__btn--up {
-  grid-area: up;
-}
-
-.vision-pad__btn--down {
-  grid-area: down;
-}
-
-.vision-pad__btn--left {
-  grid-area: left;
-}
-
-.vision-pad__btn--right {
-  grid-area: right;
-}
-
-.vision-pad__mid {
-  grid-area: mid;
-  border-color: var(--line);
-  color: var(--ink-2);
-  gap: 0;
-  padding: 4px;
-}
-
-.vision-pad__q {
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.vision-pad__midlabel {
-  font-size: 0.75rem;
-  font-weight: 650;
-  line-height: 1.1;
-  text-align: center;
+/* Vision & near-vision modules (classes prefixed vision-, SVG parts ill-). Theme tokens only, so high contrast
+   and large text follow. Two deliberate exceptions keep literal colours: the optotype box and the reading
+   box are pure black on pure white (physically meaningful contrast), with no decoration, texture or motion. */
+@layer app {
+  /* ---------- lead + quiet lines ---------- */
+  .vision-lead__text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  /* the one instruction of the screen: 22–24 px */
+  .vision-lead__text > p {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 500;
+  }
+  /* the optional speaking orb sits under the read-aloud button so the instruction keeps its width */
+  .vision-lead .sk-speak {
+    flex-direction: column;
+  }
+
+  .vision-note {
+    color: var(--color-icon-secondary);
+  }
+  .vision-note__icon {
+    flex: none;
+    margin-block-start: 0.1em;
+  }
+
+  .vision-tech {
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  /* section titles inside results (H2, set at body-large size, weight 500) */
+  .vision-section {
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .vision-badge-row {
+    display: flex;
+  }
+
+  .vision-callout__action {
+    display: flex;
+    margin-block-start: var(--spacing-2);
+  }
+
+  /* ---------- illustration plate ---------- */
+  /* flat white plate for the line drawing of the setup */
+  .vision-plate {
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-4);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
+  }
+
+  .vision-ill {
+    display: block;
+    width: 100%;
+    max-width: 15rem;
+    height: auto;
+    overflow: visible;
+  }
+  .vision-plate--wide .vision-ill {
+    max-width: 18rem;
+  }
+
+  .vision-ill .ill-stroke {
+    stroke: var(--color-text-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .vision-ill path.ill-stroke:not(.ill-paper, .ill-skin, .ill-accent) {
+    fill: none;
+  }
+  .vision-ill .ill-thin {
+    fill: none;
+    stroke: var(--color-text-primary);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.7;
+  }
+  .vision-ill .ill-ink {
+    fill: var(--color-text-primary);
+  }
+  .vision-ill .ill-mute {
+    fill: var(--color-icon-secondary);
+  }
+  .vision-ill .ill-limb {
+    fill: none;
+    stroke: var(--color-text-primary);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .vision-ill .ill-limb--mute {
+    stroke: var(--color-icon-secondary);
+  }
+  .vision-ill .ill-limb--leg {
+    stroke-width: 9;
+  }
+  .vision-ill .ill-paper {
+    fill: var(--color-background-card);
+  }
+  .vision-ill .ill-skin {
+    fill: var(--color-warning-muted);
+  }
+  .vision-ill .ill-accent {
+    fill: var(--color-accent);
+  }
+  .vision-ill .ill-accent-line {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .vision-ill .ill-accent-line--bold {
+    stroke-width: 2.5;
+  }
+  .vision-ill .ill-ground {
+    fill: none;
+    stroke: var(--color-border-emphasized);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .vision-ill .ill-step {
+    fill: var(--color-accent-muted);
+    stroke: var(--color-accent);
+    stroke-width: 1.25;
+  }
+  .vision-ill .ill-sight {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+    stroke-linecap: round;
+  }
+  .vision-ill .ill-guide {
+    fill: none;
+    stroke: var(--color-warning);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+  }
+  .vision-ill .ill-card {
+    fill: var(--color-accent-muted);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+  .vision-ill .ill-signal {
+    fill: var(--color-warning);
+  }
+  .vision-ill .ill-measure {
+    fill: none;
+    stroke: var(--color-warning);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .vision-ill .ill-pill {
+    fill: var(--color-warning);
+  }
+  .vision-ill .ill-pill-text {
+    fill: var(--color-on-warning);
+    font-family: var(--font-family-heading);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+  .vision-ill .ill-frame {
+    fill: none;
+    stroke: var(--color-text-primary);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .vision-ill .ill-lens {
+    fill: var(--color-accent-muted);
+  }
+  .vision-ill .ill-lens-text {
+    fill: var(--color-text-primary);
+    font-family: var(--font-family-heading);
+    font-weight: 650;
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vision-ill .ill-lens-text--big {
+    font-size: 30px;
+    font-weight: 500;
+  }
+  /* an E drawn inside a picture: literal black on white like the real optotype */
+  .vision-ill .ill-eface {
+    fill: #fff;
+  }
+  .vision-ill .ill-ebar {
+    fill: #000;
+  }
+
+  /* ---------- instruction steps ---------- */
+  .vision-steps {
+    list-style: none;
+    margin: 0;
+    padding: var(--spacing-1) var(--spacing-4);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
+  }
+  .vision-steps__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+    padding-block: var(--spacing-3);
+  }
+  .vision-steps__item + .vision-steps__item {
+    border-block-start: 1px solid var(--color-border);
+  }
+  /* one glyph colour: ink on paper-muted */
+  .vision-steps__icon {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size-element-md);
+    height: var(--size-element-md);
+    border-radius: var(--radius-inner);
+    background: var(--color-background-muted);
+    color: var(--color-icon-primary);
+  }
+  .vision-steps__text {
+    padding-block-start: 0.55em;
+  }
+  :root[data-contrast='high'] .vision-steps__icon {
+    background: transparent;
+    border: 1px solid var(--color-border);
+  }
+
+  /* ---------- choice of distance (radio cards) ---------- */
+  .vision-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: var(--spacing-3);
+  }
+  .vision-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: start;
+    gap: var(--spacing-1) var(--spacing-2);
+    min-height: var(--size-element-lg);
+    padding: var(--spacing-4);
+    text-align: start;
+    border-radius: var(--radius-container);
+    border: 1px solid var(--color-border-emphasized);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast, 140ms) ease,
+      box-shadow var(--duration-fast, 140ms) ease,
+      background-color var(--duration-fast, 140ms) ease;
+  }
+  .vision-option__mark {
+    flex: none;
+    color: var(--color-icon-secondary);
+  }
+  .vision-option__body {
+    display: contents;
+  }
+  .vision-option__hint {
+    grid-column: 1 / -1;
+  }
+  .vision-option__title {
+    font-family: var(--font-family-heading);
+    letter-spacing: -0.015em;
+  }
+  .vision-option--on {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent-muted) 55%, var(--color-background-card));
+  }
+  .vision-option--on .vision-option__mark {
+    color: var(--color-icon-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .vision-option:hover:not(.vision-option--on) {
+      border-color: var(--color-border-control);
+    }
+  }
+
+  /* ---------- age ---------- */
+  .vision-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+  .vision-input {
+    font-family: var(--font-family-heading);
+    font-size: var(--text-display-3-size);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    min-height: calc(var(--size-element-lg) + var(--spacing-4));
+    width: 100%;
+    max-width: 11rem;
+    padding: var(--spacing-2) var(--spacing-4);
+    border-radius: var(--radius-container);
+    border: 1px solid var(--color-border-control);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    -moz-appearance: textfield;
+  }
+  .vision-input::-webkit-inner-spin-button,
+  .vision-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .vision-input:focus-visible {
+    border-color: var(--color-accent);
+  }
+  .vision-input[aria-invalid='true'] {
+    border-color: var(--color-border-error, var(--color-text-error));
+  }
+  .vision-error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    margin: 0;
+    color: var(--color-text-error);
+    font-weight: 600;
+  }
+  .vision-error > svg {
+    flex: none;
+    margin-block-start: 0.15em;
+  }
+
+  /* ---------- the E test ---------- */
+  .vision-test__status {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-contrast='high'] .vision-test__status {
+    color: var(--color-text-primary);
+  }
+
+  /* Stimulus area: literal white with a hairline edge; nothing else (no shadow, tint, texture or motion).
+     color-scheme pins it to light even if a browser forces a dark rendering. */
+  .vision-ebox {
+    color-scheme: only light;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: #000;
+    border-radius: var(--radius-container);
+    border: 1px solid var(--color-border);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  .vision-ebox--blank .vision-optotype {
+    visibility: hidden;
+  }
+  .vision-optotype {
+    display: block;
+    shape-rendering: geometricPrecision;
+  }
+
+  .vision-test__hint {
+    margin-inline: auto;
+  }
+
+  .vision-test__pad--self {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: var(--spacing-2) 0 calc(var(--spacing-2) + env(safe-area-inset-bottom));
+    background: var(--color-background-body);
+  }
+
+  .vision-pad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      '. up .'
+      'left mid right'
+      '. down .';
+    gap: var(--spacing-2);
+    max-width: 22.5rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  /* Answer buttons: identical size and look (64 px, icon + word), no selected or hover state that could carry
+     to the next E, and no motion: pressing only tints the button while the finger is down. */
+  .vision-pad__btn {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    min-height: 4rem;
+    padding: var(--spacing-1);
+    border-radius: var(--radius-element);
+    border: 1px solid var(--color-border-emphasized);
+    background: var(--color-background-card);
+    color: var(--color-icon-accent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vision-pad__btn:active:not(:disabled) {
+    background: var(--color-accent-muted);
+  }
+  .vision-pad__word {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--color-text-primary);
+  }
+  .vision-pad__btn:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .vision-pad__btn--up {
+    grid-area: up;
+  }
+  .vision-pad__btn--down {
+    grid-area: down;
+  }
+  .vision-pad__btn--left {
+    grid-area: left;
+  }
+  .vision-pad__btn--right {
+    grid-area: right;
+  }
+  .vision-pad__mid {
+    grid-area: mid;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1);
+    align-content: center;
+    background: var(--color-background-muted);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+  .vision-pad__midlabel {
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    line-height: 1.15;
+    text-align: center;
+  }
+  :root[data-contrast='high'] .vision-pad__btn {
+    border-width: 2px;
+    border-color: var(--color-border);
+  }
+  :root[data-contrast='high'] .vision-pad__mid {
+    color: var(--color-text-primary);
+  }
+
+  .vision-test__stop {
+    align-self: center;
+  }
+
+  /* ---------- calibration ---------- */
+  .vision-cal__stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    margin-inline: calc(-1 * var(--spacing-4));
+    background: var(--color-background-surface);
+    border-block: 1px solid var(--color-border);
+  }
+  .vision-cal__card {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    transform: translateX(-50%);
+    background: var(--color-accent-muted);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+  /* guides that run across the whole stage, exactly on the outline's top and bottom edges */
+  .vision-cal__card::before,
+  .vision-cal__card::after {
+    content: '';
+    position: absolute;
+    left: -100vw;
+    right: -100vw;
+    height: 0;
+    border-top: 2px dashed var(--color-warning);
+  }
+  .vision-cal__card::before {
+    top: -2px;
+  }
+  .vision-cal__card::after {
+    bottom: -2px;
+  }
+  .vision-cal__chip {
+    position: absolute;
+    border-radius: 3px;
+    background: var(--color-warning);
+    opacity: 0.85;
+  }
+  .vision-cal__line {
+    position: absolute;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-accent);
+    opacity: 0.4;
+  }
+  .vision-cal__controls {
+    padding-block: var(--spacing-1);
+  }
+  .vision-cal__fine {
+    flex: none;
+  }
+  .vision-cal__range {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--size-element-md);
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  /* ---------- near: reading check ---------- */
+  /* Reading text: literal black on white; its font, size and line height are part of the test. */
+  .vision-readbox {
+    color-scheme: only light;
+    background: #fff;
+    color: #000;
+    border-radius: var(--radius-container);
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-4);
+  }
+  .vision-readbox p {
+    margin: 0;
+    line-height: 1.35;
+    font-family: var(--font);
+  }
+
+  /* ---------- results ---------- */
+  .vision-result__summary {
+    letter-spacing: -0.02em;
+  }
+
+  .vision-report__body {
+    min-width: 0;
+  }
+
+  /* per-eye figures */
+  .vision-figs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--spacing-4) var(--spacing-3);
+  }
+  .vision-fig {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    min-width: 0;
+  }
+  .vision-fig__value {
+    font-family: var(--font-family-heading);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary);
+    padding-block: var(--spacing-1);
+  }
+  .vision-fig__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    margin-block-start: var(--spacing-1);
+  }
+  .vision-fig__cat > svg {
+    flex: none;
+  }
+  .vision-tone--pass {
+    color: var(--color-text-success);
+  }
+  .vision-tone--monitor {
+    color: var(--color-text-warning);
+  }
+  .vision-tone--refer {
+    color: var(--color-text-orange, var(--color-text-warning));
+  }
+  .vision-tone--urgent {
+    color: var(--color-text-error);
+  }
+  :root[data-contrast='high'] .vision-tone--refer {
+    color: var(--color-text-warning);
+  }
+
+  /* acuity scale */
+  .vision-scale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+  }
+  .vision-scale__chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+  }
+  .vision-scale__row {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+  .vision-scale__label {
+    font-size: var(--text-supporting-size);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+  .vision-scale__track {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    height: 10px;
+  }
+  .vision-scale__band {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+  .vision-scale__band:first-child {
+    border-start-start-radius: var(--radius-full);
+    border-end-start-radius: var(--radius-full);
+  }
+  .vision-scale__band:nth-last-child(2) {
+    border-start-end-radius: var(--radius-full);
+    border-end-end-radius: var(--radius-full);
+  }
+  .vision-scale__band--pass {
+    background: var(--color-success);
+    opacity: 0.32;
+  }
+  .vision-scale__band--monitor {
+    background: var(--color-warning);
+    opacity: 0.38;
+  }
+  .vision-scale__band--refer {
+    background: var(--color-warning);
+    opacity: 0.7;
+  }
+  .vision-scale__band--urgent {
+    background: var(--color-error);
+    opacity: 0.55;
+  }
+  :root[data-contrast='high'] .vision-scale__band {
+    opacity: 1;
+  }
+  .vision-scale__marker {
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-inline-start: -10px;
+    transform: translateY(-50%);
+    border-radius: var(--radius-full);
+    background: var(--color-background-card);
+    border: 4px solid var(--color-text-primary);
+    outline: 2px solid var(--color-background-card);
+  }
+  /* Cut-off labels sit on two rows (odd above, even below) so close
+     cut-offs such as 6/12 and 6/18 never collide, even with large text. */
+  .vision-scale__axis {
+    position: relative;
+    height: 2.8em;
+    margin-block-start: var(--spacing-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .vision-scale__tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  [dir='rtl'] .vision-scale__tick {
+    transform: translateX(50%);
+  }
+  .vision-scale__tick::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    height: 5px;
+    border-left: 1px solid var(--color-border-control);
+  }
+  .vision-scale__tick:nth-child(even) {
+    top: 1.4em;
+  }
+  .vision-scale__tick:nth-child(even)::before {
+    top: calc(-7px - 1.4em);
+    height: calc(5px + 1.4em);
+  }
+  .vision-scale__ends {
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: var(--spacing-1);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .vision-facts {
+    padding-block-start: var(--spacing-3);
+    border-block-start: 1px solid var(--color-border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* reading-glasses power, set like a prescription */
+  .vision-lens__row {
+    justify-content: space-between;
+  }
+  .vision-lens__copy {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .vision-lens__value {
+    font-family: var(--font-family-heading);
+    font-weight: 560;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    padding-block: var(--spacing-1);
+  }
+  /* unit muted at about 1 : 2.2 of the value */
+  .vision-lens__unit {
+    font-size: 0.45em;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin-inline-start: 0.14em;
+    color: var(--color-text-secondary);
+  }
+  .vision-lens__art {
+    flex: 1 1 9rem;
+    max-width: 14rem;
+    margin-inline: auto;
+  }
+  .vision-lens__art .vision-ill {
+    max-width: none;
+  }
+  .vision-lens__art .vision-plate {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* what you can do */
+  .vision-advice__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--spacing-1) var(--spacing-4);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
+  }
+  .vision-advice__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+    padding-block: var(--spacing-3);
+  }
+  .vision-advice__item + .vision-advice__item {
+    border-block-start: 1px solid var(--color-border);
+  }
+  .vision-advice__icon {
+    flex: none;
+    margin-block-start: 0.2em;
+    color: var(--color-icon-accent);
+  }
 }
 
-/* ---------- Calibration ---------- */
-.vision-cal__stage {
-  position: relative;
-  overflow: hidden;
-  touch-action: none;
-  margin-inline: -16px;
-}
-
-.vision-cal__card {
-  position: absolute;
-  left: 50%;
-  top: 14px;
-  transform: translateX(-50%);
-  background: var(--brand-soft);
-  box-shadow: 0 0 0 2px var(--brand);
-}
-
-.vision-cal__card::before,
-.vision-cal__card::after {
-  content: '';
-  position: absolute;
-  left: -100vw;
-  right: -100vw;
-  height: 0;
-  border-top: 2px dashed var(--brand);
-}
-
-.vision-cal__card::before {
-  top: -2px;
-}
-
-.vision-cal__card::after {
-  bottom: -2px;
-}
-
-.vision-cal__chip {
-  position: absolute;
-  border-radius: 3px;
-  background: var(--accent);
-  opacity: 0.7;
-}
-
-.vision-cal__line {
-  position: absolute;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--ink-3);
-  opacity: 0.5;
-}
-
-.vision-cal__controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.vision-cal__fine {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 999px;
-  border: 2px solid var(--brand);
-  background: var(--surface);
-  color: var(--brand);
-  font-size: 1.8rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.vision-cal__range {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  accent-color: var(--brand);
-}
-
-/* ---------- Near ---------- */
-.vision-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-weight: 650;
-}
-
-.vision-input {
-  font: inherit;
-  font-size: 2rem;
-  font-weight: 700;
-  min-height: 64px;
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  max-width: 200px;
-}
-
-.vision-input:focus-visible {
-  border-color: var(--brand);
-}
-
-.vision-error {
-  color: var(--urgent);
-  font-weight: 650;
-  margin: 0;
-}
-
-.vision-readbox {
-  background: #fff;
-  color: #000;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--line);
-  padding: 16px;
-}
-
-.vision-readbox p {
-  margin: 0;
-  line-height: 1.35;
-  font-family: var(--font);
-}
-
-.vision-lens {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.vision-lens__badge {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 999px;
-  background: var(--brand);
-  color: var(--brand-ink);
-  font-size: 1.6rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 6px var(--surface), 0 0 0 8px var(--brand);
-}
-
-.vision-lens__label {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-2);
-}
-
-.vision-lens__text {
-  margin: 0;
-  font-weight: 650;
-  font-size: 1.05rem;
-}
-
-/* ---------- Result ---------- */
-.vision-result__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.vision-result__summary {
-  margin: 12px 0 0;
-  font-size: 1.1rem;
-  font-weight: 650;
-}
-
-.vision-advice {
-  margin: 0;
-  padding-inline-start: 1.2em;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.vision-facts {
-  display: grid;
-  gap: 4px;
-  margin: 14px 0 0;
-  font-size: 0.9rem;
-}
-
-.vision-facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-  padding-top: 4px;
-}
-
-.vision-facts dt {
-  color: var(--ink-2);
-}
-
-.vision-facts dd {
-  margin: 0;
-  font-weight: 650;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Acuity scale ---------- */
-.vision-scale {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.vision-scale__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-bottom: 6px;
-}
-
-.vision-scale__label {
-  font-weight: 650;
-}
-
-.vision-scale__value {
-  font-size: 1.1rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.vision-scale__cat {
-  color: var(--ink-2);
-  font-size: 0.9rem;
-}
-
-.vision-scale__track {
-  position: relative;
-  display: flex;
-  height: 14px;
-  border-radius: 999px;
-  overflow: visible;
-  border: 1px solid var(--line);
-}
-
-.vision-scale__band {
-  display: block;
-  height: 100%;
-}
-
-.vision-scale__band:first-child {
-  border-start-start-radius: 999px;
-  border-end-start-radius: 999px;
-}
-
-.vision-scale__band:nth-last-child(2) {
-  border-start-end-radius: 999px;
-  border-end-end-radius: 999px;
-}
-
-.vision-scale__band--pass {
-  background: var(--pass-soft);
-  border-inline-end: 1px solid var(--pass);
-}
-
-.vision-scale__band--monitor {
-  background: var(--monitor-soft);
-  border-inline-end: 1px solid var(--monitor);
-}
-
-.vision-scale__band--refer {
-  background: var(--refer-soft);
-  border-inline-end: 1px solid var(--refer);
-}
-
-.vision-scale__band--urgent {
-  background: var(--urgent-soft);
-}
-
-.vision-scale__marker {
-  position: absolute;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  margin-inline-start: -11px;
-  transform: translateY(-50%);
-  border-radius: 999px;
-  background: var(--ink);
-  border: 3px solid var(--surface);
-  box-shadow: 0 0 0 1px var(--ink);
-}
-
-.vision-scale__axis {
-  position: relative;
-  height: 1.3em;
-  font-size: 0.8rem;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.vision-scale__tick {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-[dir='rtl'] .vision-scale__tick {
-  transform: translateX(50%);
-}
-
-.vision-scale__tick::before {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  height: 6px;
-  border-left: 1px solid var(--ink-3);
-}
-
-.vision-scale__ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  font-weight: 650;
-  color: var(--ink-2);
-  margin-top: -6px;
-}

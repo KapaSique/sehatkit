@@ -579,6 +579,12 @@ const Orb = ({
     window.addEventListener('pointercancel', onPointerUp, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
+    // A lost GPU context (tab in background on a cheap phone) hands over to the CSS orb.
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      onFailRef.current?.();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
     resize();
 
     let lastDpr = settingsRef.current.dpr;
@@ -604,6 +610,7 @@ const Orb = ({
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       gl.deleteProgram(program.program);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);

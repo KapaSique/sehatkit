@@ -5,6 +5,7 @@
 
 import {sehatTheme as _astryxTheme0} from "./themes/sehat/sehat.js";
 import "./themes/sehat/sehat.css";
+import "./themes/sehat/sehat.fonts.css";
 
 export const themes = {
   "sehat": _astryxTheme0,

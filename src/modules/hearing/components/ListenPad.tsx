@@ -1,11 +1,18 @@
+import { Ear as EarIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../../i18n';
+import { STROKE } from '../../../ui/icons';
 import type { Ear } from '../logic/constants';
+import { EarSymbol } from './marks';
 
 /**
  * The response surface: one huge button (most of the screen) — tap anywhere on it, or press Space / Enter.
- * The calm "breathing" ring only shows that a listening window is open. It never changes when the tone starts,
- * and tap feedback is identical for every tap, so nothing on screen reveals when (or whether) a tone plays.
+ * It is completely static: no breathing, no pulse, nothing that moves or changes with a tone. Only the small
+ * state line under the label changes, when a listening window opens or closes (the tone starts at a random moment
+ * inside the window, and silent catch trials open the same window). Tap feedback is identical for every tap, so
+ * nothing on screen reveals when (or whether) a tone plays.
+ * The ear tag sits on the physical side of the ear being tested (left top corner for the left ear), also in
+ * right-to-left languages.
  */
 export function ListenPad({
   listening,
@@ -20,19 +27,14 @@ export function ListenPad({
 }) {
   const t = useT('hearing');
   return (
-    <button
-      type="button"
-      className={`hearing-pad ${listening ? 'is-listening' : ''}`}
-      onPointerDown={onPress}
-      onClick={onPress}
-      aria-label={t('test.tap')}
-    >
+    <button type="button" className="hearing-pad" onPointerDown={onPress} onClick={onPress} aria-label={t('test.tap')}>
       {tapCount > 0 && <span key={tapCount} className="hearing-pad__tap" aria-hidden="true" />}
-      <span className="hearing-pad__ear" dir="ltr" aria-hidden="true">
-        {ear === 'L' ? `◀ ${t('test.ear.L')}` : `${t('test.ear.R')} ▶`}
+      <span className={`hearing-pad__ear hearing-pad__ear--${ear}`} dir="ltr" aria-hidden="true">
+        <EarSymbol ear={ear} size={18} />
+        {t(`test.ear.${ear}`)}
       </span>
-      <span className="hearing-pad__ring" aria-hidden="true">
-        <span className="hearing-pad__icon">👂</span>
+      <span className="hearing-pad__mark" aria-hidden="true">
+        <EarIcon size={60} strokeWidth={STROKE} />
       </span>
       <span className="hearing-pad__label">{t('test.tap')}</span>
       <span className="hearing-pad__state">{listening ? t('test.listening') : t('test.wait')}</span>

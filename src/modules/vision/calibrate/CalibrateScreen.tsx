@@ -1,9 +1,14 @@
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Text } from '@astryxdesign/core/Text';
+import { Check, CreditCard, Hand, Minus, MoveVertical, Plus } from 'lucide-react';
 import { ESTIMATE, getCalibration, ID1_CARD_MM, setCalibration } from '../../../core/calibration';
 import { useT } from '../../../i18n';
-import { Button, Screen, Steps } from '../../../ui';
+import { Button, Screen } from '../../../ui';
 import { CardOnPhone } from '../components/Illustrations';
-import { Say } from '../components/Say';
+import { IconSteps, Note } from '../components/Parts';
+import { Lead } from '../components/Say';
 import {
   cardSizePx,
   clampPxPerMm,
@@ -78,7 +83,7 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
       onBack={onCancel}
       footer={
         <>
-          <Button block onClick={save} icon="✓">
+          <Button block onClick={save} icon={<Check size={20} strokeWidth={2} aria-hidden="true" />}>
             {t('cal.save')}
           </Button>
           {existing?.method !== 'card' && (
@@ -89,12 +94,7 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
         </>
       }
     >
-      <div className="vision-lead">
-        <div className="vision-lead__text">
-          <p>{t('cal.lead')}</p>
-        </div>
-        <Say text={speakText} />
-      </div>
+      <Lead text={t('cal.lead')} speak={speakText} />
       <div
         className="vision-cal__stage"
         style={{ height: card.height + 28 }}
@@ -114,10 +114,15 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
         </div>
       </div>
 
-      <div className="vision-cal__controls">
-        <button type="button" className="vision-cal__fine" aria-label={t('cal.smaller')} onClick={() => nudge(-1)}>
-          −
-        </button>
+      <HStack gap={3} vAlign="center" className="vision-cal__controls">
+        <IconButton
+          className="vision-cal__fine"
+          label={t('cal.smaller')}
+          variant="secondary"
+          size="lg"
+          icon={<Minus size={22} strokeWidth={2.25} aria-hidden="true" />}
+          onClick={() => nudge(-1)}
+        />
         <input
           type="range"
           className="vision-cal__range"
@@ -129,23 +134,28 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
           aria-valuetext={`${(ID1_CARD_MM.height * px).toFixed(0)} px`}
           onChange={(e) => setPx(clampPxPerMm(Number(e.target.value)))}
         />
-        <button type="button" className="vision-cal__fine" aria-label={t('cal.bigger')} onClick={() => nudge(1)}>
-          +
-        </button>
-      </div>
-      <p className="vision-muted">{t('cal.pinch')}</p>
-      <Steps
+        <IconButton
+          className="vision-cal__fine"
+          label={t('cal.bigger')}
+          variant="secondary"
+          size="lg"
+          icon={<Plus size={22} strokeWidth={2.25} aria-hidden="true" />}
+          onClick={() => nudge(1)}
+        />
+      </HStack>
+      <Note icon={Hand}>{t('cal.pinch')}</Note>
+      <IconSteps
         items={[
-          { icon: '💳', text: t('cal.step1') },
-          { icon: '↕', text: t('cal.step2') },
-          { icon: '✓', text: t('cal.step3') },
+          { icon: CreditCard, text: t('cal.step1') },
+          { icon: MoveVertical, text: t('cal.step2') },
+          { icon: Check, text: t('cal.step3') },
         ]}
       />
       <CardOnPhone />
-      <p className="vision-muted">{t('cal.noCard')}</p>
-      <p className="vision-muted vision-tech">
+      <Note icon={CreditCard}>{t('cal.noCard')}</Note>
+      <Text type="supporting" color="secondary" hasTabularNumbers display="block" className="vision-tech">
         <bdi>{px.toFixed(2)} px/mm</bdi>
-      </p>
+      </Text>
     </Screen>
   );
 }

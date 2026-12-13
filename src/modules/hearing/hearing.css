@@ -1,563 +1,725 @@
-/* Hearing module styles. All classes prefixed .hearing-. Logical properties for RTL.
-   Ear colours follow audiogram convention (right = red O, left = blue X); they carry meaning,
-   so they get their own variables with high-contrast overrides. */
-:root {
-  --hearing-right: #c62828;
-  --hearing-left: #1565c0;
-  --hearing-right-soft: #fdecea;
-  --hearing-left-soft: #e8f0fb;
-}
-:root[data-contrast='high'] {
-  --hearing-right: #ff8a80;
-  --hearing-left: #82b1ff;
-  --hearing-right-soft: #300;
-  --hearing-left-soft: #001a3d;
-}
-
-/* ---------- text helpers ---------- */
-.hearing-say {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.hearing-say__text {
-  flex: 1;
-  margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.45;
-}
-.hearing-h2 {
-  margin: 0 0 8px;
-  font-size: 1.05rem;
-  color: var(--ink-2);
-}
-.hearing-small {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink-3);
-}
-.hearing-center {
-  text-align: center;
-}
-.hearing-fact {
-  margin: 0 0 8px;
-}
-.hearing-fact:last-child {
-  margin-block-end: 0;
-}
-
-/* ---------- big icons ---------- */
-.hearing-hero,
-.hearing-qicon {
-  display: grid;
-  place-items: center;
-  margin-inline: auto;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  line-height: 1;
-}
-.hearing-hero {
-  width: 112px;
-  height: 112px;
-  font-size: 64px;
-}
-.hearing-qicon {
-  width: 88px;
-  height: 88px;
-  font-size: 48px;
-}
-
-/* ---------- chips (intro) ---------- */
-.hearing-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hearing-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  font-weight: 600;
-}
-
-/* ---------- volume illustration (setup) ---------- */
-.hearing-volume {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--brand);
-}
-.hearing-volume::before {
-  content: '🔈';
-}
-.hearing-volume__bar {
-  position: relative;
-  flex: 1;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.hearing-volume__fill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 75%;
-  background: var(--brand);
-}
-
-/* ---------- noise meter ---------- */
-.hearing-meter {
-  position: relative;
-  height: 18px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-.hearing-meter__fill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  display: block;
-  border-radius: 999px;
-  background: var(--brand);
-  transition: width 120ms linear;
-}
-
-/* ---------- answer choices with emoji ---------- */
-.hearing-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 1.8rem;
-  line-height: 1;
-}
-.hearing-choice small {
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-/* ---------- left / right buttons (physical order, never mirrored) ---------- */
-.hearing-ears {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.hearing-earbtn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: 12px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.hearing-earbtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-.hearing-earbtn--L {
-  border-color: var(--hearing-left);
-  background: var(--hearing-left-soft);
-}
-.hearing-earbtn--R {
-  border-color: var(--hearing-right);
-  background: var(--hearing-right-soft);
-}
-.hearing-earbtn--other {
-  min-height: 52px;
-}
-.hearing-earbtn__side {
-  font-size: 1.3rem;
-  font-weight: 800;
-}
-.hearing-earbtn--L .hearing-earbtn__side {
-  color: var(--hearing-left);
-}
-.hearing-earbtn--R .hearing-earbtn__side {
-  color: var(--hearing-right);
-}
-
-/* ---------- mode select ---------- */
-.hearing-modes {
-  display: grid;
-  gap: 12px;
-}
-.hearing-mode {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 72px;
-  padding: 14px 16px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.hearing-mode:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-.hearing-mode.is-selected {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-.hearing-mode__icon {
-  font-size: 2rem;
-  line-height: 1;
-}
-.hearing-mode__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-}
-.hearing-mode__text span {
-  color: var(--ink-2);
-  font-size: 0.95rem;
-}
-.hearing-mode__check {
-  font-size: 1.4rem;
-  color: var(--brand);
-}
-.hearing-check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-}
-.hearing-check input {
-  width: 24px;
-  height: 24px;
-  accent-color: var(--brand);
-}
-
-/* ---------- practice tips ---------- */
-.hearing-tips {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding-inline-start: 1.2em;
-}
-
-/* ---------- test: big listen pad ---------- */
-.hearing-pad {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  min-height: min(58vh, 460px);
-  padding: 24px 16px;
-  border: 3px solid var(--brand);
-  border-radius: var(--radius-lg, 28px);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-  overflow: hidden;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.hearing-pad:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-.hearing-pad:active {
-  background: var(--brand-soft);
-}
-.hearing-pad__ear {
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-start: 16px;
-  font-weight: 800;
-  font-size: 1rem;
-  color: var(--ink-2);
-}
-.hearing-pad__ring {
-  display: grid;
-  place-items: center;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  box-shadow: 0 0 0 0 var(--brand-soft);
-}
-/* Slow, steady breathing while listening: its rhythm is independent of tone timing. */
-.hearing-pad.is-listening .hearing-pad__ring {
-  animation: hearing-breathe 4s ease-in-out infinite;
-}
-.hearing-pad__icon {
-  font-size: 64px;
-  line-height: 1;
-}
-.hearing-pad__label {
-  font-size: 1.35rem;
-  font-weight: 800;
-  text-align: center;
-}
-.hearing-pad__state {
-  color: var(--ink-3);
-  font-size: 0.95rem;
-}
-.hearing-pad__tap {
-  position: absolute;
-  inset: 0;
-  background: var(--brand);
-  opacity: 0;
-  pointer-events: none;
-  animation: hearing-tap 360ms ease-out;
-}
-@keyframes hearing-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 var(--brand-soft);
+/* Hearing module styles. All classes prefixed .hearing-. Theme tokens only; logical properties for RTL, except
+   where an element stands for a physical ear (left/right), which is never mirrored.
+   Ear colours follow the audiogram convention (right = red O, left = blue X). They carry meaning (always paired with
+   the O / X shape), so they get their own variables, mapped onto theme tokens, with a high-contrast mapping. */
+@layer app {
+  [data-astryx-theme] {
+    --hearing-right: var(--color-border-red);
+    --hearing-right-ink: var(--color-text-red);
+    --hearing-left: var(--color-border-blue);
+    --hearing-left-ink: var(--color-text-blue);
+    --hearing-hairline: color-mix(in srgb, var(--color-border) 70%, transparent);
   }
-  50% {
-    transform: scale(1.06);
-    box-shadow: 0 0 0 18px var(--brand-soft);
+  :root[data-contrast='high'] [data-astryx-theme] {
+    --hearing-right: var(--color-text-error);
+    --hearing-right-ink: var(--color-text-error);
+    --hearing-left: var(--color-text-info);
+    --hearing-left-ink: var(--color-text-info);
+    --hearing-hairline: color-mix(in srgb, var(--color-border) 45%, transparent);
   }
-}
-@keyframes hearing-tap {
-  from {
-    opacity: 0.22;
+
+  /* ---------- text ---------- */
+  .hearing-grow {
+    flex: 1 1 auto;
+    min-width: 0;
   }
-  to {
+  .hearing-say {
+    width: 100%;
+  }
+  .hearing-say__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    /* one instruction per screen, large: 22–24px on a phone */
+    font-size: var(--font-size-xl);
+    line-height: 1.35;
+  }
+  /* questions, the next ear and the verdict: set in the display face */
+  .hearing-say__text--lead {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  :root[data-textsize='large'] .hearing-say__text {
+    font-size: var(--font-size-lg);
+  }
+  .hearing-subhead {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-3-size);
+    line-height: var(--text-heading-3-leading);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.01em;
+  }
+  .hearing-live:empty {
+    display: none;
+  }
+
+  /* ---------- step glyph: one ink line drawing on a paper tile ---------- */
+  .hearing-glyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: var(--radius-element);
+    background: var(--color-background-muted);
+    color: var(--color-icon-primary);
+  }
+  .hearing-glyph--sm {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .hearing-glyph--xs {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  :root[data-contrast='high'] .hearing-glyph {
+    background: transparent;
+    border: 1px solid var(--color-border);
+  }
+
+  /* ---------- ear symbols (O = right, X = left) ---------- */
+  .hearing-sym {
+    flex: none;
+    fill: none;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+  .hearing-sym--R {
+    stroke: var(--hearing-right);
+  }
+  .hearing-sym--L {
+    stroke: var(--hearing-left);
+  }
+
+  /* ---------- intro: the ink pull-quote ---------- */
+  .hearing-ink {
+    border-radius: var(--radius-page);
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    padding: var(--spacing-5);
+    border: 1px solid var(--color-border);
+  }
+  .hearing-ink__mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-emphasized);
+    color: var(--color-text-accent);
+  }
+  .hearing-ink__stat {
+    letter-spacing: -0.02em;
+    font-weight: var(--font-weight-medium);
+  }
+  .hearing-needs {
+    display: grid;
+    gap: var(--spacing-1);
+  }
+
+  /* ---------- red flags ---------- */
+  .hearing-qhead {
+    min-height: 64px;
+  }
+
+  /* ---------- volume illustration (setup) ---------- */
+  .hearing-volume {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3) var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    color: var(--color-icon-secondary);
+  }
+  .hearing-volume__steps {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    justify-content: space-between;
+    block-size: 32px;
+  }
+  .hearing-volume__step {
+    inline-size: 9%;
+    border-radius: var(--radius-inner) var(--radius-inner) 0 0;
+    background: var(--color-track);
+  }
+  /* rising steps, like a volume ramp */
+  .hearing-volume__step:nth-child(1) { block-size: 22%; }
+  .hearing-volume__step:nth-child(2) { block-size: 33%; }
+  .hearing-volume__step:nth-child(3) { block-size: 44%; }
+  .hearing-volume__step:nth-child(4) { block-size: 55%; }
+  .hearing-volume__step:nth-child(5) { block-size: 66%; }
+  .hearing-volume__step:nth-child(6) { block-size: 77%; }
+  .hearing-volume__step:nth-child(7) { block-size: 88%; }
+  .hearing-volume__step:nth-child(8) { block-size: 100%; }
+  .hearing-volume__step.is-on {
+    background: var(--color-accent);
+  }
+  .hearing-volume__value {
+    min-inline-size: 1.4em;
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-2-size);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-accent);
+    text-align: center;
+  }
+
+  /* ---------- noise meter: a segmented instrument bar (20 segments) ---------- */
+  .hearing-meter {
+    position: relative;
+    block-size: 22px;
+    background: var(--color-track);
+    -webkit-mask-image: repeating-linear-gradient(to right, currentColor 0 calc(5% - 3px), transparent 0 5%);
+    mask-image: repeating-linear-gradient(to right, currentColor 0 calc(5% - 3px), transparent 0 5%);
+  }
+  .hearing-meter__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: block;
+    background: var(--color-accent);
+    transition: inline-size 120ms linear;
+  }
+  .hearing-meter--quiet .hearing-meter__fill {
+    background: var(--color-success);
+  }
+  .hearing-meter--ok .hearing-meter__fill {
+    background: var(--color-warning);
+  }
+  .hearing-meter--loud .hearing-meter__fill {
+    background: var(--color-error);
+  }
+
+  /* ---------- "how did it sound?" choices ---------- */
+  .hearing-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: var(--color-text-primary);
+  }
+  .hearing-choice > svg {
+    color: var(--color-icon-primary);
+  }
+  .hearing-choice__text {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* ---------- left / right answers (physical order, never mirrored) ---------- */
+  .hearing-ears {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-3);
+  }
+  .hearing-earbtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-1);
+    min-height: 64px;
+    padding: var(--spacing-3);
+    border: 1px solid var(--color-border-emphasized);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .hearing-earbtn--L,
+  .hearing-earbtn--R {
+    min-height: 120px;
+    border-width: 2px;
+  }
+  .hearing-earbtn--L {
+    border-color: var(--hearing-left);
+  }
+  .hearing-earbtn--R {
+    border-color: var(--hearing-right);
+  }
+  /* colour feedback only, no motion */
+  .hearing-earbtn:active {
+    background: var(--color-accent-muted);
+  }
+  .hearing-earbtn__side {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-block-size: 28px;
+    color: var(--color-icon-primary);
+  }
+  .hearing-earbtn__letter {
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-1-size);
+    line-height: 1;
+    font-weight: var(--font-weight-semibold);
+  }
+  .hearing-earbtn--L .hearing-earbtn__letter {
+    color: var(--hearing-left-ink);
+  }
+  .hearing-earbtn--R .hearing-earbtn__letter {
+    color: var(--hearing-right-ink);
+  }
+
+  /* ---------- mode select ---------- */
+  .hearing-modes {
+    display: grid;
+    gap: var(--spacing-3);
+  }
+  .hearing-mode__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-3-size);
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- practice tips ---------- */
+  .hearing-tipicon,
+  .hearing-advice__icon {
+    color: var(--color-icon-primary);
+  }
+
+  /* ---------- test: the big listen pad (static — nothing moves with a tone) ---------- */
+  .hearing-pad {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3);
+    width: 100%;
+    min-height: min(56vh, 440px);
+    padding: var(--spacing-8) var(--spacing-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    color: var(--color-text-primary);
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .hearing-pad:active {
+    background: var(--color-accent-muted);
+  }
+  .hearing-pad__ear {
+    position: absolute;
+    inset-block-start: var(--spacing-4);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-inner);
+    border: 1px solid currentColor;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+  /* physical corners: the left ear's tag sits top-left, the right ear's top-right, in every language */
+  .hearing-pad__ear--L {
+    left: var(--spacing-4);
+    color: var(--hearing-left-ink);
+  }
+  .hearing-pad__ear--R {
+    right: var(--spacing-4);
+    color: var(--hearing-right-ink);
+  }
+  .hearing-pad__mark {
+    display: grid;
+    place-items: center;
+    inline-size: 132px;
+    block-size: 132px;
+    border-radius: 50%;
+    background: var(--color-background-muted);
+    color: var(--color-icon-accent);
+    /* two static hairline rings: a target to press, not a signal */
+    box-shadow:
+      0 0 0 14px var(--color-background-card),
+      0 0 0 15px var(--color-border),
+      0 0 0 30px var(--color-background-card),
+      0 0 0 31px var(--hearing-hairline);
+    margin-block: var(--spacing-6) var(--spacing-5);
+  }
+  .hearing-pad__label {
+    max-width: 18ch;
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-1-size);
+    line-height: var(--text-heading-1-leading);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  :root[data-textsize='large'] .hearing-pad__label {
+    font-size: var(--text-heading-2-size);
+    line-height: var(--text-heading-2-leading);
+  }
+  .hearing-pad__state {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+  /* identical acknowledgement for every tap or key press (the person's own press), never for a tone:
+     a flat colour change held briefly, then gone, with no fade or motion (steps) */
+  .hearing-pad__tap {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
     opacity: 0;
+    pointer-events: none;
+    animation: hearing-tap 200ms steps(1, jump-end);
   }
-}
+  @keyframes hearing-tap {
+    from {
+      opacity: 0.16;
+    }
+    to {
+      opacity: 0;
+    }
+  }
 
-/* ---------- test: which ear interstitial ---------- */
-.hearing-earbig {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--ink-3);
-}
-.hearing-earbig > span:first-child.is-active {
-  color: var(--hearing-left);
-}
-.hearing-earbig > span:last-child.is-active {
-  color: var(--hearing-right);
-}
-.hearing-earbig .is-active {
-  font-size: 2.2rem;
-}
-.hearing-earbig__head {
-  font-size: 3.5rem;
-  line-height: 1;
-}
+  /* ---------- test: which ear is next ---------- */
+  .hearing-earstage {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--spacing-3);
+  }
+  .hearing-earstage__head {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 88px;
+    block-size: 88px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-background-card);
+    color: var(--color-icon-secondary);
+  }
+  .hearing-earside {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-4) var(--spacing-2);
+    border: 1px dashed var(--color-border-emphasized);
+    border-radius: var(--radius-container);
+    color: var(--color-text-secondary);
+    opacity: 0.6;
+  }
+  .hearing-earside--L {
+    grid-column: 1;
+  }
+  .hearing-earside--R {
+    grid-column: 3;
+  }
+  .hearing-earside__letter {
+    font-family: var(--font-family-heading);
+    font-size: var(--text-display-3-size);
+    line-height: 1;
+    font-weight: var(--font-weight-semibold);
+  }
+  .hearing-earside__word {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+  }
+  .hearing-earside.is-active {
+    opacity: 1;
+    border-style: solid;
+    border-width: 2px;
+  }
+  .hearing-earside--L.is-active {
+    border-color: var(--hearing-left);
+    background: var(--color-background-card);
+    color: var(--hearing-left-ink);
+  }
+  .hearing-earside--R.is-active {
+    border-color: var(--hearing-right);
+    background: var(--color-background-card);
+    color: var(--hearing-right-ink);
+  }
 
-/* ---------- audiogram ---------- */
-.hearing-ag {
-  margin: 0;
-}
-.hearing-ag svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 460px;
-  margin-inline: auto;
-}
-.hearing-ag__normal {
-  fill: var(--pass-soft);
-}
-.hearing-ag__band {
-  fill: var(--pass);
-  font-size: 11px;
-  font-weight: 700;
-}
-.hearing-ag__grid {
-  stroke: var(--line);
-  stroke-width: 1;
-}
-.hearing-ag__tick {
-  fill: var(--ink-3);
-  font-size: 11px;
-}
-.hearing-ag__axis {
-  fill: var(--ink-2);
-  font-size: 11px;
-  font-weight: 700;
-}
-.hearing-ag__line {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-.hearing-ag__line--dashed {
-  stroke-dasharray: 6 4;
-}
-.hearing-ag__sym {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.hearing-ag__r {
-  stroke: var(--hearing-right);
-  color: var(--hearing-right);
-}
-.hearing-ag__l {
-  stroke: var(--hearing-left);
-  color: var(--hearing-left);
-}
-.hearing-ag__sym.hearing-ag__r,
-.hearing-ag__r .hearing-ag__sym {
-  stroke: var(--hearing-right);
-}
-.hearing-ag__sym.hearing-ag__l,
-.hearing-ag__l .hearing-ag__sym {
-  stroke: var(--hearing-left);
-}
-circle.hearing-ag__sym {
-  fill: var(--surface);
-}
-.hearing-ag--compact svg {
-  max-width: 280px;
-}
-.hearing-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 16px;
-  margin-block-start: 6px;
-  font-size: 0.9rem;
-}
-.hearing-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-}
-.hearing-legend__item svg {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-}
-.hearing-legend__note {
-  color: var(--ink-3);
-}
+  /* ---------- result: report ---------- */
+  .hearing-section {
+    display: grid;
+    gap: var(--spacing-3);
+  }
+  .hearing-figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-3);
+  }
+  .hearing-figure__ear--L {
+    color: var(--hearing-left-ink);
+  }
+  .hearing-figure__ear--R {
+    color: var(--hearing-right-ink);
+  }
+  .hearing-figure__value {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    letter-spacing: -0.03em;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.05;
+  }
+  /* the unit at about 1 : 2.2 of the number, muted */
+  .hearing-figure__unit {
+    font-size: 0.45em;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    color: var(--color-text-secondary);
+    margin-inline: 0.18em;
+  }
+  .hearing-figure__band {
+    color: var(--color-text-secondary);
+  }
+  .hearing-band {
+    direction: ltr;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .hearing-band__seg {
+    fill: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
+  }
+  .hearing-band__seg--0 {
+    fill: var(--color-success-muted);
+    stroke: var(--color-border-success);
+    stroke-width: 1;
+  }
+  .hearing-band__seg--2 { fill: color-mix(in srgb, var(--color-text-primary) 14%, transparent); }
+  .hearing-band__seg--3 { fill: color-mix(in srgb, var(--color-text-primary) 20%, transparent); }
+  .hearing-band__seg--4 { fill: color-mix(in srgb, var(--color-text-primary) 27%, transparent); }
+  .hearing-band__seg--5 { fill: color-mix(in srgb, var(--color-text-primary) 35%, transparent); }
+  .hearing-band__seg--6 { fill: color-mix(in srgb, var(--color-text-primary) 44%, transparent); }
+  .hearing-band__stem {
+    stroke-width: 1.5;
+  }
+  .hearing-ag__r .hearing-band__stem {
+    stroke: var(--hearing-right);
+  }
+  .hearing-ag__l .hearing-band__stem {
+    stroke: var(--hearing-left);
+  }
+  .hearing-chartcard__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-3-size);
+    letter-spacing: -0.01em;
+  }
+  .hearing-details {
+    border-block: 1px solid var(--color-border);
+    padding-block: var(--spacing-2);
+  }
 
-/* ---------- quick result grid ---------- */
-.hearing-grid {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 4px;
-  text-align: center;
-}
-.hearing-grid__caption {
-  margin-block-end: 4px;
-  font-weight: 700;
-  color: var(--ink-2);
-  text-align: start;
-}
-.hearing-grid th {
-  font-size: 0.85rem;
-  color: var(--ink-2);
-  font-weight: 700;
-}
-.hearing-grid td {
-  padding: 8px 4px;
-  border-radius: var(--radius-sm);
-  font-weight: 800;
-}
-.hearing-grid td.is-heard {
-  background: var(--pass-soft);
-  color: var(--pass);
-}
-.hearing-grid td.is-missed {
-  background: var(--refer-soft);
-  color: var(--refer);
-}
-.hearing-grid td.is-none {
-  background: var(--surface-2);
-  color: var(--ink-3);
-}
-.hearing-grid__word {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.hearing-grid--compact td {
-  padding: 4px 2px;
-}
-.hearing-earmark {
-  display: inline-block;
-  min-width: 1.4em;
-  font-weight: 800;
-}
-.hearing-earmark--R {
-  color: var(--hearing-right);
-}
-.hearing-earmark--L {
-  color: var(--hearing-left);
-}
+  /* ---------- audiogram ---------- */
+  .hearing-ag {
+    margin: 0;
+    padding-block-start: var(--spacing-3);
+    display: grid;
+    gap: var(--spacing-3);
+  }
+  .hearing-ag > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 520px;
+    margin-inline: auto;
+    overflow: visible;
+  }
+  .hearing-ag__normal {
+    fill: var(--color-success-muted);
+  }
+  .hearing-ag__band {
+    fill: transparent;
+  }
+  .hearing-ag__band--alt {
+    fill: color-mix(in srgb, var(--color-text-primary) 3.5%, transparent);
+  }
+  .hearing-ag__bandlabel {
+    fill: var(--color-text-success);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+  }
+  .hearing-ag__grid {
+    stroke: var(--hearing-hairline);
+    stroke-width: 0.75;
+    shape-rendering: crispEdges;
+  }
+  .hearing-ag__grid--major {
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+  .hearing-ag__frame {
+    fill: none;
+    stroke: var(--color-border-emphasized);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+  .hearing-ag__tick {
+    fill: var(--color-text-secondary);
+    font-family: var(--font-family-heading);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-medium);
+  }
+  .hearing-ag__axis {
+    fill: var(--color-text-secondary);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-semibold);
+  }
+  .hearing-ag__line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .hearing-ag__line--dashed {
+    stroke-dasharray: 5 4;
+  }
+  .hearing-ag__halo {
+    fill: var(--color-background-card);
+    stroke: none;
+  }
+  .hearing-ag__sym {
+    fill: none;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+  .hearing-ag__r .hearing-ag__sym,
+  .hearing-ag__r.hearing-ag__line,
+  .hearing-ag__r .hearing-ag__line {
+    stroke: var(--hearing-right);
+  }
+  .hearing-ag__l .hearing-ag__sym,
+  .hearing-ag__l.hearing-ag__line,
+  .hearing-ag__l .hearing-ag__line {
+    stroke: var(--hearing-left);
+  }
+  .hearing-ag--compact > svg {
+    max-width: 300px;
+  }
+  .hearing-legend__item svg {
+    display: block;
+    flex: none;
+  }
 
-/* ---------- result screen ---------- */
-.hearing-result {
-  display: grid;
-  gap: 12px;
-}
-.hearing-details {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 12px;
-  margin: 0;
-  font-size: 0.95rem;
-}
-.hearing-details dt {
-  color: var(--ink-2);
-}
-.hearing-details dd {
-  margin: 0;
-  font-weight: 700;
-  text-align: end;
-}
-.hearing-advice {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-inline-start: 1.2em;
-}
-.hearing-rv {
-  display: grid;
-  gap: 4px;
-}
+  /* ---------- quick result grid ---------- */
+  .hearing-grid {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .hearing-grid__caption {
+    padding-block-end: var(--spacing-3);
+    font-family: var(--font-family-heading);
+    font-size: var(--text-heading-2-size);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
+    text-align: start;
+  }
+  .hearing-grid th {
+    padding: var(--spacing-2) var(--spacing-1);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+  }
+  .hearing-grid thead th {
+    border-block-end: 1px solid var(--color-border);
+  }
+  .hearing-grid tbody th {
+    text-align: start;
+    color: var(--color-text-primary);
+  }
+  .hearing-grid tbody tr + tr > * {
+    border-block-start: 1px solid var(--hearing-hairline);
+  }
+  .hearing-grid__ear {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+  .hearing-grid td {
+    padding: var(--spacing-2) var(--spacing-1);
+  }
+  .hearing-grid__cell {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-inline-size: 64px;
+    padding: var(--spacing-2) var(--spacing-1);
+    border-radius: var(--radius-element);
+    font-weight: var(--font-weight-semibold);
+  }
+  .is-heard > .hearing-grid__cell {
+    background: var(--color-success-muted);
+    color: var(--color-text-success);
+  }
+  .is-missed > .hearing-grid__cell {
+    background: var(--color-warning-muted);
+    color: var(--color-text-warning);
+  }
+  .is-none > .hearing-grid__cell {
+    background: var(--color-background-muted);
+    color: var(--color-text-secondary);
+  }
+  .hearing-grid__word {
+    display: block;
+    font-size: var(--font-size-xs);
+  }
+  .hearing-grid--compact .hearing-grid__cell {
+    min-inline-size: 0;
+    padding: var(--spacing-1);
+  }
+  .hearing-rv {
+    display: grid;
+    gap: var(--spacing-1);
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .hearing-pad.is-listening .hearing-pad__ring {
-    animation: none;
+  /* ---------- large text: give the two-up layouts room ---------- */
+  :root[data-textsize='large'] .hearing-figures {
+    grid-template-columns: 1fr;
+  }
+
+  /* ---------- scripts: no letter-spacing outside Latin; taller lines for Nastaliq, Arabic and Devanagari ---------- */
+  :root:is([lang='ur'], [lang='ar'], [lang='hi'])
+    :is(
+      .hearing-say__text--lead,
+      .hearing-subhead,
+      .hearing-ink__stat,
+      .hearing-mode__title,
+      .hearing-pad__label,
+      .hearing-figure__value,
+      .hearing-chartcard__title,
+      .hearing-grid__caption,
+      .hearing-ag__bandlabel
+    ) {
+    letter-spacing: 0;
+  }
+  :root[lang='ur'] :is(.hearing-say__text, .hearing-pad__label, .hearing-choice__text) {
+    line-height: 2.2;
+  }
+  :root:is([lang='ar'], [lang='hi']) :is(.hearing-say__text, .hearing-pad__label, .hearing-choice__text) {
+    line-height: 1.6;
   }
 }

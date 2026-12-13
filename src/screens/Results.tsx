@@ -1,17 +1,33 @@
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
+import { Heading } from '@astryxdesign/core/Heading';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { HStack } from '@astryxdesign/core/HStack';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { ArrowRight, Check, ClipboardList, ListChecks, Plus, QrCode, RotateCcw, UserRound, Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { getQuery, navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import { useCurrent } from '../core/store';
-import type { ScreeningModule, Status, TestResult } from '../core/types';
+import { useSpeak, useSpeakOnChange } from '../core/voice';
+import type { ScreeningModule, Status, TestId, TestResult } from '../core/types';
 import { translate, useT } from '../i18n';
 import { MODULES } from '../modules/registry';
-import { Button, Screen, StatusBadge } from '../ui';
+import { Screen, StatusBadge } from '../ui';
+import { STATUS_ICON, STROKE } from '../ui/icons';
 import { startNextPerson } from './actions';
-import { Icon } from './parts';
-import { formatDate, metricRows, personParts, STATUS_GLYPH } from './format';
+import { formatDate, metricRows, personParts } from './format';
+import { CheckGlyph, Figures } from './referral/ReferralRows';
 import { worstStatus } from './triage';
+import './results.css';
 
-/** Results of the current screening: overall next step first, then one card per test. */
+const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
+
+/** Results of the current screening: overall next step first, then one row per test. */
 export function Results() {
   const t = useT();
   const { settings } = useSettings();
@@ -39,7 +55,13 @@ export function Results() {
     return () => clearTimeout(id);
   }, [justText, just]);
 
-  const parts = current ? personParts(current.person, t) : [];
+  const person = current?.person;
+  const parts = person ? personParts(person, t) : [];
+
+  // The verdict is read aloud (when voice guidance is on), and can be repeated.
+  const say = useSpeak();
+  const verdictText = worst ? `${t(`overall.${worst}.title`)}. ${t(`overall.${worst}.next`)}` : '';
+  useSpeakOnChange(verdictText);
 
   return (
     <Screen
@@ -48,18 +70,26 @@ export function Results() {
       footer={
         done.length > 0 && (
           <>
-            <Button block icon={<span>🪪</span>} onClick={() => navigate('/card')}>
-              {t('results.card')}
-            </Button>
+            <Button label={t('results.card')} variant="primary" size="lg" width="100%" icon={<QrCode {...glyph} />} onClick={() => navigate('/card')} />
             {settings.chw ? (
-              <Button variant="secondary" block icon={<Icon name="plus" />} onClick={() => startNextPerson(current?.person.place)}>
-                {t('home.chw.next')}
-              </Button>
+              <Button
+                label={t('home.chw.next')}
+                variant="secondary"
+                size="lg"
+                width="100%"
+                icon={<Plus {...glyph} />}
+                onClick={() => startNextPerson(current?.person.place)}
+              />
             ) : (
               todo.length > 0 && (
-                <Button variant="secondary" block onClick={() => navigate('/')}>
-                  {t('results.more')}
-                </Button>
+                <Button
+                  label={t('results.more')}
+                  variant="secondary"
+                  size="lg"
+                  width="100%"
+                  endContent={<ArrowRight className="sk-flip" {...glyph} />}
+                  onClick={() => navigate('/')}
+                />
               )
             )}
           </>
@@ -69,141 +99,237 @@ export function Results() {
       <p className="sr-only" role="status" aria-live="polite">
         {announce}
       </p>
-      {parts.length > 0 && (
-        <p className="sk-personline">
-          <Icon name="user" size={18} /> {parts.join(' · ')}
-        </p>
-      )}
+
+      {parts.length > 0 && <PersonLine name={person?.name} parts={parts} />}
 
       {worst ? (
-        <OverallBanner status={worst} attention={attention.map((a) => ({ icon: a.mod.icon, title: t(`${a.mod.ns}:${a.mod.title}`), status: a.r.status }))} />
+        <OverallBanner
+          status={worst}
+          attention={attention.map((a) => ({ id: a.mod.id, title: t(`${a.mod.ns}:${a.mod.title}`), status: a.r.status }))}
+          onSpeak={settings.voice ? () => say(verdictText) : undefined}
+        />
       ) : (
-        <div className="sk-empty">
-          <span className="sk-empty__icon" aria-hidden="true">📋</span>
-          <p className="sk-empty__title">{t('results.empty')}</p>
-          <p className="sk-muted">{t('results.emptyHint')}</p>
-        </div>
+        <VStack gap={2} hAlign="center" className="sk-void">
+          <span className="sk-glyph" aria-hidden="true">
+            <ClipboardList size={26} strokeWidth={STROKE} />
+          </span>
+          <Heading level={2}>{t('results.empty')}</Heading>
+          <Text color="secondary" textWrap="pretty">
+            {t('results.emptyHint')}
+          </Text>
+        </VStack>
       )}
 
       {done.length > 0 && (
-        <section aria-labelledby="res-done" className="sk-stack">
-          <h2 id="res-done" className="sk-h2">
-            {t('results.each')}
-          </h2>
-          {done.map(({ mod, r }) => (
-            <ResultCard key={mod.id} mod={mod} r={r} highlight={mod.id === just} />
-          ))}
-        </section>
+        <VStack as="section" gap={3} {...({ 'aria-labelledby': 'res-done' } as object)}>
+          <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap" className="sk-sechead">
+            <Heading level={2} {...({ id: 'res-done' } as object)}>
+              {t('results.each')}
+            </Heading>
+            <Text type="supporting" color="secondary" hasTabularNumbers>
+              {t('home.progress', { done: done.length, total: MODULES.length })}
+            </Text>
+          </HStack>
+          <Card padding={0}>
+            {done.map(({ mod, r }) => (
+              <CheckRow key={mod.id} mod={mod} r={r} highlight={mod.id === just} />
+            ))}
+          </Card>
+        </VStack>
       )}
 
       {todo.length > 0 && (
-        <section aria-labelledby="res-todo" className="sk-stack">
-          <h2 id="res-todo" className="sk-h2">
+        <VStack as="section" gap={3} {...({ 'aria-labelledby': 'res-todo' } as object)}>
+          <Heading level={2} className="sk-sechead" {...({ id: 'res-todo' } as object)}>
             {t('results.notDone')}
-          </h2>
-          <ul className="sk-todo" role="list">
-            {todo.map((m) => (
-              <li key={m.id} className="sk-todo__item">
-                <span className="sk-todo__icon" aria-hidden="true">{m.icon}</span>
-                <span className="sk-todo__title">{t(`${m.ns}:${m.title}`)}</span>
-                <Button variant="secondary" size="md" onClick={() => navigate(`/test/${m.id}`)}>
-                  {t('start')}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+          </Heading>
+          <Card padding={2}>
+            <List hasDividers>
+              {todo.map((m) => (
+                <TodoRow key={m.id} mod={m} />
+              ))}
+            </List>
+          </Card>
+        </VStack>
       )}
     </Screen>
   );
 }
 
+/** "Amina Yusuf / 52 years · Female · Camp 4" with an initials avatar. */
+export function PersonLine({ name, parts, meta }: { name?: string; parts: string[]; meta?: React.ReactNode }) {
+  const rest = name ? parts.slice(1) : parts;
+  return (
+    <HStack gap={3} vAlign="center" className="sk-masthead">
+      {name ? (
+        <Avatar name={name} size="lg" tooltip={false} />
+      ) : (
+        <span className="sk-person__blank" aria-hidden="true">
+          <UserRound size={22} strokeWidth={STROKE} />
+        </span>
+      )}
+      <VStack gap={0.5} className="sk-grow">
+        {name && (
+          <Text type="large" weight="semibold" textWrap="balance">
+            {name}
+          </Text>
+        )}
+        {rest.length > 0 && (
+          <Text color="secondary" textWrap="pretty">
+            {rest.join(' · ')}
+          </Text>
+        )}
+        {meta}
+      </VStack>
+    </HStack>
+  );
+}
+
+/** Overall verdict: the heading is the action, in the status colour, with the status icon and word. */
 export function OverallBanner({
   status,
   attention,
   headingLevel = 2,
+  onSpeak,
 }: {
   status: Status;
-  attention: { icon: string; title: string; status: Status }[];
+  attention: { id: TestId; title: string; status: Status }[];
   headingLevel?: 2 | 3;
+  /** Shows a read-aloud button (plain, no orb: the orb never appears on results). */
+  onSpeak?: () => void;
 }) {
   const t = useT();
-  const H = headingLevel === 2 ? 'h2' : 'h3';
+  const Glyph = STATUS_ICON[status];
   return (
-    <div className={`sk-overall sk-overall--${status}`}>
-      <div className="sk-overall__head">
-        <span className="sk-overall__glyph" aria-hidden="true">
-          {STATUS_GLYPH[status]}
-        </span>
-        <div>
-          <p className="sk-overall__kicker">{t('results.overall')}</p>
-          <H className="sk-overall__title">{t(`overall.${status}.title`)}</H>
-        </div>
-      </div>
-      <p className="sk-overall__next">{t(`overall.${status}.next`)}</p>
-      {attention.length > 0 && (
-        <ul className="sk-overall__list" aria-label={t('results.attention')}>
-          {attention.map((a) => (
-            <li key={a.title}>
-              <span aria-hidden="true">{a.icon}</span> <span>{a.title}</span> <StatusBadge status={a.status} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <section className={`sk-verdict sk-tone--${status}`} aria-labelledby="verdict-title">
+      <VStack gap={2} className="sk-verdict__band">
+        <HStack gap={2} vAlign="center">
+          <Glyph size={20} strokeWidth={2.25} aria-hidden="true" />
+          <Text type="label" weight="semibold">
+            {t(`status.${status}`)}
+          </Text>
+        </HStack>
+        <Heading level={headingLevel} type="display-3" textWrap="balance" className="sk-verdict__title" {...({ id: 'verdict-title' } as object)}>
+          {t(`overall.${status}.title`)}
+        </Heading>
+      </VStack>
+      <VStack gap={4} className="sk-verdict__body">
+        <HStack gap={3} vAlign="start">
+          <Text type="large" weight="normal" textWrap="pretty" display="block" className="sk-grow">
+            {t(`overall.${status}.next`)}
+          </Text>
+          {onSpeak && (
+            <IconButton label={t('listen')} tooltip={t('listen')} variant="secondary" size="lg" icon={<Volume2 size={20} strokeWidth={STROKE} aria-hidden="true" />} onClick={onSpeak} />
+          )}
+        </HStack>
+        {attention.length > 0 && (
+          <VStack gap={1} className="sk-verdict__attn">
+            <Text type="supporting" color="secondary" weight="semibold">
+              {t('results.attention')}
+            </Text>
+            <List edge="flush" density="compact" {...({ 'aria-label': t('results.attention') } as object)}>
+              {attention.map((a) => (
+                <ListItem
+                  key={a.id}
+                  label={<Text type="label">{a.title}</Text>}
+                  description={<StatusBadge status={a.status} />}
+                  startContent={<CheckGlyph id={a.id} size={18} />}
+                />
+              ))}
+            </List>
+          </VStack>
+        )}
+      </VStack>
+    </section>
   );
 }
 
-function ResultCard({ mod, r, highlight }: { mod: ScreeningModule; r: TestResult; highlight: boolean }) {
+function CheckRow({ mod, r, highlight }: { mod: ScreeningModule; r: TestResult; highlight: boolean }) {
   const t = useT(mod.ns);
   const lang = useSettings().settings.lang;
   const View = mod.ResultView;
   const metrics = metricRows(lang, mod.ns, r.metrics, mod, r.status);
+  const advice = r.advice ?? [];
+  const again = r.status === 'inconclusive';
+  const redo = (
+    <Button
+      label={t('common:results.redo')}
+      variant={again ? 'secondary' : 'ghost'}
+      size="md"
+      icon={<RotateCcw className="sk-flip" {...glyph} />}
+      onClick={() => navigate(`/test/${mod.id}`)}
+    />
+  );
   return (
-    <article id={`result-${mod.id}`} className={`sk-result sk-result--${r.status} ${highlight ? 'is-new' : ''}`} aria-labelledby={`rt-${mod.id}`}>
-      <header className="sk-result__head">
-        <span className="sk-result__icon" aria-hidden="true">
-          {mod.icon}
-        </span>
-        <div className="sk-result__titles">
-          <h3 id={`rt-${mod.id}`} className="sk-result__title">
+    <VStack
+      as="article"
+      gap={3}
+      className={`sk-check ${highlight ? 'is-new' : ''}`}
+      {...({ id: `result-${mod.id}`, 'aria-labelledby': `rt-${mod.id}` } as object)}
+    >
+      <HStack gap={3} vAlign="start">
+        <CheckGlyph id={mod.id} />
+        <VStack gap={1.5} hAlign="start" className="sk-check__title">
+          <Heading level={3} {...({ id: `rt-${mod.id}` } as object)}>
             {t(mod.title)}
-          </h3>
-          <span className="sk-result__date">{formatDate(r.completedAt, lang)}</span>
-        </div>
-        <StatusBadge status={r.status} />
-      </header>
-      <p className="sk-result__summary" dir="auto">{translate(lang, mod.ns, r.summary, r.summaryParams)}</p>
-      {View && (
-        <div className="sk-result__view">
-          <View result={r} />
-        </div>
+          </Heading>
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <StatusBadge status={r.status} />
+            <Text type="supporting" color="secondary" hasTabularNumbers>
+              <bdi>{formatDate(r.completedAt, lang)}</bdi>
+            </Text>
+          </HStack>
+        </VStack>
+      </HStack>
+      <Figures rows={metrics} />
+      <Text textWrap="pretty" display="block" {...({ dir: 'auto' } as object)}>
+        {translate(lang, mod.ns, r.summary, r.summaryParams)}
+      </Text>
+      {again && <HStack>{redo}</HStack>}
+      {View || advice.length > 0 ? (
+        <Collapsible
+          className="sk-check__more"
+          defaultIsOpen={highlight}
+          trigger={
+            <HStack gap={2} vAlign="center">
+              <ListChecks {...glyph} className="sk-check__moreicon" />
+              <Text type="label">{t('common:results.advice')}</Text>
+            </HStack>
+          }
+        >
+          <VStack gap={4} paddingBlockStart={2}>
+            {advice.length > 0 && (
+              <ul className="sk-advice">
+                {advice.map((a) => (
+                  <li key={a}>
+                    <Check size={16} strokeWidth={2.25} aria-hidden="true" />
+                    <Text textWrap="pretty">{t(a)}</Text>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {View && (
+              <div className="sk-check__view">
+                <View result={r} />
+              </div>
+            )}
+            {!again && <HStack>{redo}</HStack>}
+          </VStack>
+        </Collapsible>
+      ) : (
+        !again && <HStack>{redo}</HStack>
       )}
-      {r.advice && r.advice.length > 0 && (
-        <div className="sk-result__advice">
-          <p className="sk-result__advicetitle">{t('common:results.advice')}</p>
-          <ul>
-            {r.advice.map((a) => (
-              <li key={a}>{t(a)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {!View && metrics.length > 0 && (
-        <dl className="sk-metrics">
-          {metrics.map((m) => (
-            <div key={m.key} className="sk-metrics__item">
-              <dt>{m.label}</dt>
-              <dd dir="auto">{m.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div className="sk-result__actions">
-        <Button variant="ghost" size="md" icon={<span className="sk-flip">↻</span>} onClick={() => navigate(`/test/${mod.id}`)}>
-          {t('common:results.redo')}
-        </Button>
-      </div>
-    </article>
+    </VStack>
+  );
+}
+
+function TodoRow({ mod }: { mod: ScreeningModule }) {
+  const t = useT();
+  return (
+    <ListItem
+      label={<Text type="label">{t(`${mod.ns}:${mod.title}`)}</Text>}
+      startContent={<CheckGlyph id={mod.id} />}
+      endContent={<Button label={t('start')} variant="secondary" size="md" onClick={() => navigate(`/test/${mod.id}`)} />}
+    />
   );
 }

@@ -1,11 +1,21 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { ArrowRight, type LucideIcon } from 'lucide-react';
+import type { Status } from '../../../core/types';
 import { useSpeak, useSpeakOnChange } from '../../../core/voice';
 import { useT } from '../../../i18n';
-import { SpeakButton } from '../../../ui';
+import { Button, Progress, Screen, SpeakButton, StatusBadge } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import './shared.css';
 
 /**
- * Small widgets shared by the sensor modules (pulse, breath, colour): voice row, progress ring, live waveform.
+ * Small widgets shared by the sensor modules (pulse, breath, colour): voice row, one-instruction-per-screen pager,
+ * progress ring, live waveform, the result report and the gauge. Class prefix: pulse-.
+ * Flat paper and ink: no orb, glow or gradient here (the orb never appears in a test or while measuring).
  */
 
 /** Reads `text` aloud when it appears/changes and offers a button to repeat it. */
@@ -16,18 +26,226 @@ export function Speak({ text }: { text: string }) {
   return <SpeakButton onSpeak={() => say(text)} label={t('listen')} />;
 }
 
-/** Instruction header: big picture, heading and a read-aloud button. */
-export function Lead({ icon, title, speak }: { icon?: ReactNode; title: ReactNode; speak: string }) {
+/**
+ * Instruction header: a glyph tile (ink on muted paper), the heading and a read-aloud button.
+ * `kicker` is a small line above the heading; `tone="urgent"` makes the tile solid red (IMCI urgent).
+ */
+export function Lead({
+  icon,
+  title,
+  speak,
+  kicker,
+  tone = 'brand',
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  speak: string;
+  kicker?: ReactNode;
+  tone?: 'brand' | 'urgent';
+}) {
+  const heading = (
+    <VStack gap={1} className="pulse-lead__text">
+      {kicker && (
+        <Text type="label" color="secondary" hasTabularNumbers className="pulse-kicker">
+          {kicker}
+        </Text>
+      )}
+      <Heading level={2} textWrap="balance" className="pulse-lead__title">
+        {title}
+      </Heading>
+    </VStack>
+  );
+  // Without a glyph: heading and read-aloud side by side. With one: the tile and the button share a row and the
+  // heading gets the full width (shorter lines read more easily).
+  if (!icon) {
+    return (
+      <HStack gap={3} vAlign="start" className="pulse-lead">
+        {heading}
+        <Speak text={speak} />
+      </HStack>
+    );
+  }
   return (
-    <div className="pulse-lead">
-      {icon && (
-        <span className="pulse-lead__icon" aria-hidden="true">
+    <VStack gap={3} className="pulse-lead">
+      <HStack gap={3} hAlign="between" vAlign="center">
+        <span className={`pulse-tile pulse-tile--${tone}`} aria-hidden="true">
           {icon}
         </span>
-      )}
-      <h2 className="pulse-lead__title">{title}</h2>
-      <Speak text={speak} />
-    </div>
+        <Speak text={speak} />
+      </HStack>
+      {heading}
+    </VStack>
+  );
+}
+
+/**
+ * One instruction per screen: a set-up checklist shown step by step, each with a large line glyph, big text and
+ * read aloud once. "Next" moves on; the last step shows the real action (`doneLabel`). Back steps back, then
+ * leaves through `onExit`. `illustration` (the set-up drawing) stays under every step; `note` shows on the last.
+ */
+export function StepScreen({
+  title,
+  heading,
+  steps,
+  illustration,
+  note,
+  doneLabel,
+  onDone,
+  onExit,
+}: {
+  title: string;
+  heading: string;
+  steps: { icon: LucideIcon; text: string }[];
+  illustration?: ReactNode;
+  note?: ReactNode;
+  doneLabel: string;
+  onDone: () => void;
+  onExit: () => void;
+}) {
+  const t = useT();
+  const [i, setI] = useState(0);
+  const step = steps[Math.min(i, steps.length - 1)];
+  const last = i >= steps.length - 1;
+  const Icon = step.icon;
+  const count = `${i + 1} / ${steps.length}`;
+  return (
+    <Screen
+      title={title}
+      onBack={() => (i > 0 ? setI(i - 1) : onExit())}
+      footer={
+        <Button block onClick={() => (last ? onDone() : setI(i + 1))}>
+          {last ? doneLabel : t('next')}
+        </Button>
+      }
+    >
+      <VStack gap={2}>
+        <HStack gap={3} hAlign="between" vAlign="center">
+          <Text type="label" color="secondary">
+            {heading}
+          </Text>
+          <Text type="label" color="secondary" hasTabularNumbers>
+            <bdi dir="ltr">{count}</bdi>
+          </Text>
+        </HStack>
+        <Progress value={i + 1} max={steps.length} label={`${heading}: ${count}`} />
+      </VStack>
+      <Card padding={5} {...({ className: 'pulse-step' } as object)}>
+        <VStack gap={4}>
+          <HStack gap={3} hAlign="between" vAlign="start">
+            <span className="pulse-glyph" aria-hidden="true">
+              <Icon size={40} strokeWidth={STROKE} />
+            </span>
+            <Speak text={step.text} />
+          </HStack>
+          <div aria-live="polite">
+            <Heading level={2} textWrap="pretty" className="pulse-lead__title pulse-step__text">
+              {step.text}
+            </Heading>
+          </div>
+        </VStack>
+      </Card>
+      {illustration && <div className="pulse-panel pulse-panel--quiet">{illustration}</div>}
+      {last && note}
+    </Screen>
+  );
+}
+
+/** What the check needs (light, helper, camera, minutes): icon + words, like the home rows. */
+export function Needs({ items }: { items: { icon: LucideIcon; label: string }[] }) {
+  return (
+    <ul className="pulse-needs">
+      {items.map(({ icon: Icon, label }) => (
+        <li key={label} className="pulse-needs__item">
+          <Icon size={18} strokeWidth={STROKE} aria-hidden="true" />
+          <Text type="label">{label}</Text>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A large tabular value with its muted unit (about 2.2 : 1). Visual only: the same value is in nearby text. */
+export function Figure({ value, unit }: { value: ReactNode; unit?: ReactNode }) {
+  return (
+    <p className="pulse-figure" aria-hidden="true">
+      <bdi dir="ltr" className="pulse-figure__value">
+        {value}
+      </bdi>
+      {unit && <span className="pulse-figure__unit">{unit}</span>}
+    </p>
+  );
+}
+
+/**
+ * Result report, in reading order: status stamp (the shared StatusBadge), the band sentence, the value with its
+ * unit, details (gauge with printed cut-offs, plate marks) and a small source line. Status is shown once.
+ */
+export function Report({
+  status,
+  figure,
+  summary,
+  source,
+  children,
+}: {
+  status: Status;
+  figure?: ReactNode;
+  summary: ReactNode;
+  source?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <Card padding={5} {...({ className: 'pulse-report' } as object)}>
+      <VStack gap={4}>
+        <HStack>
+          <StatusBadge status={status} />
+        </HStack>
+        <Text type="large" weight="semibold" display="block" textWrap="pretty" className="pulse-report__summary">
+          {summary}
+        </Text>
+        {figure}
+        {children != null && children !== false && <div className="pulse-report__detail">{children}</div>}
+        {source && (
+          <Text type="supporting" color="secondary" hasTabularNumbers display="block">
+            {source}
+          </Text>
+        )}
+      </VStack>
+    </Card>
+  );
+}
+
+/** "What you can do": the advice as a short list with arrow bullets. */
+export function AdviceList({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <VStack gap={3} className="pulse-advice">
+      <Heading level={3}>{title}</Heading>
+      <ul className="pulse-advice__list">
+        {items.map((s) => (
+          <li key={s} className="pulse-advice__item">
+            <ArrowRight className="sk-flip pulse-advice__bullet" size={18} strokeWidth={2} aria-hidden="true" />
+            <Text textWrap="pretty">{s}</Text>
+          </li>
+        ))}
+      </ul>
+    </VStack>
+  );
+}
+
+/** White card for a live sensor reading: a label, the current reading and the real signal (a waveform). */
+export function Monitor({ kicker, headline, children }: { kicker?: ReactNode; headline?: ReactNode; children?: ReactNode }) {
+  return (
+    <Card padding={4} {...({ className: 'pulse-monitor' } as object)}>
+      <VStack gap={2}>
+        {kicker && (
+          <Text type="supporting" color="secondary">
+            {kicker}
+          </Text>
+        )}
+        {headline}
+        {children}
+      </VStack>
+    </Card>
   );
 }
 
@@ -214,16 +432,21 @@ export function Gauge({
   return (
     <div className="pulse-gauge" role="img" aria-label={ariaLabel}>
       <div className="pulse-gauge__track">
-        {zones.map((z) => (
+        {zones.map((z) => {
+          // keep the zone's word clear of the marker: push it to the roomier side when the value is in this zone
+          const at = value >= z.from && value <= z.to ? (value - z.from) / (z.to - z.from || 1) : -1;
+          const side = at < 0.2 || at > 0.8 ? 'center' : at < 0.5 ? 'end' : 'start';
+          return (
           <div
             key={`${z.from}-${z.to}`}
-            className={`pulse-gauge__zone pulse-gauge__zone--${z.tone}`}
+            className={`pulse-gauge__zone pulse-gauge__zone--${z.tone} pulse-gauge__zone--label-${side}`}
             style={{ insetInlineStart: pct(z.from), width: `calc(${pct(z.to)} - ${pct(z.from)})` }}
           >
             {/* too narrow to fit a word: the zone keeps its colour, tick numbers and the aria-label carry the meaning */}
             {(z.to - z.from) / (max - min) >= 0.12 && <span className="pulse-gauge__zonelabel">{z.label}</span>}
           </div>
-        ))}
+          );
+        })}
         <div className="pulse-gauge__marker" style={{ insetInlineStart: pct(value) }}>
           <span className="pulse-gauge__value">{valueLabel}</span>
         </div>

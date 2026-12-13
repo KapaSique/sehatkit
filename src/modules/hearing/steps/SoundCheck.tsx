@@ -1,14 +1,19 @@
+import { Heading } from '@astryxdesign/core/Heading';
+import { Headphones, Play, ThumbsUp, Volume2, VolumeX } from 'lucide-react';
 import { useState } from 'react';
 import { stopSpeaking } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Progress, Screen } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import type { ToneEngine } from '../audio/engine';
+import { AnswerLabel, EarSymbol, StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import { REFERENCE_LEVEL_HL, type Ear } from '../logic/constants';
 import { evaluateEarCheck, makeEarCheckSequence, type EarAnswer, type EarCheckVerdict } from '../logic/earcheck';
 import type { Rng } from '../logic/rng';
 
 const REF_FREQ = 1000;
+const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 /**
  * Two checks before testing:
@@ -64,7 +69,8 @@ export function SoundCheck({
   if (audioFailed) {
     return (
       <Screen title={t('check.title')} onBack={onBack}>
-        <Callout tone="inconclusive" icon="🔇">
+        <StepGlyph icon={VolumeX} />
+        <Callout tone="inconclusive" icon={<VolumeX {...glyph} />}>
           {t('check.noAudio')}
         </Callout>
         <Button block variant="secondary" onClick={onBack}>
@@ -78,10 +84,11 @@ export function SoundCheck({
     const msg = refAnswer === 'loud' ? t('check.tooLoud') : refAnswer === 'none' ? t('check.cantHear') : null;
     return (
       <Screen title={t('check.title')} onBack={onBack}>
+        <StepGlyph icon={Headphones} />
         <Say text={msg ?? t('check.lead')} tone={msg ? 'monitor' : undefined} />
         <Button
           block
-          icon="▶"
+          icon={<Play {...glyph} />}
           variant={refPlayed ? 'secondary' : 'primary'}
           onClick={() => {
             play('both');
@@ -93,13 +100,15 @@ export function SoundCheck({
         </Button>
         {refPlayed && (
           <>
-            <h2 className="hearing-h2">{t('check.how')}</h2>
+            <Heading level={2} className="hearing-subhead">
+              {t('check.how')}
+            </Heading>
             <ChoiceGrid
               columns={3}
               options={[
-                { value: 'good', label: <span className="hearing-choice">👍<small>{t('check.good')}</small></span>, ariaLabel: t('check.good') },
-                { value: 'loud', label: <span className="hearing-choice">🔊<small>{t('check.loud')}</small></span>, ariaLabel: t('check.loud') },
-                { value: 'none', label: <span className="hearing-choice">🔇<small>{t('check.none')}</small></span>, ariaLabel: t('check.none') },
+                { value: 'good', label: <AnswerLabel icon={ThumbsUp} text={t('check.good')} />, ariaLabel: t('check.good') },
+                { value: 'loud', label: <AnswerLabel icon={Volume2} text={t('check.loud')} />, ariaLabel: t('check.loud') },
+                { value: 'none', label: <AnswerLabel icon={VolumeX} text={t('check.none')} />, ariaLabel: t('check.none') },
               ]}
               onChoose={(v) => {
                 if (v === 'good') return setPhase('ears');
@@ -121,7 +130,7 @@ export function SoundCheck({
 
   // ---- Left / right check ----
   const i = answers.length;
-  const earButtons: { value: EarAnswer; label: string; side?: string }[] = [
+  const earButtons: { value: EarAnswer; label: string; side?: Ear }[] = [
     { value: 'L', label: t('ears.left'), side: 'L' },
     { value: 'R', label: t('ears.right'), side: 'R' },
     { value: 'both', label: t('ears.both') },
@@ -152,9 +161,6 @@ export function SoundCheck({
           ) : undefined
         }
       >
-        <div className="hearing-qicon" aria-hidden="true">
-          {ok ? '✅' : '⚠️'}
-        </div>
         <Say text={t(msgKey[verdict])} tone={ok ? 'pass' : 'monitor'} />
         {verdict === 'reversed' && (
           <>
@@ -198,7 +204,7 @@ export function SoundCheck({
       <Say text={earPlayed ? t('ears.q') : t('ears.lead')} />
       <Button
         block
-        icon="▶"
+        icon={<Play {...glyph} />}
         variant={earPlayed ? 'secondary' : 'primary'}
         onClick={() => {
           play(seq[i]);
@@ -220,12 +226,22 @@ export function SoundCheck({
                 setEarPlayed(false);
               }}
             >
-              {b.side && (
-                <span className="hearing-earbtn__side" aria-hidden="true">
-                  {b.side === 'L' ? '◀ L' : 'R ▶'}
-                </span>
-              )}
-              <span>{b.label}</span>
+              <span className="hearing-earbtn__side" aria-hidden="true">
+                {b.side ? (
+                  <>
+                    <EarSymbol ear={b.side} size={22} />
+                    <span className="hearing-earbtn__letter">{b.side}</span>
+                  </>
+                ) : b.value === 'both' ? (
+                  <>
+                    <EarSymbol ear="L" size={18} />
+                    <EarSymbol ear="R" size={18} />
+                  </>
+                ) : (
+                  <VolumeX {...glyph} />
+                )}
+              </span>
+              <span className="hearing-earbtn__label">{b.label}</span>
             </button>
           ))}
         </div>
@@ -233,3 +249,4 @@ export function SoundCheck({
     </Screen>
   );
 }
+

@@ -1,7 +1,11 @@
+import { Check, Minus, X } from 'lucide-react';
 import { useT } from '../../../i18n';
 import { QUICK_FREQS, type Ear } from '../logic/constants';
+import { EarSymbol } from './marks';
 
-/** Quick-screen result: per ear × frequency, heard (✓) or missed (✗) — symbol + word, never colour alone. */
+const mark = { size: 18, strokeWidth: 2.25, 'aria-hidden': true } as const;
+
+/** Quick-screen result: per ear × frequency, heard (check) or missed (cross) — glyph + word, never colour alone. */
 export function QuickGrid({ R, L, compact }: { R: Record<number, boolean>; L: Record<number, boolean>; compact?: boolean }) {
   const t = useT('hearing');
   const rows: { ear: Ear; data: Record<number, boolean> }[] = [
@@ -25,10 +29,10 @@ export function QuickGrid({ R, L, compact }: { R: Record<number, boolean>; L: Re
         {rows.map(({ ear, data }) => (
           <tr key={ear}>
             <th scope="row">
-              <span className={`hearing-earmark hearing-earmark--${ear}`} aria-hidden="true">
-                {ear === 'R' ? 'O' : 'X'}
-              </span>{' '}
-              {t(`test.ear.${ear}`)}
+              <span className="hearing-grid__ear">
+                <EarSymbol ear={ear} size={14} />
+                {t(`test.ear.${ear}`)}
+              </span>
             </th>
             {QUICK_FREQS.map((f) => {
               const v = data[f];
@@ -36,8 +40,10 @@ export function QuickGrid({ R, L, compact }: { R: Record<number, boolean>; L: Re
               const word = v === undefined ? '—' : t(v ? 'result.heard' : 'result.missed');
               return (
                 <td key={f} className={cls}>
-                  <span aria-hidden="true">{v === undefined ? '—' : v ? '✓' : '✗'}</span>
-                  <span className={compact ? 'sr-only' : 'hearing-grid__word'}>{word}</span>
+                  <span className="hearing-grid__cell">
+                    {v === undefined ? <Minus {...mark} /> : v ? <Check {...mark} /> : <X {...mark} />}
+                    <span className={compact ? 'sr-only' : 'hearing-grid__word'}>{word}</span>
+                  </span>
                 </td>
               );
             })}

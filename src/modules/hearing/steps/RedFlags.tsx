@@ -1,10 +1,14 @@
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { BellRing, Check, Orbit, Thermometer, X, Zap, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '../../../i18n';
 import { ChoiceGrid, Progress, Screen } from '../../../ui';
+import { AnswerLabel, StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import { RED_FLAGS, type RedFlagAnswers, type RedFlagId } from '../logic/redflags';
 
-const ICON: Record<RedFlagId, string> = { sudden: '⚡', pain: '🤕', tinnitus: '🔔', dizzy: '💫' };
+const ICON: Record<RedFlagId, LucideIcon> = { sudden: Zap, pain: Thermometer, tinnitus: BellRing, dizzy: Orbit };
 
 /** Short yes/no questions asked before any tones. One question per screen, read aloud. */
 export function RedFlags({
@@ -31,17 +35,17 @@ export function RedFlags({
   return (
     <Screen title={t('flags.title')} onBack={() => (i > 0 ? setI(i - 1) : onBack())}>
       <Progress value={i} max={RED_FLAGS.length} label={t('flags.count', { n: i + 1, total: RED_FLAGS.length })} />
-      <p className="hearing-small" aria-live="polite">
-        {t('flags.count', { n: i + 1, total: RED_FLAGS.length })}
-      </p>
-      <div className="hearing-qicon" aria-hidden="true">
-        {ICON[q.id]}
-      </div>
-      <Say text={t(`flags.q.${q.id}`)} />
+      <HStack gap={3} vAlign="center" hAlign="between" className="hearing-qhead">
+        <Text as="p" type="supporting" color="secondary" hasTabularNumbers {...({ 'aria-live': 'polite' } as object)}>
+          {t('flags.count', { n: i + 1, total: RED_FLAGS.length })}
+        </Text>
+        <StepGlyph icon={ICON[q.id]} />
+      </HStack>
+      <Say text={t(`flags.q.${q.id}`)} lead />
       <ChoiceGrid
         options={[
-          { value: 'yes', label: t('common:yes') },
-          { value: 'no', label: t('common:no') },
+          { value: 'yes', label: <AnswerLabel icon={Check} text={t('common:yes')} />, ariaLabel: t('common:yes') },
+          { value: 'no', label: <AnswerLabel icon={X} text={t('common:no')} />, ariaLabel: t('common:no') },
         ]}
         onChoose={choose}
       />

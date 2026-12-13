@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../../i18n';
 import { Button } from '../../../ui';
-import { Ring, Wave, buzz, useWakeLock } from '../../pulse/components/shared';
+import { Monitor, Ring, Wave, buzz, useWakeLock } from '../../pulse/components/shared';
 import { breathWaveform, estimateBreathRate, type BreathEstimate, type MotionSample } from '../logic/accel';
 import { COUNT_MS } from '../logic/taps';
 
@@ -117,7 +117,9 @@ export function AutoCounter({
       <p className="breath-counter__time" role="status">
         {recording ? t('auto.rec', { s: recLeft }) : t('auto.settle', { s: settleLeft })}
       </p>
-      <Wave getData={getData} height={100} label={t('auto.wave')} />
+      <Monitor kicker={t('auto.wave')}>
+        <Wave getData={getData} height={100} label={t('auto.wave')} />
+      </Monitor>
       <Button variant="ghost" block onClick={onCancel}>
         {t('common:cancel')}
       </Button>

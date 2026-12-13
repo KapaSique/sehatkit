@@ -8,14 +8,19 @@ function lowPower(): boolean {
   return (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 1 || nav.connection?.saveData === true;
 }
 
+/** Reduced motion gets the CSS orb, which then holds still. */
+function prefersStill(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
- * The SehatKit orb: a living, breathing mark for "the app is here and listening".
- * `active` wakes it up (brighter, faster) while the app measures or speaks. Purely decorative: hidden from
- * assistive tech, never carries information on its own.
+ * The SehatKit orb. It means one thing: "SehatKit is speaking". There is no microphone and no model, so it never
+ * shows listening or thinking. `active` = an instruction is being read aloud (brighter, faster). Purely
+ * decorative: hidden from assistive tech, and never shown on tests, results, forms or in high contrast.
  */
 export function Orb({
   active = false,
-  background = '#0e1a18',
+  background = '#0b3b36',
   className = '',
 }: {
   active?: boolean;
@@ -23,7 +28,7 @@ export function Orb({
   background?: string;
   className?: string;
 }) {
-  const [failed, setFailed] = useState(() => typeof window === 'undefined' || lowPower());
+  const [failed, setFailed] = useState(() => typeof window === 'undefined' || lowPower() || prefersStill());
   const fallback = <span className={`sk-orb sk-orb--css ${active ? 'is-active' : ''} ${className}`} aria-hidden="true" />;
   if (failed) return fallback;
   const dense = (navigator.hardwareConcurrency ?? 8) <= 4;
@@ -33,8 +38,8 @@ export function Orb({
         className={`${active ? 'is-active' : ''} ${className}`}
         backgroundColor={background}
         forceHoverState={active}
-        speed={active ? 1.7 : 0.8}
-        glow={active ? 1.6 : 1.15}
+        speed={active ? 1.5 : 0.7}
+        glow={active ? 1.5 : 1.1}
         hoverIntensity={0.8}
         dpr={dense ? 1 : undefined}
         onFail={() => setFailed(true)}

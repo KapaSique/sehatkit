@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Lightbulb } from 'lucide-react';
 import { useT } from '../../../i18n';
 import { Button, Callout } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import { fingerCheck, frameStats, type FingerState, type FrameStats } from '../logic/finger';
 import { PPG_FS, analysePpg, ppgWaveform, type PpgSample } from '../logic/ppg';
-import { Lead, Ring, Wave, buzz, useWakeLock } from './shared';
+import { Lead, Monitor, Ring, Wave, buzz, useWakeLock } from './shared';
 
 export type CamError = 'denied' | 'none' | 'other';
 export interface Recording {
@@ -373,7 +375,8 @@ export function PulseMeasure({
 
   return (
     <div className="pulse-measure">
-      <Lead icon="☝️" title={headline} speak={headline} />
+      {/* no picture here: the live instruction gets the room (and the timer ring stays above the fold) */}
+      <Lead title={headline} speak={headline} />
       <Ring value={tick / (MEASURE_MS / 250)} size={248} tone={measuring && finger !== 'ok' ? 'urgent' : 'brand'}>
         <div className={`pulse-measure__inner${measuring ? ' pulse-measure__inner--on' : ''}`}>
           <video
@@ -386,7 +389,7 @@ export function PulseMeasure({
           />
           {measuring && (
             <p className="pulse-measure__time" aria-hidden="true">
-              <span className="pulse-heart">❤️</span> {left}
+              <span className="pulse-measure__secs">{left}</span>
               <small>s</small>
             </p>
           )}
@@ -397,12 +400,22 @@ export function PulseMeasure({
         {srLeft}
       </p>
       {measuring && (
-        <p className="pulse-estimate" aria-live="polite">
-          {estimate != null ? t('measure.estimate', { bpm: estimate }) : t('measure.reading')}
-        </p>
+        <Monitor
+          kicker={t('measure.wave')}
+          headline={
+            <p className="pulse-estimate" aria-live="polite">
+              {estimate != null ? t('measure.estimate', { bpm: estimate }) : t('measure.reading')}
+            </p>
+          }
+        >
+          <Wave getData={getWave} height={80} label={t('measure.wave')} />
+        </Monitor>
       )}
-      {measuring && <Wave getData={getWave} height={80} label={t('measure.wave')} />}
-      {torch === false && <Callout tone="monitor">{t('measure.noTorch')}</Callout>}
+      {torch === false && (
+        <Callout tone="monitor" icon={<Lightbulb size={20} strokeWidth={STROKE} aria-hidden="true" />}>
+          {t('measure.noTorch')}
+        </Callout>
+      )}
       <div className="pulse-actions">
         {restarts >= MAX_RESTARTS && (
           <>
