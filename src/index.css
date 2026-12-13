@@ -1,34 +1,39 @@
-/* SehatKit design tokens + shared component styles (sk-*). Mobile-first, works down to 320px. */
+/* Layer order is declared in src/ui/layers.css: reset, legacy, astryx-base, astryx-theme, app. */
+@layer legacy {
+/* SehatKit legacy tokens (sk-*), now a bridge onto the Astryx theme (src/themes/sehat). The :root values are only
+   a fallback for the instant before React mounts; inside <Theme> every --x below reads an Astryx token, so the
+   test modules follow the theme, high contrast and large text without knowing about Astryx. */
 :root {
-  --bg: #fbf7f0;
+  --bg: #f3efe6;
   --surface: #ffffff;
-  --surface-2: #f3ede2;
-  --ink: #16201f;
-  --ink-2: #4a5553;
-  --ink-3: #6f7a78;
-  --line: #e4dbcc;
-  --brand: #0e6b66;
-  --brand-2: #0a524e;
+  --surface-2: #ece6da;
+  --ink: #121a18;
+  --ink-2: #4d5856;
+  --ink-3: #6b7572;
+  --line: #e2dacb;
+  --brand: #0b5d56;
+  --brand-2: #08463f;
   --brand-ink: #ffffff;
-  --brand-soft: #dcefec;
+  --brand-soft: #d8eae5;
   --accent: #e8952e;
-  --accent-soft: #fdf0dc;
+  --accent-soft: #fbead2;
   --pass: #1e7b45;
-  --pass-soft: #e3f4e9;
-  --monitor: #8a5d00;
-  --monitor-soft: #fff4d4;
-  --refer: #b93c0b;
-  --refer-soft: #ffe9dc;
+  --pass-soft: #e2f0e6;
+  --monitor: #8a5600;
+  --monitor-soft: #fbead2;
+  --refer: #b5470f;
+  --refer-soft: #fde3d2;
   --urgent: #b42318;
-  --urgent-soft: #fee4e2;
+  --urgent-soft: #fbe2de;
   --inconclusive: #55606e;
-  --inconclusive-soft: #eceff3;
+  --inconclusive-soft: #ece6da;
   --radius: 20px;
-  --radius-sm: 14px;
-  --shadow: 0 1px 2px rgb(22 32 31 / 6%), 0 10px 30px rgb(22 32 31 / 7%);
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgb(52 38 12 / 6%), 0 12px 32px rgb(52 38 12 / 7%);
   --focus: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent);
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', 'Noto Nastaliq Urdu',
-    'Noto Sans Devanagari', sans-serif;
+  --font: Figtree, 'Noto Sans', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', 'Noto Sans Devanagari', system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font);
   --maxw: 600px;
   font-family: var(--font);
   font-size: 17px;
@@ -39,11 +44,40 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+[data-astryx-theme] {
+  --bg: var(--color-background-body);
+  --surface: var(--color-background-card);
+  --surface-2: var(--color-background-muted);
+  --ink: var(--color-text-primary);
+  --ink-2: var(--color-text-secondary);
+  --ink-3: var(--color-icon-secondary);
+  --line: var(--color-border);
+  --brand: var(--color-accent);
+  --brand-ink: var(--color-on-accent);
+  --brand-soft: var(--color-accent-muted);
+  --accent: var(--color-warning);
+  --accent-soft: var(--color-warning-muted);
+  --pass: var(--color-text-success);
+  --pass-soft: var(--color-success-muted);
+  --monitor: var(--color-text-warning);
+  --monitor-soft: var(--color-warning-muted);
+  --urgent: var(--color-text-error);
+  --urgent-soft: var(--color-error-muted);
+  --inconclusive: var(--color-text-secondary);
+  --inconclusive-soft: var(--color-background-muted);
+  --radius: var(--radius-container);
+  --radius-sm: var(--radius-element);
+  --shadow: 0 1px 2px var(--color-shadow), 0 12px 32px var(--color-shadow);
+  --font: var(--font-family-body);
+  --font-display: var(--font-family-heading);
+}
+
 :root[data-textsize='large'] {
   font-size: 21px;
 }
 
-:root[data-contrast='high'] {
+:root[data-contrast='high'],
+:root[data-contrast='high'] [data-astryx-theme] {
   --bg: #000;
   --surface: #000;
   --surface-2: #111;
@@ -179,75 +213,6 @@ button {
   background: linear-gradient(to top, var(--bg) 75%, transparent);
 }
 
-/* ---------- Buttons ---------- */
-.sk-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-  text-align: center;
-}
-
-.sk-btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.sk-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.sk-btn--md {
-  min-height: 44px;
-  padding: 8px 18px;
-  font-size: 0.95rem;
-}
-
-.sk-btn--lg {
-  min-height: 56px;
-  padding: 12px 24px;
-  font-size: 1.05rem;
-}
-
-.sk-btn--block {
-  width: 100%;
-}
-
-.sk-btn--primary {
-  background: var(--brand);
-  color: var(--brand-ink);
-}
-
-.sk-btn--primary:hover:not(:disabled) {
-  background: var(--brand-2);
-}
-
-.sk-btn--secondary {
-  background: var(--surface);
-  color: var(--brand);
-  border-color: var(--brand);
-}
-
-.sk-btn--ghost {
-  background: transparent;
-  color: var(--ink-2);
-}
-
-.sk-btn--danger {
-  background: var(--urgent);
-  color: #fff;
-}
-
-.sk-btn__icon {
-  font-size: 1.2em;
-  line-height: 1;
-}
-
 .sk-iconbtn {
   display: inline-grid;
   place-items: center;
@@ -258,60 +223,6 @@ button {
   background: var(--surface);
   cursor: pointer;
   font-size: 1.1rem;
-}
-
-/* ---------- Cards ---------- */
-.sk-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 18px;
-  box-shadow: var(--shadow);
-}
-
-.sk-card--brand {
-  background: var(--brand-soft);
-  border-color: transparent;
-}
-
-.sk-card--pass {
-  background: var(--pass-soft);
-  border-color: transparent;
-}
-
-.sk-card--monitor {
-  background: var(--monitor-soft);
-  border-color: transparent;
-}
-
-.sk-card--refer {
-  background: var(--refer-soft);
-  border-color: transparent;
-}
-
-.sk-card--urgent {
-  background: var(--urgent-soft);
-  border-color: transparent;
-}
-
-.sk-card--inconclusive {
-  background: var(--inconclusive-soft);
-  border-color: transparent;
-}
-
-/* ---------- Progress ---------- */
-.sk-progress {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.sk-progress__bar {
-  height: 100%;
-  background: var(--brand);
-  border-radius: inherit;
-  transition: width 0.3s ease;
 }
 
 /* ---------- Choices ---------- */
@@ -345,78 +256,6 @@ button {
 
 .sk-choice:disabled {
   opacity: 0.5;
-}
-
-/* ---------- Callouts & badges ---------- */
-.sk-callout {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--brand-soft);
-  color: var(--ink);
-}
-
-.sk-callout--pass {
-  background: var(--pass-soft);
-}
-
-.sk-callout--monitor {
-  background: var(--monitor-soft);
-}
-
-.sk-callout--refer {
-  background: var(--refer-soft);
-}
-
-.sk-callout--urgent {
-  background: var(--urgent-soft);
-}
-
-.sk-callout--inconclusive {
-  background: var(--inconclusive-soft);
-}
-
-.sk-callout__icon {
-  font-size: 1.3rem;
-  line-height: 1.2;
-}
-
-.sk-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.sk-badge--pass {
-  background: var(--pass-soft);
-  color: var(--pass);
-}
-
-.sk-badge--monitor {
-  background: var(--monitor-soft);
-  color: var(--monitor);
-}
-
-.sk-badge--refer {
-  background: var(--refer-soft);
-  color: var(--refer);
-}
-
-.sk-badge--urgent {
-  background: var(--urgent-soft);
-  color: var(--urgent);
-}
-
-.sk-badge--inconclusive {
-  background: var(--inconclusive-soft);
-  color: var(--inconclusive);
 }
 
 /* ---------- Steps ---------- */
@@ -463,7 +302,6 @@ button {
    shown as glyph + words. Every colour comes from a variable so high-contrast mode works everywhere.
    ===================================================================================================== */
 :root {
-  --font-display: ui-rounded, 'SF Pro Rounded', var(--font);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --radius-lg: 28px;
 }
@@ -1462,327 +1300,6 @@ main[tabindex='-1']:focus {
   color: var(--ink-3);
 }
 
-/* ---------- home ---------- */
-.sk-home {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 10px;
-}
-.sk-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 22px 20px 52px;
-  border-radius: var(--radius-lg);
-  background: var(--brand);
-  color: var(--brand-ink);
-  box-shadow: var(--shadow);
-}
-.sk-hero__art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-}
-.sk-hero__ecg {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 6px;
-  z-index: -1;
-  width: 100%;
-  height: 40px;
-}
-[dir='rtl'] .sk-hero__art,
-[dir='rtl'] .sk-hero__ecg {
-  transform: scaleX(-1);
-}
-.sk-hero__art circle {
-  fill: none;
-  stroke: var(--brand-ink);
-  stroke-opacity: 0.13;
-  stroke-width: 1.5;
-}
-.sk-hero__pulse {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 520;
-  stroke-dashoffset: 520;
-  opacity: 0.95;
-  animation: sk-draw 1.8s var(--ease) 0.25s forwards;
-}
-.sk-hero__kicker {
-  margin: 0 0 4px;
-  font-weight: 650;
-  opacity: 0.88;
-}
-.sk-hero__title {
-  margin: 0 0 8px;
-  max-width: 17ch;
-  font-family: var(--font-display);
-  font-size: 1.72rem;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-.sk-hero__sub {
-  margin: 0;
-  max-width: 26ch;
-  opacity: 0.92;
-}
-.sk-chwbar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--radius);
-  background: var(--brand-soft);
-}
-.sk-chwbar__tag {
-  font-weight: 750;
-  font-size: 0.9rem;
-  color: var(--brand);
-}
-.sk-chwbar__actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.sk-chwbar__actions .sk-btn,
-.sk-btnrow > .sk-btn {
-  padding-inline: 10px;
-  gap: 6px;
-}
-.sk-person {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 72px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  text-align: start;
-  cursor: pointer;
-  box-shadow: var(--shadow);
-}
-.sk-person:hover {
-  border-color: var(--brand);
-}
-.sk-person__avatar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-.sk-person__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.sk-person__label {
-  font-size: 0.8rem;
-  font-weight: 650;
-  color: var(--ink-3);
-}
-.sk-person__value {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-.sk-person__edit {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-.sk-tests {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.sk-tests__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.sk-tests__count {
-  font-size: 0.88rem;
-  font-weight: 650;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.sk-tiles {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-.sk-tiles > li {
-  animation: sk-rise 0.45s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 50ms);
-}
-@media (min-width: 560px) {
-  .sk-tiles {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.sk-tile {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  width: 100%;
-  height: 100%;
-  min-height: 96px;
-  padding: 16px 12px 16px 16px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  text-align: start;
-  cursor: pointer;
-  box-shadow: var(--shadow);
-  transition: transform 0.15s var(--ease), border-color 0.15s ease;
-}
-.sk-tile:hover {
-  border-color: var(--brand);
-  transform: translateY(-1px);
-}
-.sk-tile:active {
-  transform: scale(0.985);
-}
-.sk-tile__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: var(--brand-soft);
-  font-size: 1.85rem;
-  line-height: 1;
-}
-.sk-tile.is-done .sk-tile__icon {
-  background: var(--surface-2);
-}
-.sk-tile__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.sk-tile__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
-}
-.sk-tile__title {
-  font-weight: 750;
-  font-size: 1.06rem;
-  line-height: 1.25;
-}
-.sk-tile__blurb {
-  color: var(--ink-2);
-  font-size: 0.92rem;
-  line-height: 1.4;
-}
-.sk-tile__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-.sk-tile__go {
-  align-self: center;
-  color: var(--ink-3);
-}
-.sk-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-size: 0.76rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sk-chip--time {
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-.sk-sticky {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, transparent);
-}
-.sk-install {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius);
-  border: 1.5px dashed var(--brand);
-  background: var(--surface);
-}
-.sk-install p {
-  margin: 0;
-}
-.sk-install__title {
-  font-weight: 750;
-}
-.sk-links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.sk-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: none;
-}
-.sk-link > span {
-  flex: 1;
-}
-.sk-link > .sk-icon:first-child {
-  color: var(--brand);
-}
-.sk-link:hover {
-  border-color: var(--brand);
-}
-
 /* ---------- results ---------- */
 .sk-personline {
   display: flex;
@@ -2669,4 +2186,6 @@ main[tabindex='-1']:focus {
   .sk-rcard__qr {
     width: 52mm;
   }
+}
+
 }

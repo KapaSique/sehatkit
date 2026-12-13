@@ -16,7 +16,12 @@ import { NotFound } from './screens/NotFound';
 import { ReferralCard } from './screens/referral/ReferralCard';
 import { ReferralViewer } from './screens/referral/ReferralViewer';
 import { Register } from './screens/chw/Register';
-import { Icon, LanguageList, LogoMark, Sheet, Toaster } from './screens/parts';
+import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Text } from '@astryxdesign/core/Text';
+import { CloudCheck, Globe, Settings as SettingsIcon } from 'lucide-react';
+import { LanguageList, LogoMark, Sheet, Toaster } from './screens/parts';
+import { STROKE } from './ui/icons';
 import { usePwa } from './screens/pwa';
 import { toast } from './screens/toast';
 
@@ -96,14 +101,13 @@ export default function App() {
         {t('skip.main')}
       </a>
       {!bare && <Header />}
-      <main id="main" tabIndex={-1} className={`sk-main ${bare ? 'sk-main--bare' : ''}`} key={key}>
+      <main id="main" tabIndex={-1} className={`sk-main ${bare ? 'sk-main--bare' : ''} ${page === '' && !gated ? 'sk-main--wide' : ''}`} key={key}>
         {view}
       </main>
       <footer className="sk-foot">
-        <p>
-          <span aria-hidden="true">ⓘ </span>
+        <Text type="supporting" color="secondary" display="block" justify="center" textWrap="pretty">
           {t('disclaimer')}
-        </p>
+        </Text>
       </footer>
       <Toaster />
     </>
@@ -156,28 +160,28 @@ function Header() {
             navigate('/');
           }}
         >
-          <LogoMark size={38} />
+          <LogoMark size={34} />
           <span className="sk-brand__text">
             <span className="sk-brand__name">
               Sehat<span className="sk-brand__kit">Kit</span>
             </span>
             {(pwa.offlineReady || !pwa.online) && (
               <span className="sk-brand__offline" title={pwa.online ? t('offline.ready') : t('offline.now')}>
-                <Icon name="offline" size={14} />
+                <CloudCheck size={13} strokeWidth={2} aria-hidden="true" />
                 <span className="sk-brand__offtext">{pwa.online ? t('offline.ready') : t('offline.now')}</span>
               </span>
             )}
           </span>
         </a>
         <div className="sk-header__actions">
-          <button
-            type="button"
-            className="sk-pillbtn"
+          <Button
+            label={`${t('lang.change')}: ${current.native}`}
+            variant="secondary"
+            size="md"
             aria-haspopup="dialog"
-            aria-label={`${t('lang.change')}: ${current.native}`}
+            icon={<Globe size={18} strokeWidth={STROKE} aria-hidden="true" />}
             onClick={() => setLangOpen(true)}
           >
-            <Icon name="globe" size={20} />
             {/* full native name on wider screens, short one on narrow phones (CSS picks) */}
             <span lang={current.code} className="sk-pillbtn__long" aria-hidden="true">
               {current.native}
@@ -185,10 +189,14 @@ function Header() {
             <span lang={current.code} className="sk-pillbtn__short" aria-hidden="true">
               {current.short}
             </span>
-          </button>
-          <button type="button" className="sk-iconbtn" aria-label={t('settings.title')} onClick={() => navigate('/settings')}>
-            <Icon name="gear" size={22} />
-          </button>
+          </Button>
+          <IconButton
+            label={t('settings.title')}
+            variant="secondary"
+            size="md"
+            icon={<SettingsIcon size={18} strokeWidth={STROKE} aria-hidden="true" />}
+            onClick={() => navigate('/settings')}
+          />
         </div>
       </div>
       <Sheet open={langOpen} onClose={() => setLangOpen(false)} title={t('lang.title')}>

@@ -1,35 +1,79 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Button as AxButton } from '@astryxdesign/core/Button';
+import { Card as AxCard } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Token } from '@astryxdesign/core/Token';
+import { ArrowLeft, Volume2 } from 'lucide-react';
 import { navigate } from '../core/router';
 import type { Status } from '../core/types';
 import { useT } from '../i18n';
+import { STATUS_COLOR, STATUS_ICON, STROKE } from './icons';
+import { textOf } from './text';
 
 /**
- * Shared UI primitives. Styling lives in src/index.css (classes prefixed `sk-`).
- * Rule for contributors: you may ADD props/components here, never change existing prop meanings.
+ * Shared UI primitives, built on Astryx (src/themes/sehat is the theme). Every test module uses these, so a change
+ * here restyles the whole app. Rule for contributors: you may ADD props/components here, never change existing prop
+ * meanings.
  */
 
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type BtnProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'md' | 'lg';
   block?: boolean;
   icon?: ReactNode;
+  type?: 'button' | 'submit' | 'reset';
 };
 
-export function Button({ variant = 'primary', size = 'lg', block, icon, className = '', children, ...rest }: BtnProps) {
+const VARIANT = { primary: 'primary', secondary: 'secondary', ghost: 'ghost', danger: 'destructive' } as const;
+
+export function Button({
+  variant = 'primary',
+  size = 'lg',
+  block,
+  icon,
+  className = '',
+  children,
+  disabled,
+  type = 'button',
+  ...rest
+}: BtnProps) {
+  const label = rest['aria-label'] ?? textOf(children);
   return (
-    <button
-      type="button"
-      className={`sk-btn sk-btn--${variant} sk-btn--${size} ${block ? 'sk-btn--block' : ''} ${className}`}
-      {...rest}
+    <AxButton
+      {...(rest as object)}
+      label={label}
+      variant={VARIANT[variant]}
+      size={size}
+      type={type}
+      isDisabled={disabled}
+      icon={icon}
+      width={block ? '100%' : undefined}
+      className={`sk-btn ${block ? 'sk-btn--block' : ''} ${className}`}
     >
-      {icon && <span className="sk-btn__icon" aria-hidden="true">{icon}</span>}
-      <span>{children}</span>
-    </button>
+      {typeof children === 'string' ? undefined : children}
+    </AxButton>
   );
 }
 
+const CARD_VARIANT = {
+  pass: 'green',
+  monitor: 'orange',
+  refer: 'orange',
+  urgent: 'red',
+  inconclusive: 'gray',
+  brand: 'muted',
+} as const;
+
 export function Card({ children, className = '', tone }: { children: ReactNode; className?: string; tone?: Status | 'brand' }) {
-  return <div className={`sk-card ${tone ? `sk-card--${tone}` : ''} ${className}`}>{children}</div>;
+  return (
+    <AxCard {...({ className: `sk-card ${tone ? `sk-card--${tone}` : ''} ${className}` } as object)} variant={tone ? CARD_VARIANT[tone] : 'default'}>
+      {children}
+    </AxCard>
+  );
 }
 
 /** Full page layout: title row with back button, scrollable content, optional sticky footer actions. */
@@ -50,19 +94,22 @@ export function Screen({
   return (
     <section className="sk-screen">
       {(title || back || onBack) && (
-        <div className="sk-screen__head">
+        <header className="sk-screen__head">
           {(back || onBack) && (
-            <button
-              type="button"
-              className="sk-iconbtn"
-              aria-label={t('back')}
+            <IconButton
+              label={t('back')}
+              variant="secondary"
+              size="lg"
+              icon={<ArrowLeft className="sk-flip" size={20} strokeWidth={STROKE} aria-hidden="true" />}
               onClick={() => (onBack ? onBack() : navigate(back!))}
-            >
-              <span className="sk-flip" aria-hidden="true">←</span>
-            </button>
+            />
           )}
-          {title && <h1 className="sk-screen__title">{title}</h1>}
-        </div>
+          {title && (
+            <Heading level={1} className="sk-screen__title" textWrap="balance">
+              {title}
+            </Heading>
+          )}
+        </header>
       )}
       <div className="sk-screen__body">{children}</div>
       {footer && <div className="sk-screen__footer">{footer}</div>}
@@ -72,12 +119,8 @@ export function Screen({
 
 /** Progress through a multi-step test. */
 export function Progress({ value, max, label }: { value: number; max: number; label?: string }) {
-  const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));
-  return (
-    <div className="sk-progress" role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label}>
-      <div className="sk-progress__bar" style={{ width: `${pct}%` }} />
-    </div>
-  );
+  const v = Math.max(0, Math.min(max, value));
+  return <ProgressBar className="sk-progress" label={label ?? `${v} / ${max}`} isLabelHidden value={v} max={Math.max(1, max)} {...({} as object)} />;
 }
 
 /** Large tappable answer grid (e.g. 4 directions, yes/no, numbers). */
@@ -115,23 +158,43 @@ export function ChoiceGrid({
   );
 }
 
+const CALLOUT_VARIANT = {
+  brand: 'muted',
+  pass: 'green',
+  monitor: 'orange',
+  refer: 'orange',
+  urgent: 'red',
+  inconclusive: 'gray',
+} as const;
+
 export function Callout({ children, tone = 'brand', icon }: { children: ReactNode; tone?: Status | 'brand'; icon?: ReactNode }) {
   return (
-    <div className={`sk-callout sk-callout--${tone}`} role="note">
-      {icon && <span className="sk-callout__icon" aria-hidden="true">{icon}</span>}
-      <div>{children}</div>
-    </div>
+    <AxCard {...({ className: `sk-callout sk-callout--${tone}`, role: 'note' } as object)} variant={CALLOUT_VARIANT[tone]} padding={3}>
+      <HStack gap={3} vAlign="start">
+        {icon != null && (
+          <span className="sk-callout__icon" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        <VStack gap={1} className="sk-callout__body">
+          {children}
+        </VStack>
+      </HStack>
+    </AxCard>
   );
 }
 
-const STATUS_ICON: Record<Status, string> = { pass: '✓', monitor: '•', refer: '!', urgent: '‼', inconclusive: '?' };
-
 export function StatusBadge({ status }: { status: Status }) {
   const t = useT();
+  const Glyph = STATUS_ICON[status];
   return (
-    <span className={`sk-badge sk-badge--${status}`}>
-      <span aria-hidden="true">{STATUS_ICON[status]}</span> {t(`status.${status}`)}
-    </span>
+    <Token
+      {...({ className: `sk-badge sk-badge--${status}` } as object)}
+      size="sm"
+      color={STATUS_COLOR[status]}
+      label={t(`status.${status}`)}
+      icon={<Glyph size={14} strokeWidth={2} aria-hidden="true" />}
+    />
   );
 }
 
@@ -141,8 +204,10 @@ export function Steps({ items }: { items: { icon?: string; text: ReactNode }[] }
     <ol className="sk-steps">
       {items.map((it, i) => (
         <li key={i} className="sk-steps__item">
-          <span className="sk-steps__num" aria-hidden="true">{it.icon ?? i + 1}</span>
-          <span>{it.text}</span>
+          <span className="sk-steps__num" aria-hidden="true">
+            {it.icon ?? String(i + 1).padStart(2, '0')}
+          </span>
+          <span className="sk-steps__text">{it.text}</span>
         </li>
       ))}
     </ol>
@@ -152,8 +217,13 @@ export function Steps({ items }: { items: { icon?: string; text: ReactNode }[] }
 /** Button that reads text aloud (speaker icon). */
 export function SpeakButton({ onSpeak, label }: { onSpeak: () => void; label: string }) {
   return (
-    <button type="button" className="sk-iconbtn" aria-label={label} title={label} onClick={onSpeak}>
-      <span aria-hidden="true">🔊</span>
-    </button>
+    <IconButton
+      label={label}
+      tooltip={label}
+      variant="secondary"
+      size="lg"
+      icon={<Volume2 size={20} strokeWidth={STROKE} aria-hidden="true" />}
+      onClick={onSpeak}
+    />
   );
 }

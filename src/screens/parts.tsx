@@ -3,55 +3,71 @@ import { LANGS } from '../core/settings';
 import type { Lang } from '../core/types';
 import { useT } from '../i18n';
 import { useToastText } from './toast';
+import {
+  Check,
+  ChevronRight,
+  CloudCheck,
+  Download,
+  Globe,
+  Info,
+  Lock,
+  Minus,
+  MonitorDown,
+  Pencil,
+  Plus,
+  Printer,
+  Ruler,
+  Search,
+  Settings,
+  Share2,
+  Trash2,
+  User,
+  Users,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { STROKE } from '../ui/icons';
 
 /** Building blocks used only by the app shell screens (shared primitives stay in src/ui). */
 
-// ---------------------------------------------------------------- icons (inline SVG, inherit currentColor)
+// ---------------------------------------------------------------- icons (Lucide line icons, inherit currentColor)
 
 const ICONS = {
-  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-8.5 9h17M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z',
-  gear: 'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm7.4 4.3.1-1.5-.1-1.5 2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.4A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6-.1 1.5.1 1.5-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z',
-  offline: 'M7 18h10.5a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.5 1.6A3.8 3.8 0 0 0 7 18Zm2.2-4.4 2 2 3.8-3.9',
-  share: 'M12 3v12m0-12L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
-  print: 'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z',
-  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7.5 8.5c.8-3.6 3.8-6 7.5-6s6.7 2.4 7.5 6',
-  users:
-    'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6.5 9c.7-3.2 3.3-5.3 6.5-5.3s5.8 2.1 6.5 5.3M16 4.3a3.5 3.5 0 0 1 0 6.4m2.2 4.2c1.6.8 2.8 2.4 3.3 4.4',
-  chevron: 'm9 5 7 7-7 7',
-  download: 'M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
-  trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
-  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4.5 4.5',
-  plus: 'M12 5v14M5 12h14',
-  minus: 'M5 12h14',
-  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-10v6m0-9.5v.5',
-  lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
-  install: 'M12 3v10m0 0-4-4m4 4 4-4M7 21h10a2 2 0 0 0 2-2v-3M5 16v3a2 2 0 0 0 2 2',
-  speaker: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
-  ruler: 'm3 17 14-14 4 4L7 21zM7 13l2 2m1-5 2 2m1-5 2 2',
-  check: 'm5 12.5 4.5 4.5L19 7.5',
-  close: 'M6 6l12 12M18 6 6 18',
-  pen: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  globe: Globe,
+  gear: Settings,
+  offline: CloudCheck,
+  share: Share2,
+  print: Printer,
+  user: User,
+  users: Users,
+  chevron: ChevronRight,
+  download: Download,
+  trash: Trash2,
+  search: Search,
+  plus: Plus,
+  minus: Minus,
+  info: Info,
+  lock: Lock,
+  install: MonitorDown,
+  speaker: Volume2,
+  ruler: Ruler,
+  check: Check,
+  close: X,
+  pen: Pencil,
 } as const;
 
 export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 22, className = '' }: { name: IconName; size?: number; className?: string }) {
+  const Glyph = ICONS[name];
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.9}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <Glyph
+      size={size}
+      strokeWidth={STROKE}
       aria-hidden="true"
       focusable="false"
       className={`sk-icon ${name === 'chevron' ? 'sk-flip' : ''} ${className}`}
-    >
-      <path d={ICONS[name]} />
-    </svg>
+    />
   );
 }
 

@@ -1,0 +1,4 @@
+/* Must load before any other stylesheet: the first mention of a layer fixes its place in the cascade.
+   legacy (src/index.css, pre-Astryx sk-* styles) sits BELOW astryx-base so it can never override an Astryx
+   component; app (src/ui/sehat.css) sits above the theme for the few deliberate refinements. */
+@layer reset, legacy, astryx-base, astryx-theme, app;

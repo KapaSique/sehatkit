@@ -1,24 +1,30 @@
-import type { CSSProperties } from 'react';
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { ArrowRight, ChevronRight, ClipboardList, Clock, CloudCheck, Info, MonitorDown, Pencil, Plus, Stethoscope, UserRound, Users } from 'lucide-react';
 import { navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import { useCurrent, useRegister } from '../core/store';
-import { startNextPerson } from './actions';
-import type { Need, ScreeningModule, TestResult } from '../core/types';
+import type { ScreeningModule, TestResult } from '../core/types';
 import { useT } from '../i18n';
 import { MODULES } from '../modules/registry';
-import { Button, Progress, StatusBadge } from '../ui';
-import { Icon } from './parts';
+import { StatusBadge } from '../ui';
+import { MODULE_TINT, ModuleIcon, NEED_ICON, STROKE } from '../ui/icons';
+import { Orb } from '../ui/Orb';
+import { InkTheme } from '../ui/theme';
+import { startNextPerson } from './actions';
 import { personParts } from './format';
 import { promptInstall, usePwa } from './pwa';
 
-const NEED_ICON: Record<Need, string> = {
-  headphones: '🎧',
-  camera: '📷',
-  card: '💳',
-  quiet: '🤫',
-  helper: '🧑‍🤝‍🧑',
-  light: '💡',
-};
+const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 export function Home() {
   const t = useT();
@@ -30,150 +36,219 @@ export function Home() {
   const results = current?.results ?? {};
   const done = MODULES.filter((m) => results[m.id]).length;
   const parts = person ? personParts(person, t) : [];
+  const nextUp = MODULES.find((m) => !results[m.id]);
+  const totalMinutes = MODULES.reduce((sum, m) => sum + m.minutes, 0);
 
   return (
     <div className="sk-home">
-      <section className="sk-hero" aria-labelledby="home-title">
-        <HeroArt />
-        <p className="sk-hero__kicker">{person?.name ? t('home.helloName', { name: person.name }) : t('home.hello')}</p>
-        <h1 id="home-title" className="sk-hero__title">
-          {t('tagline')}
-        </h1>
-        <p className="sk-hero__sub">{t('home.sub', { n: MODULES.length })}</p>
-      </section>
-
-      {settings.chw && (
-        <section className="sk-chwbar" aria-label={t('settings.chw')}>
-          <span className="sk-chwbar__tag">
-            <span aria-hidden="true">🩺</span> {t('settings.chw')}
-          </span>
-          <div className="sk-chwbar__actions">
-            <Button variant="secondary" size="md" icon={<Icon name="users" size={20} />} onClick={() => navigate('/chw')}>
-              {t('home.chw.register', { n: register.length })}
-            </Button>
-            <Button size="md" icon={<Icon name="plus" size={20} />} onClick={() => startNextPerson(person?.place)}>
-              {t('home.chw.next')}
-            </Button>
-          </div>
+      <InkTheme>
+        <section className="sk-hero" aria-labelledby="home-title">
+          <Orb className="sk-hero__orb" />
+          <VStack gap={3} className="sk-hero__copy">
+            <Text type="label" color="accent" className="sk-hero__kicker">
+              {person?.name ? t('home.helloName', { name: person.name }) : t('home.hello')}
+            </Text>
+            <Heading level={1} type="display-1" textWrap="balance" className="sk-hero__title" {...({ id: 'home-title' } as object)}>
+              {t('tagline')}
+            </Heading>
+            <Text type="large" color="secondary" weight="normal" textWrap="pretty" display="block">
+              {t('home.sub', { n: MODULES.length })}
+            </Text>
+            <VStack gap={3} className="sk-hero__cta">
+              {nextUp ? (
+                <NextUp mod={nextUp} />
+              ) : (
+                <Button
+                  label={t('home.seeResults')}
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  icon={<ClipboardList {...glyph} />}
+                  onClick={() => navigate('/results')}
+                />
+              )}
+              <HStack gap={4} wrap="wrap" className="sk-hero__meta">
+                <Meta icon={<Clock {...glyph} size={15} />}>{t('minutes', { n: totalMinutes })}</Meta>
+                <Meta icon={<CloudCheck {...glyph} size={15} />}>{pwa.online ? t('offline.ready') : t('offline.now')}</Meta>
+              </HStack>
+            </VStack>
+          </VStack>
         </section>
-      )}
+      </InkTheme>
 
-      <button type="button" className="sk-person" onClick={() => navigate('/profile')}>
-        <span className="sk-person__avatar" aria-hidden="true">
-          <Icon name="user" size={24} />
-        </span>
-        <span className="sk-person__text">
-          <span className="sk-person__label">{t('home.person.label')}</span>
-          <span className="sk-person__value">{parts.length ? parts.join(' · ') : t('home.person.add')}</span>
-        </span>
-        <span className="sk-person__edit">
-          <Icon name={parts.length ? 'pen' : 'plus'} size={18} />
-          <span className="sr-only">{parts.length ? t('home.person.edit') : ''}</span>
-        </span>
-      </button>
-
-      <section aria-labelledby="tests-title" className="sk-tests">
-        <div className="sk-tests__head">
-          <h2 id="tests-title" className="sk-h2">
-            {t('home.tests')}
-          </h2>
-          <span className="sk-tests__count">{t('home.progress', { done, total: MODULES.length })}</span>
-        </div>
-        <Progress value={done} max={MODULES.length} label={t('home.progress', { done, total: MODULES.length })} />
-        <ul className="sk-tiles" role="list">
-          {MODULES.map((m, i) => (
-            <li key={m.id} style={{ '--i': i } as CSSProperties}>
-              <TestTile mod={m} result={results[m.id]} />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {done > 0 && (
-        <div className="sk-sticky">
-          <Button block onClick={() => navigate('/results')} icon={<span>📋</span>}>
-            {t('home.seeResults')}
-          </Button>
-        </div>
-      )}
-
-      {pwa.canInstall && (
-        <section className="sk-install">
-          <div>
-            <p className="sk-install__title">{t('install.title')}</p>
-            <p className="sk-muted">{t('install.hint')}</p>
-          </div>
-          <Button variant="secondary" size="md" icon={<Icon name="install" size={20} />} onClick={() => void promptInstall()}>
-            {t('install.button')}
-          </Button>
-        </section>
-      )}
-
-      <nav className="sk-links" aria-label={t('nav.more')}>
-        <a href="#/about" className="sk-link">
-          <Icon name="info" />
-          <span>{t('nav.about')}</span>
-          <Icon name="chevron" size={18} />
-        </a>
-        {!settings.chw && register.length > 1 && (
-          <a href="#/chw" className="sk-link">
-            <Icon name="users" />
-            <span>{t('chw.title')}</span>
-            <Icon name="chevron" size={18} />
-          </a>
+      <VStack gap={6} className="sk-home__rail">
+        {settings.chw && (
+          <Card variant="muted" padding={4}>
+            <VStack gap={3}>
+              <HStack gap={2} vAlign="center">
+                <Stethoscope {...glyph} />
+                <Text type="label">{t('settings.chw')}</Text>
+              </HStack>
+              <HStack gap={2} wrap="wrap">
+                <Button
+                  label={t('home.chw.register', { n: register.length })}
+                  variant="secondary"
+                  icon={<Users {...glyph} />}
+                  onClick={() => navigate('/chw')}
+                />
+                <Button label={t('home.chw.next')} variant="primary" icon={<Plus {...glyph} />} onClick={() => startNextPerson(person?.place)} />
+              </HStack>
+            </VStack>
+          </Card>
         )}
-      </nav>
+
+        <ClickableCard label={`${t('home.person.label')}: ${parts.length ? parts.join(', ') : t('home.person.add')}`} onClick={() => navigate('/profile')} padding={4}>
+          <HStack gap={3} vAlign="center">
+            {person?.name ? (
+              <Avatar name={person.name} size="lg" tooltip={false} />
+            ) : (
+              <span className="sk-person__blank" aria-hidden="true">
+                <UserRound size={22} strokeWidth={STROKE} />
+              </span>
+            )}
+            <VStack gap={0.5} className="sk-grow">
+              <Text type="supporting" color="secondary">
+                {t('home.person.label')}
+              </Text>
+              <Text type="label" weight="semibold">
+                {parts.length ? parts.join(' · ') : t('home.person.add')}
+              </Text>
+            </VStack>
+            <span className="sk-person__edit" aria-hidden="true">
+              {parts.length ? <Pencil size={18} strokeWidth={STROKE} /> : <Plus size={18} strokeWidth={STROKE} />}
+            </span>
+          </HStack>
+        </ClickableCard>
+
+        <section aria-labelledby="tests-title">
+          <VStack gap={3}>
+            <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+              <Heading level={2} {...({ id: 'tests-title' } as object)}>
+                {t('home.tests')}
+              </Heading>
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {t('home.progress', { done, total: MODULES.length })}
+              </Text>
+            </HStack>
+            <ProgressBar label={t('home.progress', { done, total: MODULES.length })} isLabelHidden value={done} max={MODULES.length} variant={done === MODULES.length ? 'success' : 'accent'} />
+            <Grid columns={{ minWidth: 260, max: 2 }} gap={3} {...({ as: 'ol', className: 'sk-tests' } as object)}>
+              {MODULES.map((m, i) => (
+                <li key={m.id} className="sk-tests__item" style={{ '--i': i } as React.CSSProperties}>
+                  <TestCard mod={m} index={i} result={results[m.id]} />
+                </li>
+              ))}
+            </Grid>
+          </VStack>
+        </section>
+
+        {pwa.canInstall && (
+          <Card variant="muted" padding={4}>
+            <HStack gap={3} vAlign="center" wrap="wrap">
+              <VStack gap={0.5} className="sk-grow">
+                <Text type="label">{t('install.title')}</Text>
+                <Text type="supporting" color="secondary">
+                  {t('install.hint')}
+                </Text>
+              </VStack>
+              <Button label={t('install.button')} variant="secondary" icon={<MonitorDown {...glyph} />} onClick={() => void promptInstall()} />
+            </HStack>
+          </Card>
+        )}
+
+        <nav aria-label={t('nav.more')}>
+          <List edge="flush" hasDividers>
+            <ListItem
+              label={t('nav.about')}
+              href="#/about"
+              startContent={<Info {...glyph} />}
+              endContent={<ChevronRight className="sk-flip" {...glyph} />}
+            />
+            {!settings.chw && register.length > 1 && (
+              <ListItem
+                label={t('chw.title')}
+                href="#/chw"
+                startContent={<Users {...glyph} />}
+                endContent={<ChevronRight className="sk-flip" {...glyph} />}
+              />
+            )}
+          </List>
+        </nav>
+      </VStack>
+
+      {done > 0 && done < MODULES.length && (
+        <div className="sk-sticky">
+          <Button label={t('home.seeResults')} variant="primary" size="lg" width="100%" elevation="med" icon={<ClipboardList {...glyph} />} onClick={() => navigate('/results')} />
+        </div>
+      )}
     </div>
   );
 }
 
-function TestTile({ mod, result }: { mod: ScreeningModule; result?: TestResult }) {
-  const t = useT(mod.ns);
+/** Small icon + supporting text pair (time, needs, offline). */
+function Meta({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      className={`sk-tile ${result ? 'is-done' : ''}`}
-      onClick={() => navigate(`/test/${mod.id}`)}
-    >
-      <span className="sk-tile__icon" aria-hidden="true">
-        {mod.icon}
-      </span>
-      <span className="sk-tile__body">
-        <span className="sk-tile__top">
-          <span className="sk-tile__title">{t(mod.title)}</span>
-          {result && <StatusBadge status={result.status} />}
-        </span>
-        <span className="sk-tile__blurb">{t(mod.blurb)}</span>
-        <span className="sk-tile__meta">
-          <span className="sk-chip sk-chip--time">
-            <span aria-hidden="true">⏱</span> {t('common:minutes', { n: mod.minutes })}
-          </span>
-          {mod.needs.map((n) => (
-            <span key={n} className="sk-chip">
-              <span aria-hidden="true">{NEED_ICON[n]}</span> {t(`common:need.${n}`)}
-            </span>
-          ))}
-        </span>
-      </span>
-      <span className="sk-tile__go">
-        <Icon name="chevron" size={20} />
-      </span>
-    </button>
+    <HStack gap={1} vAlign="center" className="sk-meta">
+      {icon}
+      <Text type="supporting" color="secondary">
+        {children}
+      </Text>
+    </HStack>
   );
 }
 
-/** Decorative rings behind the hero text and a heartbeat line along its bottom edge. */
-function HeroArt() {
+function NextUp({ mod }: { mod: ScreeningModule }) {
+  const t = useT();
+  const tm = useT(mod.ns);
   return (
-    <>
-      <svg className="sk-hero__art" viewBox="0 0 320 160" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false">
-        <circle cx="300" cy="20" r="60" />
-        <circle cx="300" cy="20" r="100" />
-        <circle cx="300" cy="20" r="140" />
-      </svg>
-      <svg className="sk-hero__ecg" viewBox="0 0 320 40" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
-        <path d="M0 26h110l9-12 11 22 13-32 12 22 8-6h157" className="sk-hero__pulse" />
-      </svg>
-    </>
+    <Button
+      label={`${t('start')}: ${tm(mod.title)}`}
+      variant="primary"
+      size="lg"
+      width="100%"
+      endContent={<ArrowRight className="sk-flip" {...glyph} />}
+      onClick={() => navigate(`/test/${mod.id}`)}
+    />
+  );
+}
+
+function TestCard({ mod, index, result }: { mod: ScreeningModule; index: number; result?: TestResult }) {
+  const t = useT(mod.ns);
+  const title = t(mod.title);
+  return (
+    <ClickableCard label={title} onClick={() => navigate(`/test/${mod.id}`)} padding={4} height="100%">
+      <VStack gap={3} height="100%">
+        <HStack hAlign="between" vAlign="start" gap={2}>
+          <span className={`sk-tile-icon sk-tile-icon--${MODULE_TINT[mod.id]}`} aria-hidden="true">
+            <ModuleIcon id={mod.id} size={24} />
+          </span>
+          {result ? (
+            <StatusBadge status={result.status} />
+          ) : (
+            <Text type="supporting" color="secondary" hasTabularNumbers className="sk-tile-num">
+              {String(index + 1).padStart(2, '0')}
+            </Text>
+          )}
+        </HStack>
+        <VStack gap={1} className="sk-grow">
+          <Heading level={3} textWrap="balance">
+            {title}
+          </Heading>
+          <Text color="secondary" textWrap="pretty" display="block">
+            {t(mod.blurb)}
+          </Text>
+        </VStack>
+        <HStack gap={3} wrap="wrap" className="sk-tile-meta">
+          <Meta icon={<Clock size={14} strokeWidth={STROKE} aria-hidden="true" />}>{t('common:minutes', { n: mod.minutes })}</Meta>
+          {mod.needs.map((n) => {
+            const Need = NEED_ICON[n];
+            return (
+              <Meta key={n} icon={<Need size={14} strokeWidth={STROKE} aria-hidden="true" />}>
+                {t(`common:need.${n}`)}
+              </Meta>
+            );
+          })}
+        </HStack>
+      </VStack>
+    </ClickableCard>
   );
 }
