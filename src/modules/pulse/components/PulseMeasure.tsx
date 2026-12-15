@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Lightbulb } from 'lucide-react';
+import { useSettings } from '../../../core/settings';
 import { useT } from '../../../i18n';
 import { Button, Callout } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
@@ -29,6 +30,12 @@ export const MAX_RESTARTS = 3;
 /** Analysis canvas: a tiny frame is enough for a mean colour and keeps getImageData cheap. */
 const CW = 40;
 const CH = 30;
+
+/** The short unit for seconds in this language ("s", "ث", "سیکنڈ"), from the browser's own locale data. */
+const secondsUnit = (lang: string): string =>
+  new Intl.NumberFormat(lang, { style: 'unit', unit: 'second', unitDisplay: 'narrow' })
+    .formatToParts(1)
+    .find((p) => p.type === 'unit')?.value ?? 's';
 
 type Stage = 'starting' | 'place' | 'hold' | 'measuring' | 'done';
 
@@ -124,6 +131,7 @@ export function PulseMeasure({
   onGiveUp: () => void;
 }) {
   const t = useT('pulse');
+  const { lang } = useSettings().settings;
   const videoRef = useRef<HTMLVideoElement>(null);
   const run = useRef<Run>(newRun());
   const callbacks = useRef({ onDone, onFail });
@@ -391,7 +399,7 @@ export function PulseMeasure({
           {measuring && (
             <p className="pulse-measure__time" aria-hidden="true">
               <span className="pulse-measure__secs">{left}</span>
-              <small>s</small>
+              <small>{secondsUnit(lang)}</small>
             </p>
           )}
         </div>
