@@ -32,7 +32,7 @@ Read `AGENTS.md` for the Astryx CLI; use `npx astryx component <Name>` before us
 
 ## Decisions from the reference brief
 
-The full brief, with references (Oura, Function Health, NHS care cards, Apple Hearing Test, WHO IMCI, Simple.org), is in `submission/design/REFERENCES.md`.
+The visual language draws on Oura, Function Health, NHS care cards, Apple Hearing Test, WHO IMCI charts and Simple.org.
 
 - **Palette:** 80% paper and ink, 15% clinic green, at most 5% saffron. The hero is deep green `#0B3B36`, not near-black.
 - **Saffron has three jobs:** fill with ink text, text `#8A5600`, icon or border `#C67716`. It is never used as text on paper, and never under white text.

@@ -2,7 +2,7 @@
 
 # SehatKit
 
-**A clinic in your pocket.** Free, offline health screening for eyes, ears, heart and a child's breathing,
+**A health screening kit in your pocket.** Free and offline, for eyes, ears, heart and a child's breathing,
 on any phone, in 7 languages, with a QR referral card. No account, no server, no data collection.
 
 [**Live app →**](https://sehatkit.vercel.app) · Built for the *Code for Humanity* hackathon
@@ -15,7 +15,7 @@ on any phone, in 7 languages, with a QR referral card. No account, no server, no
 
 - **1 billion** people have vision impairment that was preventable or has not been treated. **826 million** of them
   can't see up close only because they don't have reading glasses (WHO World report on vision, 2019).
-- **1.5 billion** people live with hearing loss, and ~80% of those with disabling loss live in low- and middle-income countries (WHO, 2021).
+- **1.5 billion** people live with hearing loss (WHO World Report on Hearing, 2021).
 - **Pneumonia** is the biggest infectious killer of children under 5. The WHO danger sign is *fast breathing*, which you can count with a watch.
 
 The barrier is rarely the treatment. It is **getting measured**: travel, equipment, specialist time, paper forms.
@@ -38,7 +38,7 @@ Unreliable measurements become "Not completed" instead of a false answer.
 - **QR referral card.** Results are packed into a link whose data lives in the URL fragment (`#/r/…`). Browsers never send the fragment to a server. Any phone camera opens it, in the viewer's own language, without installing anything.
   The scanning phone needs internet only if it has never opened SehatKit before.
 - **Community Health Worker mode**: a local register, village statistics and CSV export.
-- **Accessible by design**: 7 languages (English, اردو, हिन्दी, العربية, Español, Français, Kiswahili) with full RTL, instructions read aloud, large text, high contrast, 48 px+ touch targets, keyboard and screen-reader support.
+- **Accessible by design**: 7 languages (English, اردو, हिन्दी, العربية, Español, Français, Kiswahili) with full RTL, instructions read aloud, large text, high contrast, 48 px+ touch targets, keyboard control and labels for screen readers (not yet tested with VoiceOver or TalkBack).
 - **Offline PWA**: installable and fully functional without internet after the first visit.
 
 ## Architecture
@@ -121,6 +121,8 @@ They say nothing about accuracy on real people, phones, earphones or skin tones.
 
 **Known limits.**
 
+- The app has been tested in desktop Chromium at phone screen sizes with synthetic sensor signals, not yet on a range of
+  real phones.
 - Consumer screens and earphones are not calibrated. Card calibration, calibration-robust hearing rules and signal-quality
   gates reduce the error; they don't remove it. Estimates are labelled as estimates.
 - Translations have not been reviewed by native speakers with medical training.
