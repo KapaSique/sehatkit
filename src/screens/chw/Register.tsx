@@ -131,7 +131,7 @@ export function Register() {
                     {t('chw.byPlace')}
                   </Heading>
                   <Card padding={0} className="sk-reg-panel">
-                    <List hasDividers density="compact">
+                    <List hasDividers density="compact" className="sk-places">
                       {stats.perPlace.map((p) => (
                         <ListItem
                           key={placeKey(p.place)}

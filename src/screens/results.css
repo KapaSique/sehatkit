@@ -112,13 +112,15 @@
   .sk-check + .sk-check {
     border-block-start: 1px solid var(--color-border);
   }
+  /* half-strength tint: the green "normal range" text must keep 4.5:1 on it */
   .sk-check.is-new {
+    --sk-check-new: color-mix(in srgb, var(--color-accent-muted) 50%, var(--color-background-card));
     animation: sk-check-new 2.4s cubic-bezier(0.2, 0, 0, 1) 0.4s both;
   }
   @keyframes sk-check-new {
     0%,
     30% {
-      background-color: var(--color-accent-muted);
+      background-color: var(--sk-check-new);
     }
     100% {
       background-color: transparent;
@@ -127,7 +129,7 @@
   @media (prefers-reduced-motion: reduce) {
     .sk-check.is-new {
       animation: none;
-      background-color: var(--color-accent-muted);
+      background-color: var(--sk-check-new);
     }
   }
   .sk-check__title {
@@ -157,8 +159,12 @@
   .sk-figs dd {
     margin: 0;
   }
+  /* the value keeps its own direction (dir=auto); it still lines up with its label on the right in Urdu and Arabic */
   .sk-figs dd {
     overflow-wrap: anywhere;
+  }
+  [dir='rtl'] .sk-figs dd {
+    text-align: right;
   }
   .sk-fig__value {
     font-family: var(--font-family-heading);
@@ -304,6 +310,8 @@
   .sk-rrow__band {
     grid-area: band;
     justify-self: start;
+    min-width: 0;
+    max-width: 100%;
   }
   .sk-rrow__vals {
     grid-area: vals;
@@ -420,6 +428,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-2);
   }
+  :root[data-textsize='large'] .sk-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   /* ---------- profile form ---------- */
   .sk-profile-form {
@@ -435,6 +446,10 @@
     padding: var(--spacing-1);
     border-radius: var(--radius-element);
     background: var(--color-background-muted);
+  }
+  /* large text: one option per line, so "Female" is never cut to "Fe…" */
+  :root[data-textsize='large'] .sk-toggles:has(> :nth-child(3)) {
+    grid-auto-flow: row;
   }
   .sk-toggles > button {
     width: 100%;

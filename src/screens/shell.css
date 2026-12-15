@@ -72,8 +72,10 @@
       background-color 120ms ease,
       transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .sk-langopt:hover {
-    border-color: var(--color-border-emphasized);
+  @media (hover: hover) {
+    .sk-langopt:hover {
+      border-color: var(--color-border-emphasized);
+    }
   }
   .sk-langopt:active {
     transform: scale(0.97);
@@ -150,9 +152,11 @@
       color 120ms ease,
       transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .sk-seg__btn:hover:not([aria-pressed='true']) {
-    background: var(--color-overlay-hover);
-    color: var(--color-text-primary);
+  @media (hover: hover) {
+    .sk-seg__btn:hover:not([aria-pressed='true']) {
+      background: var(--color-overlay-hover);
+      color: var(--color-text-primary);
+    }
   }
   .sk-seg__btn:active {
     transform: scale(0.97);
@@ -260,15 +264,20 @@
     min-height: var(--size-element-md);
   }
   .sk-ob__meter {
+    flex: 0 1 auto;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: var(--spacing-3);
   }
   .sk-ob__bars {
+    flex: 0 1 auto;
+    min-width: 0;
     display: flex;
     gap: var(--spacing-1);
   }
   .sk-ob__bar {
+    flex: 0 1 auto;
     width: var(--spacing-5);
     height: 4px;
     border-radius: 2px;
@@ -287,7 +296,12 @@
   :root[data-contrast='high'] .sk-ob__bar:not(.is-done, .is-on) {
     background: var(--color-text-disabled);
   }
+  .sk-ob__top > .astryx-button {
+    flex: none;
+  }
   .sk-ob__count {
+    flex: none;
+    white-space: nowrap;
     font-family: var(--font-family-heading);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
@@ -422,7 +436,17 @@
     width: 100%;
   }
   .sk-art__row > .sk-art__node--hero {
-    margin-inline: var(--spacing-3);
+    margin-inline: var(--spacing-2);
+  }
+  /* phones: two big nodes, the path and the mark share about 280 px */
+  @media (max-width: 479px) {
+    .sk-art:has(.sk-art__row) {
+      --node: 2.5rem;
+      padding-inline: var(--spacing-3);
+    }
+    :root[data-textsize='large'] .sk-art:has(.sk-art__row) {
+      --node: 2rem;
+    }
   }
   .sk-art__path {
     flex: 0 1 var(--spacing-10);
@@ -610,8 +634,10 @@
     cursor: pointer;
     transition: background-color 120ms ease;
   }
-  button.sk-set__row:hover {
-    background: var(--color-overlay-hover);
+  @media (hover: hover) {
+    button.sk-set__row:hover {
+      background: var(--color-overlay-hover);
+    }
   }
   button.sk-set__row:active {
     background: var(--color-overlay-pressed);
@@ -644,6 +670,13 @@
     gap: var(--spacing-2);
     padding: 0 var(--spacing-4) var(--spacing-4);
     padding-inline-start: calc(var(--spacing-4) + var(--size-element-md) + var(--spacing-3));
+  }
+  /* large text: the control gets the full row, not what is left beside the icon column */
+  :root[data-textsize='large'] .sk-set__under {
+    padding-inline-start: var(--spacing-4);
+  }
+  :root[data-textsize='large'] .sk-seg__btn {
+    padding-inline: var(--spacing-1);
   }
   /* the voice-test live region stays in the tree (an announced region must exist before it changes) */
   .sk-set__live {
@@ -739,6 +772,9 @@
     display: grid;
     gap: var(--spacing-1);
     min-width: 0;
+    /* "photoplethysmography" is wider than a phone in large text */
+    overflow-wrap: anywhere;
+    hyphens: auto;
     padding-block-start: var(--spacing-2);
   }
   .sk-ab__ticks {

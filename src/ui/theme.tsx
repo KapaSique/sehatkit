@@ -51,6 +51,11 @@ const HIGH_CONTRAST = {
   '--color-on-info': '#000000',
   '--color-on-info-muted': '#00E5FF',
   '--color-text-info': '#00E5FF',
+  // Token and Badge take their colours from the categorical set, which stays dark-on-light otherwise
+  '--color-background-green': '#002A10',
+  '--color-border-green': '#6BFF9B',
+  '--color-icon-green': '#6BFF9B',
+  '--color-text-green': '#6BFF9B',
 } as const;
 
 const LARGE_TEXT = {

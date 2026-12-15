@@ -119,6 +119,11 @@ body {
   min-height: 100%;
 }
 
+/* the header and the action bar are sticky: scroll a focused control clear of them, not underneath */
+html {
+  scroll-padding-block: 4.75rem 6.5rem;
+}
+
 body {
   background: var(--bg);
 }
@@ -235,8 +240,10 @@ button {
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
 }
 
-.sk-choice:hover:not(:disabled) {
-  border-color: var(--brand);
+@media (hover: hover) {
+  .sk-choice:hover:not(:disabled) {
+    border-color: var(--brand);
+  }
 }
 
 /* Test answers get colour feedback only: no motion that could cue or distract. */
@@ -363,8 +370,8 @@ button {
 .sk-icon {
   flex: none;
 }
-h1[tabindex='-1']:focus,
-main[tabindex='-1']:focus {
+/* text that receives focus only so a screen reader starts there is not a control: no ring */
+:is(h1, h2, main, [data-step-text]:not(button))[tabindex='-1']:focus {
   box-shadow: none;
   outline: none;
 }
@@ -504,8 +511,10 @@ main[tabindex='-1']:focus {
     clip: rect(0 0 0 0);
   }
 }
-.sk-pillbtn:hover {
-  border-color: var(--brand);
+@media (hover: hover) {
+  .sk-pillbtn:hover {
+    border-color: var(--brand);
+  }
 }
 
 /* logo mark — theme-aware */
@@ -616,8 +625,10 @@ main[tabindex='-1']:focus {
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-.sk-lang:hover {
-  border-color: var(--brand);
+@media (hover: hover) {
+  .sk-lang:hover {
+    border-color: var(--brand);
+  }
 }
 .sk-lang[aria-pressed='true'] {
   border-color: var(--brand);

@@ -67,7 +67,9 @@ export function Home() {
               )}
               <HStack gap={4} wrap="wrap" className="sk-hero__meta">
                 {nextUp && <NeedsMeta mod={nextUp} />}
-                <Meta icon={<CloudCheck {...glyph} size={15} />}>{pwa.online ? t('offline.ready') : t('offline.now')}</Meta>
+                {(pwa.offlineReady || !pwa.online) && (
+                  <Meta icon={<CloudCheck {...glyph} size={15} />}>{pwa.online ? t('offline.ready') : t('offline.now')}</Meta>
+                )}
               </HStack>
             </VStack>
           </VStack>
@@ -161,14 +163,14 @@ export function Home() {
         <nav aria-label={t('nav.more')}>
           <List edge="flush" hasDividers>
             <ListItem
-              label={t('nav.about')}
+              label={<>{t('nav.about')}</>}
               href="#/about"
               startContent={<Info {...glyph} />}
               endContent={<ChevronRight className="sk-flip" {...glyph} />}
             />
             {!settings.chw && register.length > 1 && (
               <ListItem
-                label={t('chw.title')}
+                label={<>{t('chw.title')}</>}
                 href="#/chw"
                 startContent={<Users {...glyph} />}
                 endContent={<ChevronRight className="sk-flip" {...glyph} />}
@@ -240,7 +242,7 @@ function NextUp({ mod }: { mod: ScreeningModule }) {
   );
 }
 
-/** One ruled register row per check: glyph, name, what it takes, and its stamp once done. */
+/** One ruled register row per check: glyph and name, then what it takes or, once done, its stamp. */
 function TestRow({ mod, index, result }: { mod: ScreeningModule; index: number; result?: TestResult }) {
   const t = useT(mod.ns);
   const title = t(mod.title);
@@ -253,7 +255,7 @@ function TestRow({ mod, index, result }: { mod: ScreeningModule; index: number; 
       }
       description={
         <HStack gap={3} wrap="wrap" vAlign="center" className="sk-row__meta">
-          <NeedsMeta mod={mod} compact />
+          {result ? <StatusBadge status={result.status} /> : <NeedsMeta mod={mod} compact />}
         </HStack>
       }
       onClick={() => navigate(`/test/${mod.id}`)}
@@ -262,7 +264,7 @@ function TestRow({ mod, index, result }: { mod: ScreeningModule; index: number; 
           <ModuleIcon id={mod.id} size={22} />
         </span>
       }
-      endContent={result ? <StatusBadge status={result.status} /> : <ChevronRight className="sk-flip sk-row__chev" {...glyph} />}
+      endContent={<ChevronRight className="sk-flip sk-row__chev" {...glyph} />}
     />
   );
 }

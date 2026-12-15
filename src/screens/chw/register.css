@@ -112,11 +112,13 @@
   .sk-reg-legend__n {
     font-family: var(--font-family-heading);
   }
-  .sk-reg-legend__item.is-zero {
+  /* nothing here yet: quieter by weight and glyph, the words stay at full contrast */
+  .sk-reg-legend__item.is-zero > svg {
     opacity: 0.6;
   }
-  :root[data-contrast='high'] .sk-reg-legend__item.is-zero {
-    opacity: 1;
+  .sk-reg-legend__item.is-zero .sk-reg-legend__n {
+    font-weight: 400;
+    color: var(--color-text-secondary);
   }
 
   /* ---------- results by check ---------- */

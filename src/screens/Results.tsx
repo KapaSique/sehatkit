@@ -144,7 +144,7 @@ export function Results() {
             {t('results.notDone')}
           </Heading>
           <Card padding={2}>
-            <List hasDividers>
+            <List hasDividers className="sk-todo">
               {todo.map((m) => (
                 <TodoRow key={m.id} mod={m} />
               ))}
