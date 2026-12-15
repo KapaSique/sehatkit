@@ -43,7 +43,7 @@ const defaults = (): Settings => ({
   onboarded: false,
 });
 
-function load(): Settings {
+export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...defaults(), ...JSON.parse(raw) };
@@ -61,7 +61,7 @@ interface Ctx {
 const SettingsContext = createContext<Ctx | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(load);
+  const [settings, setSettings] = useState<Settings>(loadSettings);
 
   useEffect(() => {
     // never throws: settings keep working in memory when storage is blocked or full

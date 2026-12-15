@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
 import { formatHearingMetric } from './logic/metrics';
-import { hearingStrings } from './strings';
+import strings from './strings/en';
 
 // Test screens load on demand: the home screen ships without them.
 const HearingResultView = lazy(() => import('./components/HearingResultView').then((m) => ({ default: m.HearingResultView })));
@@ -20,7 +20,7 @@ export const hearingModule: ScreeningModule = {
   blurb: 'blurb',
   minutes: 4,
   needs: ['headphones', 'quiet'],
-  strings: hearingStrings,
+  strings,
   Component: HearingTest,
   ResultView: HearingResultView,
   keyMetrics: ['m', 'r', 'l'],

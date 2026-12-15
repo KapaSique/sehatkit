@@ -28,7 +28,9 @@ import { ModuleIcon, STROKE } from '../ui/icons';
 import { Orb } from '../ui/Orb';
 import { InkTheme } from '../ui/theme';
 import { useStepFocus } from '../ui/useStepFocus';
-import { LanguageList, LogoMark } from './parts';
+import { LanguageList } from './LanguageList';
+import { LogoMark } from './LogoMark';
+import { useChangeLang } from './useChangeLang';
 import './shell.css';
 
 /**
@@ -52,9 +54,9 @@ export function Onboarding() {
     navigate(chw ? '/chw' : '/');
   };
 
-  const pickLang = (lang: Lang) => {
-    update({ lang });
-    if (settings.voice) speak(translate(lang, 'common', 'onb.hello'), lang);
+  const changeLang = useChangeLang();
+  const pickLang = async (lang: Lang) => {
+    if ((await changeLang(lang)) && settings.voice) speak(translate(lang, 'common', 'onb.hello'), lang);
   };
 
   const slide = step >= 1 && step <= SLIDES.length ? SLIDES[step - 1] : null;
@@ -99,7 +101,7 @@ export function Onboarding() {
             <Heading level={2} className="sk-ob__title" textWrap="balance">
               {t('onb.lang.title')}
             </Heading>
-            <LanguageList value={settings.lang} onPick={pickLang} />
+            <LanguageList value={settings.lang} onPick={(lang) => void pickLang(lang)} />
           </div>
         )}
 

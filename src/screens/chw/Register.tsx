@@ -23,7 +23,7 @@ import { MODULES } from '../../modules/registry';
 import { Callout, Screen, StatusBadge } from '../../ui';
 import { ModuleIcon, STATUS_ICON, STROKE } from '../../ui/icons';
 import { startNextPerson } from '../actions';
-import { ConfirmSheet } from '../parts';
+import { ConfirmSheet } from '../sheets';
 import { formatDate, personParts, useLang } from '../format';
 import { toast } from '../toast';
 import { screeningWorst } from '../triage';

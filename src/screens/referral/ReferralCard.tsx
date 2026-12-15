@@ -13,7 +13,7 @@ import { useT } from '../../i18n';
 import { getModule } from '../../modules/registry';
 import { Screen } from '../../ui';
 import { STATUS_ICON, STROKE } from '../../ui/icons';
-import { LogoMark } from '../parts';
+import { LogoMark } from '../LogoMark';
 import { formatDate, personParts, STATUS_GLYPH, useLang } from '../format';
 import { toast } from '../toast';
 import { worstStatus } from '../triage';

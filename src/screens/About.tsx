@@ -10,7 +10,7 @@ import { MODULES } from '../modules/registry';
 import { Callout, Screen } from '../ui';
 import { ModuleIcon, STROKE } from '../ui/icons';
 import { InkTheme } from '../ui/theme';
-import { LogoMark } from './parts';
+import { LogoMark } from './LogoMark';
 import './shell.css';
 
 /** How it works, the evidence behind each check, privacy and limits — in plain words. */

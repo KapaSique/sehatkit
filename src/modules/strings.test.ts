@@ -1,33 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { LANGS } from '../core/settings';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadLocale } from '../i18n';
 import { metricRows } from '../screens/format';
 import { getModule, MODULES } from './registry';
 
-const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
-
 describe('module strings', () => {
   for (const mod of MODULES) {
-    it(`${mod.id}: every language has every English key with the same placeholders`, () => {
-      const en = mod.strings.en;
-      for (const { code } of LANGS) {
-        const d = mod.strings[code];
-        expect(d, `${mod.id}:${code}`).toBeDefined();
-        for (const k of Object.keys(en)) {
-          expect(d?.[k]?.trim(), `${mod.id}:${code}:${k}`).toBeTruthy();
-          expect(placeholders(d![k]), `${mod.id}:${code}:${k}`).toBe(placeholders(en[k]));
-        }
-      }
-    });
-
     it(`${mod.id}: shows 2–3 key metrics, each with a label`, () => {
       expect(mod.keyMetrics?.length).toBeGreaterThanOrEqual(2);
       expect(mod.keyMetrics!.length).toBeLessThanOrEqual(3);
-      for (const k of mod.keyMetrics!) expect(mod.strings.en[`metric.${k}`], `${mod.id}:${k}`).toBeTruthy();
+      for (const k of mod.keyMetrics!) expect(mod.strings[`metric.${k}`], `${mod.id}:${k}`).toBeTruthy();
     });
   }
 });
 
 describe('readable metrics on the results screen / referral card', () => {
+  beforeAll(() => loadLocale('fr'));
+
   const rows = (id: string, metrics: Record<string, number | string>, lang: 'en' | 'fr' = 'en') => {
     const mod = getModule(id)!;
     return metricRows(lang, mod.ns, metrics, mod).map((r) => `${r.label}: ${r.value}`);

@@ -1,28 +1,34 @@
 import { useSyncExternalStore } from 'react';
 
-/** Tiny global toast store; <Toaster/> (parts.tsx) renders it in a polite live region. */
-let toastText = '';
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
-const toastListeners = new Set<() => void>();
-const emitToast = () => toastListeners.forEach((l) => l());
-
-/** Show `text` in the polite live region for `ms` milliseconds (replaces any toast already showing). */
-export function toast(text: string, ms = 3200): void {
-  toastText = text;
-  emitToast();
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toastText = '';
-    emitToast();
-  }, ms);
+interface Toast {
+  text: string;
+  /** Something did not work: shown with a warning glyph instead of a check. */
+  failed: boolean;
 }
 
-export function useToastText(): string {
+/** Tiny global toast store; <Toaster/> renders it in a polite live region. */
+const NONE: Toast = { text: '', failed: false };
+let current = NONE;
+let timer: ReturnType<typeof setTimeout> | undefined;
+const listeners = new Set<() => void>();
+function show(next: Toast) {
+  current = next;
+  listeners.forEach((l) => l());
+}
+
+/** Show `text` in the polite live region for `ms` milliseconds (replaces any toast already showing). */
+export function toast(text: string, { ms = 3200, failed = false }: { ms?: number; failed?: boolean } = {}): void {
+  show({ text, failed });
+  clearTimeout(timer);
+  timer = setTimeout(() => show(NONE), ms);
+}
+
+export function useToast(): Toast {
   return useSyncExternalStore(
     (l) => {
-      toastListeners.add(l);
-      return () => toastListeners.delete(l);
+      listeners.add(l);
+      return () => listeners.delete(l);
     },
-    () => toastText,
+    () => current,
   );
 }

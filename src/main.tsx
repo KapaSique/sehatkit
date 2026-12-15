@@ -7,9 +7,9 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import './index.css';
 import './ui/sehat.css';
-import { SettingsProvider } from './core/settings';
-import { registerStrings } from './i18n';
-import { common } from './i18n/common';
+import { loadSettings, SettingsProvider } from './core/settings';
+import { loadLocale, registerStrings } from './i18n';
+import common from './i18n/common/en';
 import { ErrorBoundary } from './screens/ErrorBoundary';
 import { markOfflineReady, markUpdateReady } from './screens/pwa';
 import { AppTheme } from './ui/theme';
@@ -38,14 +38,18 @@ const activateUpdate = registerSW({
   onNeedReload: () => markUpdateReady(() => location.reload()),
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <SettingsProvider>
-      <AppTheme>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      </AppTheme>
-    </SettingsProvider>
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+const render = () =>
+  root.render(
+    <StrictMode>
+      <SettingsProvider>
+        <AppTheme>
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
+        </AppTheme>
+      </SettingsProvider>
+    </StrictMode>,
+  );
+// the saved language first, so the app never flashes English; if it cannot be fetched, English is the fallback
+loadLocale(loadSettings().lang).then(render, render);

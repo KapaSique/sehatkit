@@ -9,7 +9,8 @@ import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
 import { CloudCheck, Globe, Settings as SettingsIcon } from 'lucide-react';
-import { LogoMark, Toaster } from './screens/parts';
+import { LogoMark } from './screens/LogoMark';
+import { Toaster } from './screens/Toaster';
 import { STROKE } from './ui/icons';
 import { canReloadOn, switchToUpdate, usePwa } from './screens/pwa';
 import { toast } from './screens/toast';
@@ -45,7 +46,7 @@ export default function App() {
       onStorageError(() => {
         if (warned.current) return;
         warned.current = true;
-        toast(t('storage.failed'), 7000);
+        toast(t('storage.failed'), { ms: 7000, failed: true });
       }),
     [t],
   );

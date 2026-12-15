@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
 import { formatBreathMetric } from './format';
-import { strings } from './strings';
+import strings from './strings/en';
 
 // Test screens load on demand: the home screen ships without them.
 const BreathResultView = lazy(() => import('./components/BreathResultView').then((m) => ({ default: m.BreathResultView })));

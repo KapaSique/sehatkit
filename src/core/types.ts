@@ -4,8 +4,6 @@ import type { ComponentType } from 'react';
 export type Lang = 'en' | 'ur' | 'hi' | 'ar' | 'es' | 'fr' | 'sw';
 
 export type Dict = Record<string, string>;
-/** Per-language string tables. English is mandatory and is the fallback. */
-export type Strings = { en: Dict } & Partial<Record<Lang, Dict>>;
 
 export type TestId = 'vision' | 'near' | 'hearing' | 'color' | 'pulse' | 'breath';
 
@@ -73,14 +71,15 @@ export interface ScreeningModule {
   id: TestId;
   /** i18n namespace; strings are registered under it. */
   ns: string;
-  /** Emoji used as the tile icon. */
+  /** Emoji for the plain-text referral message; screens draw `ModuleIcon` instead. */
   icon: string;
   /** i18n keys inside `ns`. */
   title: string;
   blurb: string;
   minutes: number;
   needs: Need[];
-  strings: Strings;
+  /** English strings. The other languages sit next to them and load through src/i18n/locales. */
+  strings: Dict;
   Component: ComponentType<ModuleProps>;
   /** Optional rich view of a finished result (charts etc.) on the results screen. */
   ResultView?: ComponentType<{ result: TestResult }>;

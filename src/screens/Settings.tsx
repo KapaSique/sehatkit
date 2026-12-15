@@ -26,8 +26,12 @@ import { speak } from '../core/voice';
 import { useT } from '../i18n';
 import { Screen } from '../ui';
 import { STROKE } from '../ui/icons';
-import { ConfirmSheet, LanguageList, LogoMark, Segmented, Sheet, Toggle } from './parts';
+import { Segmented, Toggle } from './controls';
+import { LanguageList } from './LanguageList';
+import { LogoMark } from './LogoMark';
+import { ConfirmSheet, Sheet } from './sheets';
 import { toast } from './toast';
+import { useChangeLang } from './useChangeLang';
 import { promptInstall, usePwa } from './pwa';
 import './shell.css';
 
@@ -49,6 +53,7 @@ const chevron = <ChevronRight className="sk-flip" size={18} strokeWidth={STROKE}
 export function Settings() {
   const t = useT();
   const { settings, update } = useSettings();
+  const changeLang = useChangeLang();
   const pwa = usePwa();
   const [langOpen, setLangOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -201,7 +206,7 @@ export function Settings() {
         <LanguageList
           value={settings.lang}
           onPick={(lang) => {
-            update({ lang });
+            void changeLang(lang);
             setLangOpen(false);
           }}
         />

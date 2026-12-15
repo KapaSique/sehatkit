@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
-import { strings } from './strings';
+import strings from './strings/en';
 
 // Test screens load on demand: the home screen ships without them.
 const ColorResultView = lazy(() => import('./components/ColorResultView').then((m) => ({ default: m.ColorResultView })));

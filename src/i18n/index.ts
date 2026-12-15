@@ -1,18 +1,41 @@
 import { useCallback } from 'react';
 import { useSettings } from '../core/settings';
-import type { Lang, Strings } from '../core/types';
+import type { Dict, Lang, TestId } from '../core/types';
 
 /**
  * Tiny namespaced i18n.
- * Every feature registers its own string table under a namespace, so features never edit a shared file.
- *   registerStrings('vision', { en: {...}, ur: {...} })
+ * Every feature keeps its own string tables, one file per language, under a namespace.
  *   const t = useT('vision'); t('title'); t('common:next'); t('result.score', { n: 3 })
  * Lookup order: current language → English → the key itself.
+ *
+ * English ships with the app. Every other language is one chunk (src/i18n/locales/<lang>.ts) that main.tsx loads
+ * before the first render and useChangeLang before a switch; the service worker stores all of them for offline use.
  */
-const registry = new Map<string, Strings>();
+const tables = new Map<Lang, Map<string, Dict>>();
 
-export function registerStrings(ns: string, strings: Strings): void {
-  registry.set(ns, strings);
+export function registerStrings(ns: string, dict: Dict, lang: Lang = 'en'): void {
+  const table = tables.get(lang) ?? new Map<string, Dict>();
+  table.set(ns, dict);
+  tables.set(lang, table);
+}
+
+/** Every namespace in one language. */
+export type Locale = Record<'common' | TestId, Dict>;
+
+const LOCALES: Record<Exclude<Lang, 'en'>, () => Promise<{ default: Locale }>> = {
+  ur: () => import('./locales/ur'),
+  hi: () => import('./locales/hi'),
+  ar: () => import('./locales/ar'),
+  es: () => import('./locales/es'),
+  fr: () => import('./locales/fr'),
+  sw: () => import('./locales/sw'),
+};
+
+/** Load a language's strings. Rejects when the chunk cannot be fetched (no network before the app is stored offline). */
+export async function loadLocale(lang: Lang): Promise<void> {
+  if (lang === 'en' || tables.has(lang)) return;
+  const { default: locale } = await LOCALES[lang]();
+  for (const [ns, dict] of Object.entries(locale)) registerStrings(ns, dict, lang);
 }
 
 export type TFn = (key: string, params?: Record<string, string | number>) => string;
@@ -25,8 +48,7 @@ export function translate(lang: Lang, defaultNs: string, key: string, params?: R
     ns = key.slice(0, idx);
     k = key.slice(idx + 1);
   }
-  const table = registry.get(ns);
-  let s = table?.[lang]?.[k] ?? table?.en[k] ?? key;
+  let s = tables.get(lang)?.get(ns)?.[k] ?? tables.get('en')?.get(ns)?.[k] ?? key;
   if (params) {
     for (const [p, v] of Object.entries(params)) s = s.split(`{${p}}`).join(String(v));
   }
