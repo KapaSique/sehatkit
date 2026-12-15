@@ -434,3 +434,13 @@ export function Gauge({
     </div>
   );
 }
+
+/** The `?debug=pulse` line: English, left to right in every language, and selectable for copying. */
+export function DebugLine({ text }: { text: string }) {
+  if (!text) return null;
+  return (
+    <p className="pulse-debug" dir="ltr" lang="en">
+      {text}
+    </p>
+  );
+}

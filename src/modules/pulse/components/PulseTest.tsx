@@ -35,9 +35,11 @@ import { PPG_FS, analysePpg } from '../logic/ppg';
 import { triagePulse } from '../logic/triage';
 import { FingerIllustration } from './FingerIllustration';
 import { PulseGauge } from './PulseResultView';
-import { PulseMeasure, type CamError, type Recording } from './PulseMeasure';
-import { buzz, useWakeLock } from './device';
-import { AdviceList, Figure, Lead, Needs, Report, Ring, StepScreen, Wave } from './shared';
+import { describeEstimate, describeProbe } from '../logic/probe';
+import type { CamError } from './camera';
+import { PulseMeasure, type Recording } from './PulseMeasure';
+import { buzz, debugPulse, useWakeLock } from './device';
+import { AdviceList, DebugLine, Figure, Lead, Needs, Report, Ring, StepScreen, Wave } from './shared';
 import '../pulse.css';
 
 type Phase = 'intro' | 'age' | 'rest' | 'resting' | 'howto' | 'measure' | 'camFail' | 'symptoms' | 'result';
@@ -272,8 +274,8 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
             setPhase('camFail');
           }}
           onCancel={() => setPhase('howto')}
-          onGiveUp={() => {
-            setRec({ samples: [], losses: 0 });
+          onGiveUp={(r) => {
+            setRec(r);
             setPhase('symptoms');
           }}
         />
@@ -379,6 +381,9 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
       <Text type="supporting" color="secondary" textWrap="pretty" display="block">
         {t('result.limits')}
       </Text>
+      {rec && debugPulse() && (
+        <DebugLine text={`${describeProbe(rec.probe)}${est ? ` · ${describeEstimate(est, rec.losses)}` : ''}`} />
+      )}
     </Screen>
   );
 }

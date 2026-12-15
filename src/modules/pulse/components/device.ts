@@ -35,3 +35,8 @@ export function buzz(pattern: number | number[]): void {
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
+
+/** `?debug=pulse` in the address: show which camera is read and how well (see logic/probe.ts). */
+export function debugPulse(): boolean {
+  return typeof location !== 'undefined' && /[?&]debug=pulse\b/.test(location.href);
+}

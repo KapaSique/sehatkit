@@ -377,6 +377,18 @@
   gap: var(--spacing-2);
 }
 
+/* ---------- ?debug=pulse ---------- */
+.pulse-debug {
+  margin: 0;
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+  user-select: text;
+  color: var(--color-text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pulse-ring__bar {
     transition: none;
