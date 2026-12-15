@@ -9,7 +9,7 @@ Read `AGENTS.md` for the Astryx CLI; use `npx astryx component <Name>` before us
 - **Brand:** deep clinic green (`--color-accent` #0B5D56). **Signal:** saffron (`--color-warning` #E8952E), used sparingly.
 - **Ink hero:** a deep green-black surface (`<InkTheme>` in `src/ui/theme.tsx`) with saffron actions. It is used once per screen at most.
 - **Type:** Bricolage Grotesque (headings, numbers) and Figtree (body). Urdu, Arabic and Hindi fall back to Noto and system faces. Never set raw font sizes: use `Heading level/type` and `Text type`.
-- **Icons:** Lucide only, stroke 1.75 (`STROKE` in `src/ui/icons.tsx`). `MODULE_ICON`, `NEED_ICON` and `STATUS_ICON` map domain concepts to glyphs. No emoji in the app chrome. Emoji may stay inside test content where they are part of the stimulus or instructions.
+- **Icons:** Lucide only, stroke 1.75 (`STROKE` in `src/ui/icons.ts`). `MODULE_ICON`, `NEED_ICON` and `STATUS_ICON` map domain concepts to glyphs. No emoji in the app chrome. Emoji may stay inside test content where they are part of the stimulus or instructions.
 - **Status:** always glyph plus words (`StatusBadge`, an Astryx `Token`). Colour is never the only signal.
 - **Living element:** `<Orb>` (`src/ui/Orb.tsx`, a React Bits WebGL orb with a CSS fallback). Use it only where the app is "present": the home hero, and optionally while measuring or speaking (`active`). It is decorative and `aria-hidden`.
 
@@ -22,7 +22,7 @@ Read `AGENTS.md` for the Astryx CLI; use `npx astryx component <Name>` before us
    - `src/index.css` is in `legacy` and can never override an Astryx component.
    - New styles go in `@layer app { … }` (see `src/ui/sehat.css`).
    - Module CSS files are unlayered, so they beat everything. Keep their selectors scoped to the module's own classes.
-5. **Touch first:** controls are at least 44px tall (`--size-element-md`) and primary actions 52px (`size="lg"`).
+5. **Touch first:** controls are at least 48px tall (`--size-element-md`), primary actions 56px (`size="lg"`), test answers 64px.
 6. **Accessibility is not optional:**
    - Keep every `aria-*`, focus target and live region.
    - Use logical CSS properties for RTL, and add `sk-flip` to directional icons.
@@ -55,4 +55,5 @@ The full brief, with references (Oura, Function Health, NHS care cards, Apple He
 
 ```bash
 npx tsc -b && npm test && npm run lint && npm run build
+npm run check:offline   # the build still works with the server stopped
 ```

@@ -1,81 +1,94 @@
-# SehatKit — architecture & contributor contract
+# SehatKit architecture
 
-**SehatKit** ("sehat" = health in Urdu/Hindi) is a free, offline-first, multilingual PWA that turns any phone into a
-basic health-screening kit for people far from clinics: distance vision, near vision / reading-glasses power,
-hearing, colour vision, child breathing rate (WHO IMCI pneumonia sign), and heart rate via the camera.
-It produces a triage result per test (pass / monitor / refer / urgent / inconclusive) and a **QR referral card**
-that a health worker can scan with any phone camera — no server, no account, no data leaves the device.
-A **Community Health Worker (CHW) mode** keeps a local register of many people and exports CSV.
-
-Built for the *Code for Humanity* hackathon. Judging: Impact 30%, Innovation 25%, Technical excellence 20%,
-UX & accessibility 15%, Scalability & sustainability 10%. The challenge text also mentions *self-measurement* and
-*reducing measurement-related waste* — SehatKit is exactly that: self-measurement with a device people already own,
-replacing equipment, wasted trips and paper forms.
+SehatKit ("sehat" means health in Urdu and Hindi) is an offline-first PWA that turns a phone into a basic screening kit:
+distance vision, near vision and reading glasses, hearing, colour vision, a child's breathing rate and heart rate. Each
+test ends in a triage result (pass / monitor / refer / urgent / inconclusive). Results can leave the phone only as a QR
+referral card, a shared link or a CSV file that the user exports. There is no server and no account.
 
 ## Stack
-React 19 + TypeScript (strict-ish, `noUnusedLocals`) + Vite 8. No router library, no CSS framework, no state library.
-Dependencies available: `react`, `react-dom`, `qrcode`. Dev: `vitest`, `vite-plugin-pwa`.
-**Do not add dependencies.** Do not run `npm install`. If you truly need one, say so in your final report.
 
-Commands (run from repo root):
-- `npx tsc -b` — typecheck (must pass for your files)
-- `npx vitest run <path>` — unit tests
-- `npm run build` — production build
+React 19, TypeScript and Vite. The interface is built on Astryx (`@astryxdesign/core`) with the theme in `src/themes/sehat`;
+see [DESIGN.md](DESIGN.md). There is no router or state library: `src/core/router.ts` reads hash routes and
+`src/core/store.ts` keeps data in local storage. `package.json` is the full list of dependencies. Please don't add runtime
+ones: every kilobyte has to reach a cheap phone once, over a slow network.
 
-## Folder ownership (parallel contributors — stay inside your folder)
-| Path | Owner |
+```bash
+npx tsc -b && npm test && npm run lint && npm run build
+npm run check:offline
+```
+
+## Where things are
+
+| Path | What it holds |
 |---|---|
-| `src/core/*`, `src/ui/index.tsx`, `src/i18n/index.ts`, `src/modules/registry.ts`, `src/modules/_stub.tsx` | lead (read-only for you; you may ADD exports to `src/ui/index.tsx` only if you are the shell agent) |
-| `src/App.tsx`, `src/main.tsx`, `src/screens/**`, `src/i18n/common.ts`, `src/index.css`, `index.html`, `public/**`, `vite.config.ts` | shell agent |
-| `src/modules/vision/**` (exports `visionModule`, `nearModule`) | vision agent |
-| `src/modules/hearing/**` (exports `hearingModule`) | hearing agent |
-| `src/modules/color/**` (exports `colorModule`) | sensors agent |
-| `src/modules/pulse/**` (exports `pulseModule`) | sensors agent |
-| `src/modules/breath/**` (exports `breathModule`) | sensors agent |
+| `src/core/` | module contract (`types.ts`), settings, store, voice, router, screen calibration |
+| `src/i18n/` | `index.ts` (lookup and loading), `common/<lang>.ts` (shared strings), `locales/<lang>.ts` (one bundle per language) |
+| `src/ui/` | shared primitives, icons, theme switching, the orb |
+| `src/themes/sehat/` | Astryx theme; `sehat.css` and `sehat.js` are generated from `sehatTheme.ts` |
+| `src/screens/` | app shell: onboarding, home, results, referral card and viewer, register, settings, service-worker updates |
+| `src/modules/<id>/` | one screening each: `index.ts`, components, `logic/`, `strings/`. Distance and near vision share `vision/` |
 
-Never edit files you don't own. Never `git commit` (the lead commits). If another folder has type errors while you
-work, ignore them — they are mid-edit by someone else; only your own files must typecheck.
+## Module contract
 
-## Contracts (see `src/core/types.ts` — read it)
-A module is a `ScreeningModule`: `{ id, ns, icon, title, blurb, minutes, needs, strings, Component, ResultView? }`.
-- `Component` receives `{ person, onComplete(result), onExit() }`. It owns its whole flow: intro/instructions →
-  setup checks → test → its own short result screen → calls `onComplete(result)`.
-  The host then saves the result and navigates to `#/results`.
-- `TestResult.metrics` — short machine-readable keys (they go into the QR code: keep total small, numbers rounded).
-- `TestResult.summary` / `advice[]` — i18n keys **inside your namespace**; the results screen renders them with
-  `translate(lang, mod.ns, key, result.summaryParams)`.
-- `ResultView` (optional) — rich view of a finished result for the results screen (e.g. audiogram SVG).
-- `person.age` may be undefined — handle it (ask inside your flow if the test needs it, e.g. near vision, breathing).
+A module is a `ScreeningModule` from `src/core/types.ts`. Read the comments there; in short:
 
-## Shared building blocks
-- `src/ui/index.tsx`: `Screen` (page layout: title, back, sticky footer), `Button`, `Card`, `Progress`,
-  `ChoiceGrid` (big answer buttons), `Callout`, `StatusBadge`, `Steps`, `SpeakButton`. Use them — consistent look.
-- Styling: CSS variables in `src/index.css` (`--brand`, `--ink`, `--surface`, status colours, `--radius`…).
-  Put module-specific CSS in a `.css` file inside your folder, imported by your component; prefix classes with your
-  module id (e.g. `.hearing-…`). Never hard-code colours that would break high-contrast mode — use the variables.
-  Exception: physically meaningful colours (colour-vision plates, optotypes black-on-white) may be literal.
-- i18n: `useT(ns)` → `t('key', params)`; `t('common:next')` for shared words (back, next, start, continue, done,
-  skip, retry, cancel, yes, no, listen, status.*). Provide **all 7 languages** for your namespace:
-  en, ur, hi, ar, es, fr, sw. Natural, simple wording (reading level of a 10-year-old; many users have low literacy).
-  Keep `en` as the source. Use `{param}` placeholders.
-- Voice: `useSpeak()` / `useSpeakOnChange(text)` from `src/core/voice.ts` — read every instruction screen aloud
-  (auto when it appears) and give a `SpeakButton` to repeat it. Respect that speech may be unavailable.
-- Calibration: `src/core/calibration.ts` — `getCalibration()` gives CSS px per mm after the user matched a bank/ID card.
-  Vision agent builds the calibration UI as an exported component `CalibrateScreen` from `src/modules/vision`
-  (`{ onDone(): void; onCancel(): void }`) — the shell links to it from settings, other modules may import it.
-- Storage: `src/core/store.ts` (current screening + register, localStorage, subscribe hooks).
-- Settings: `useSettings()` — `lang`, `voice`, `textSize`, `contrast`, `chw`, `onboarded`.
-- Routing: `navigate('/path')`, `useRoute()`, `getQuery()` in `src/core/router.ts` (hash routes).
+- `Component` receives `{ person, onComplete(result), onExit() }` and owns the whole flow: instructions, setup checks, test,
+  short result screen, then `onComplete(result)`. The host saves the result and opens `#/results`.
+- `TestResult.metrics` holds short keys with rounded numbers. They travel inside the QR code, so keep them few.
+- `TestResult.summary` and `advice[]` are i18n keys in the module's own namespace.
+- `keyMetrics` and `formatMetric` decide which 2–3 numbers people see. `ResultView` adds a rich view such as the audiogram.
+- `person.age` may be undefined. If the test needs it, ask inside the flow.
 
-## Quality bar (this is judged)
-- **Medical honesty**: screening, not diagnosis. Cite real criteria (WHO, IMCI, ETDRS/logMAR, WHO hearing grades)
-  in code comments. Thresholds conservative: when unsure → `refer`, never false reassurance. Handle unreliable
-  measurements → `inconclusive` with a clear retry path.
-- **Accessibility**: touch targets ≥ 44px, works one-handed on a 360px-wide phone, keyboard operable, ARIA labels,
-  `aria-live` for dynamic feedback, no information conveyed by colour alone (except colour-vision test itself),
-  respects RTL (`dir=rtl` on <html> for ur/ar — use logical CSS properties: `margin-inline-start`, `inset-inline-*`).
-- **Offline**: no network calls, no external fonts/CDNs, no images from the web. Inline SVG / emoji only.
-- **Pure logic in separate files with unit tests** (`*.test.ts` next to the code, Vitest): scoring, staircases,
-  signal processing, triage thresholds. Technical excellence is 20% of the grade — the logic must be real.
-- Clean, commented TypeScript. No `any` unless unavoidable. No console noise.
-- Performance: cheap Android phones. No heavy work on the main thread loop beyond what's needed.
+`index.ts` loads the test component with `lazy()`, so the home screen ships without it.
+
+### Shared building blocks
+
+- **Interface:** `Screen`, `Button`, `ChoiceGrid`, `Callout`, `StatusBadge`, `Steps` and `SpeakButton` from `src/ui/index.tsx`.
+  `useStepFocus(step)` moves focus and scroll to the top when a step changes.
+- **Strings:** `const t = useT('<ns>')`, then `t('key', { n: 3 })`, and `t('common:next')` for shared words.
+- **Voice:** `useSpeakOnChange(text)` reads an instruction when it appears. It stays silent if the phone has no voice for the language.
+- **Calibration:** `getCalibration()` gives CSS pixels per millimetre after the user has matched a bank card.
+
+## Offline and updates
+
+The service worker (generated by vite-plugin-pwa, configured in `vite.config.ts`) precaches every built file, including all
+tests and languages. After the first visit nothing is fetched again. A new version downloads in the background and waits:
+`src/screens/pwa.ts` applies it with one reload on a screen where that interrupts nothing, never during a test.
+
+`npm run check:offline` proves the first part. It serves `dist/`, waits for the service worker, stops the server, then
+reloads, requests every built file, opens every route and switches through every language.
+
+## Add a screening module
+
+1. Add the id to `TestId` in `src/core/types.ts` and run `npm run typecheck`. The errors are your checklist for steps 2–4.
+2. Create `src/modules/<id>/`:
+   - `logic/`: scoring and triage as pure functions with unit tests. Name the source of each threshold in a comment.
+   - `strings/<lang>.ts`: one file for each of the 7 languages, with the same keys.
+   - the flow component, and `index.ts` exporting the `ScreeningModule`. `src/modules/breath/` is a compact example.
+3. Add the strings to each `src/i18n/locales/<lang>.ts` and to `src/i18n/common.test.ts`.
+4. Add an icon in `src/ui/icons.ts` and an unused letter in `TEST_CODES` in `src/screens/referral/codec.ts`. Never change or
+   reuse an existing letter: cards already printed depend on them.
+5. Add the module to `MODULES` in `src/modules/registry.ts`. Home, results, referral card, register and CSV pick it up from there.
+6. Optional: a paragraph on the method for the About screen (`SCIENCE` in `src/screens/About.tsx`).
+
+## Add a language
+
+1. Add the code to `Lang` in `src/core/types.ts` and an entry to `LANGS` in `src/core/settings.ts`. For a right-to-left
+   script, add it to `RTL_LANGS` too.
+2. Translate the string files: `src/i18n/common/`, `src/modules/{breath,color,hearing,pulse}/strings/` and
+   `src/modules/vision/strings/{vision,near}/`. Copy `en.ts` to `<lang>.ts` in each.
+3. Bundle them in `src/i18n/locales/<lang>.ts` (copy `fr.ts`) and add it to `LOCALES` in `src/i18n/index.ts`.
+4. If the script needs its own font stack or line height, add a `:root[lang='…']` rule in `src/index.css` and `src/ui/sehat.css`.
+   Use system fonts.
+5. Run `npm test`. `common.test.ts` fails for any missing key or placeholder.
+6. Read every test on a phone in the new language, at normal and large text. Ask a native speaker to check the advice texts:
+   the wording must stay screening, never a diagnosis.
+
+## Quality bar
+
+- **Medical honesty:** screening, not diagnosis. When unsure, refer. An unreliable measurement is `inconclusive` with a way
+  to try again, never a pass.
+- **Accessibility:** touch targets from [DESIGN.md](DESIGN.md), usable with one hand on a 360 px screen, with a keyboard and with
+  a screen reader. Nothing is shown by colour alone, apart from the colour plates themselves. Use logical CSS properties for RTL.
+- **Offline:** no network calls, no CDN, no web fonts from a server.
+- **Real logic:** anything that decides a result is a pure function with tests beside it.
