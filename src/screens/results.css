@@ -521,6 +521,14 @@
     letter-spacing: 0;
     line-height: revert-layer;
   }
+  /* Nastaliq: the title's tall strokes clear the status word above it, and its own first line */
+  :root[lang='ur'] .sk-verdict .sk-verdict__title {
+    line-height: 2;
+    margin-block-start: 0.3em;
+  }
+  :root[lang='ur'] .sk-check {
+    padding-block-start: var(--spacing-6);
+  }
 
   /* ---------- print: only the slip, on white paper, one A4 page ---------- */
   @media print {

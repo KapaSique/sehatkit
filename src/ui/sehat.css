@@ -171,8 +171,11 @@
     text-overflow: clip;
     line-height: var(--sk-badge-leading);
   }
+  /* Nastaliq: room for the strokes inside the stamp's outline, and none of them cut at its edge */
   :root[lang='ur'] .sk-badge {
-    --sk-badge-leading: 1.9;
+    --sk-badge-leading: 2.2;
+    padding-block: 5px 4px;
+    overflow: visible;
   }
   :root:is([lang='ar'], [lang='hi']) .sk-badge {
     --sk-badge-leading: 1.5;
@@ -496,6 +499,26 @@
   }
   :root:is([lang='ur'], [lang='ar'], [lang='hi']) .sk-hero__title {
     line-height: var(--text-display-1-leading);
+  }
+  /* Nastaliq strokes rise above the title's line: keep them out from under the sticky header. Most of it is a shift
+     inside the title row, so the test screens keep their height on short phones. */
+  :root[lang='ur'] .sk-screen__head {
+    padding-block-start: var(--spacing-4);
+  }
+  :root[lang='ur'] .sk-screen__title {
+    translate: 0 0.36em;
+  }
+  /* Results are sentences to read: there the lines get enough room that no stroke meets the line above.
+     Test screens keep the tighter leading, they have to fit a short phone; so does the printed card (one sheet). */
+  @media screen {
+    :root[lang='ur'] .sk-screen:has(.sk-verdict, .sk-ticket, .vision-verdict, .pulse-report, .hearing-result) {
+      --text-body-leading: 2.35;
+      --text-large-leading: 2.35;
+      --text-label-leading: 2.3;
+      --text-supporting-leading: 2.3;
+      --text-heading-2-leading: 1.85;
+      --text-heading-3-leading: 1.85;
+    }
   }
   :root[lang='ar'] [data-astryx-theme] {
     --text-display-1-leading: 1.4;

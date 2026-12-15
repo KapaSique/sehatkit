@@ -731,6 +731,9 @@
   :root[lang='ur'] :is(.hearing-say__text, .hearing-pad__label, .hearing-choice__text) {
     line-height: 2.2;
   }
+  :root[lang='ur'] .hearing-result .hearing-say__text {
+    line-height: 2.4;
+  }
   :root:is([lang='ar'], [lang='hi']) :is(.hearing-say__text, .hearing-pad__label, .hearing-choice__text) {
     line-height: 1.6;
   }

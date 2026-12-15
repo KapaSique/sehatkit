@@ -140,6 +140,11 @@
 }
 
 /* ---------- result report ---------- */
+/* a bold sentence in Nastaliq needs more than the running-text leading to keep its lines apart */
+:root[lang='ur'] .pulse-report__summary {
+  line-height: 2.5;
+}
+
 .pulse-report__detail {
   padding-block-start: var(--spacing-4);
   border-block-start: 1px solid var(--color-border);
@@ -296,6 +301,15 @@
   text-overflow: ellipsis;
   overflow: hidden;
   max-width: 100%;
+}
+/* Nastaliq hangs low in its line: lift the label to the middle of its zone, and cut it at its sides only */
+:root[lang='ur'] .pulse-gauge__zone {
+  overflow: visible;
+}
+:root[lang='ur'] .pulse-gauge__zonelabel {
+  overflow-x: clip;
+  overflow-y: visible;
+  translate: 0 -0.35em;
 }
 
 .pulse-gauge__marker {

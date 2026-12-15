@@ -556,6 +556,10 @@
   .vision-result__summary {
     letter-spacing: -0.02em;
   }
+  /* a bold sentence in Nastaliq: at heading leading its lines run into each other */
+  :root[lang='ur'] .vision-result__summary {
+    line-height: 2.5;
+  }
 
   .vision-report__body {
     min-width: 0;

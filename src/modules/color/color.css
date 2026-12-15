@@ -61,6 +61,10 @@
   gap: var(--spacing-3);
 }
 
+:root[lang='ur'] .color-rv {
+  line-height: 2.4;
+}
+
 .color-rv__row {
   display: flex;
   flex-wrap: wrap;
