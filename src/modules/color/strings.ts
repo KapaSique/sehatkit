@@ -26,7 +26,7 @@ export const strings: Strings = {
     'plate.digit': 'Number {d}',
     'plate.none': 'I see no number',
     'result.heading': 'Your result',
-    'result.normal': 'You read all the colour pictures. Your colour vision looks normal.',
+    'result.normal': 'You read enough of the colour pictures. Your colour vision looks normal.',
     'result.protan':
       'You missed several red-green pictures. You may have red-green colour blindness (red-weak type, “protan”).',
     'result.deutan':
@@ -91,7 +91,7 @@ export const strings: Strings = {
     'plate.digit': 'نمبر {d}',
     'plate.none': 'مجھے کوئی نمبر نظر نہیں آتا',
     'result.heading': 'آپ کا نتیجہ',
-    'result.normal': 'آپ نے تمام رنگین تصویریں پڑھ لیں۔ آپ کی رنگوں کی پہچان ٹھیک لگتی ہے۔',
+    'result.normal': 'آپ نے کافی رنگین تصویریں پڑھ لیں۔ آپ کی رنگوں کی پہچان ٹھیک لگتی ہے۔',
     'result.protan': 'آپ سے کئی سرخ-سبز تصویریں رہ گئیں۔ ہو سکتا ہے آپ کو سرخ-سبز رنگ اندھا پن ہو (سرخ کمزور قسم، "پروٹان")۔',
     'result.deutan': 'آپ سے کئی سرخ-سبز تصویریں رہ گئیں۔ ہو سکتا ہے آپ کو سرخ-سبز رنگ اندھا پن ہو (سبز کمزور قسم، "ڈیوٹان")۔',
     'result.rg': 'آپ سے کئی سرخ-سبز تصویریں رہ گئیں۔ ہو سکتا ہے آپ کو سرخ-سبز رنگ اندھا پن ہو۔',
@@ -152,7 +152,7 @@ export const strings: Strings = {
     'plate.digit': 'अंक {d}',
     'plate.none': 'मुझे कोई अंक नहीं दिखता',
     'result.heading': 'आपका नतीजा',
-    'result.normal': 'आपने सभी रंगीन तस्वीरें पढ़ लीं। आपकी रंग पहचान सामान्य लगती है।',
+    'result.normal': 'आपने पर्याप्त रंगीन तस्वीरें पढ़ लीं। आपकी रंग पहचान सामान्य लगती है।',
     'result.protan': 'आपसे कई लाल-हरी तस्वीरें छूट गईं। हो सकता है आपको लाल-हरा रंग-अंधापन हो (लाल-कमज़ोर प्रकार, "प्रोटान")।',
     'result.deutan': 'आपसे कई लाल-हरी तस्वीरें छूट गईं। हो सकता है आपको लाल-हरा रंग-अंधापन हो (हरा-कमज़ोर प्रकार, "ड्यूटान")।',
     'result.rg': 'आपसे कई लाल-हरी तस्वीरें छूट गईं। हो सकता है आपको लाल-हरा रंग-अंधापन हो।',
@@ -213,7 +213,7 @@ export const strings: Strings = {
     'plate.digit': 'الرقم {d}',
     'plate.none': 'لا أرى أي رقم',
     'result.heading': 'نتيجتك',
-    'result.normal': 'قرأت كل الصور الملونة. رؤيتك للألوان تبدو طبيعية.',
+    'result.normal': 'قرأت عددًا كافيًا من الصور الملونة. رؤيتك للألوان تبدو طبيعية.',
     'result.protan': 'فاتتك عدة صور أحمر-أخضر. قد يكون لديك عمى ألوان أحمر-أخضر (نوع ضعف الأحمر، «بروتان»).',
     'result.deutan': 'فاتتك عدة صور أحمر-أخضر. قد يكون لديك عمى ألوان أحمر-أخضر (نوع ضعف الأخضر، «ديوتان»).',
     'result.rg': 'فاتتك عدة صور أحمر-أخضر. قد يكون لديك عمى ألوان أحمر-أخضر.',
@@ -274,7 +274,7 @@ export const strings: Strings = {
     'plate.digit': 'Número {d}',
     'plate.none': 'No veo ningún número',
     'result.heading': 'Tu resultado',
-    'result.normal': 'Leíste todas las imágenes de colores. Tu visión de colores parece normal.',
+    'result.normal': 'Leíste suficientes imágenes de colores. Tu visión de colores parece normal.',
     'result.protan': 'Fallaste varias imágenes rojo-verde. Podrías tener daltonismo rojo-verde (tipo rojo débil, «protán»).',
     'result.deutan': 'Fallaste varias imágenes rojo-verde. Podrías tener daltonismo rojo-verde (tipo verde débil, «deután»).',
     'result.rg': 'Fallaste varias imágenes rojo-verde. Podrías tener daltonismo rojo-verde.',
@@ -317,14 +317,14 @@ export const strings: Strings = {
   fr: {
     title: 'Vision des couleurs',
     blurb: 'Savoir si vous voyez les couleurs autrement (daltonisme).',
-    'intro.heading': 'Voyez-vous les couleurs comme la plupart des gens ?',
+    'intro.heading': 'Voyez-vous les couleurs comme la plupart des gens ?',
     'intro.why':
       'Environ 1 garçon ou homme sur 12, et 1 fille ou femme sur 200, voient certaines couleurs autrement. Beaucoup ne le savent jamais. Le savoir aide à l’école, au travail et pour la sécurité. Un changement de la vision des couleurs peut aussi être un signe précoce de maladie des yeux ou de diabète.',
     'intro.how':
       'Vous verrez environ 9 images faites de points de couleur. Chaque image cache un chiffre. Touchez le chiffre que vous voyez.',
     'intro.sampleAria': 'Image d’exemple faite de points, avec le chiffre 5',
     calibration:
-      'Les écrans de téléphone ne sont pas réglés pour les couleurs : ce test donne seulement une indication. Un agent de santé peut le confirmer avec des planches imprimées.',
+      'Les écrans de téléphone ne sont pas réglés pour les couleurs : ce test donne seulement une indication. Un agent de santé peut le confirmer avec des planches imprimées.',
     'setup.heading': 'Préparez-vous',
     'setup.bright': 'Mettez la luminosité de l’écran au maximum.',
     'setup.night': 'Désactivez le mode nuit, le filtre de lumière bleue ou le mode lecture. Ils changent les couleurs.',
@@ -332,19 +332,19 @@ export const strings: Strings = {
     'setup.glasses': 'Mettez vos lunettes si vous en portez.',
     'setup.distance': 'Tenez le téléphone à bout de bras, droit devant vous.',
     'setup.answer':
-      'Touchez le chiffre que vous voyez. Si vous ne voyez aucun chiffre, touchez « Je ne vois aucun chiffre ». Ne devinez pas.',
+      'Touchez le chiffre que vous voyez. Si vous ne voyez aucun chiffre, touchez « Je ne vois aucun chiffre ». Ne devinez pas.',
     'setup.go': 'Commencer le test',
     'plate.count': 'Image {n} sur {total}',
     'plate.aria': 'Image de points {n}',
-    'plate.ask': 'Quel chiffre voyez-vous ?',
+    'plate.ask': 'Quel chiffre voyez-vous ?',
     'plate.digit': 'Chiffre {d}',
     'plate.none': 'Je ne vois aucun chiffre',
     'result.heading': 'Votre résultat',
-    'result.normal': 'Vous avez lu toutes les images en couleur. Votre vision des couleurs semble normale.',
+    'result.normal': 'Vous avez lu assez d’images en couleur. Votre vision des couleurs semble normale.',
     'result.protan':
-      'Vous avez manqué plusieurs images rouge-vert. Vous avez peut-être un daltonisme rouge-vert (type rouge faible, « protan »).',
+      'Vous avez manqué plusieurs images rouge-vert. Vous avez peut-être un daltonisme rouge-vert (type rouge faible, « protan »).',
     'result.deutan':
-      'Vous avez manqué plusieurs images rouge-vert. Vous avez peut-être un daltonisme rouge-vert (type vert faible, « deutan »).',
+      'Vous avez manqué plusieurs images rouge-vert. Vous avez peut-être un daltonisme rouge-vert (type vert faible, « deutan »).',
     'result.rg': 'Vous avez manqué plusieurs images rouge-vert. Vous avez peut-être un daltonisme rouge-vert.',
     'result.tritan':
       'Vous avez manqué les images bleu-jaune. Cela peut être le signe d’un problème aux yeux. Consultez un agent de santé.',
@@ -353,12 +353,12 @@ export const strings: Strings = {
       'Vous n’avez pas pu lire la première image, que presque tout le monde voit. L’écran ou la lumière posent peut-être problème.',
     'advice.normal': 'Rien à faire. Vous pouvez refaire le test quand vous voulez.',
     'advice.calibration':
-      'Les écrans de téléphone ne sont pas réglés pour les couleurs : ce résultat est une indication, pas un diagnostic.',
+      'Les écrans de téléphone ne sont pas réglés pour les couleurs : ce résultat est une indication, pas un diagnostic.',
     'advice.rgCommon':
       'Le daltonisme rouge-vert est fréquent et souvent présent dès la naissance. Il ne s’aggrave pas et ce n’est pas une maladie. Il ne se soigne pas, mais on vit bien avec.',
     'advice.rgSchool':
       'Prévenez l’enseignant. Utilisez des étiquettes ou des motifs, pas seulement des couleurs (cartes, graphiques, crayons de couleur).',
-    'advice.rgSafety': 'Repérez les feux de circulation par leur place : le rouge est en haut, le vert en bas.',
+    'advice.rgSafety': 'Repérez les feux de circulation par leur place : le rouge est en haut, le vert en bas.',
     'advice.rgCareers':
       'Certains métiers demandent une vision complète des couleurs (pilote, électricien, certains emplois de conduite et dans l’armée). Renseignez-vous avant de choisir une formation.',
     'advice.confirm': 'Un agent de santé ou une clinique des yeux peut le confirmer avec un test imprimé.',
@@ -367,13 +367,13 @@ export const strings: Strings = {
       'Chez l’adulte, les troubles bleu-jaune peuvent venir du diabète, du glaucome, de la cataracte ou de certains médicaments. Certains se soignent.',
     'advice.screen': 'Augmentez la luminosité, désactivez le mode nuit et utilisez une bonne lumière du jour.',
     'advice.retry': 'Puis refaites le test.',
-    'rv.rg': 'Images rouge-vert : {n} sur {total} manquées',
-    'rv.by': 'Images bleu-jaune : {n} sur {total} manquées',
-    'rv.byMissed': 'Images bleu-jaune manquées : {n}',
-    'rv.type.p': 'Profil : rouge faible (protan)',
-    'rv.type.d': 'Profil : vert faible (deutan)',
-    'rv.type.t': 'Profil : bleu-jaune (tritan)',
-    'rv.notDone': 'Test non terminé : la première image n’a pas pu être lue.',
+    'rv.rg': 'Images rouge-vert : {n} sur {total} manquées',
+    'rv.by': 'Images bleu-jaune : {n} sur {total} manquées',
+    'rv.byMissed': 'Images bleu-jaune manquées : {n}',
+    'rv.type.p': 'Profil : rouge faible (protan)',
+    'rv.type.d': 'Profil : vert faible (deutan)',
+    'rv.type.t': 'Profil : bleu-jaune (tritan)',
+    'rv.notDone': 'Test non terminé : la première image n’a pas pu être lue.',
     'metric.ty': 'Vision des couleurs',
     'metric.ty.n': 'normale',
     'metric.ty.p': 'tendance protan (rouge faible)',
@@ -407,7 +407,7 @@ export const strings: Strings = {
     'plate.digit': 'Namba {d}',
     'plate.none': 'Sioni namba yoyote',
     'result.heading': 'Matokeo yako',
-    'result.normal': 'Umesoma picha zote za rangi. Uonaji wako wa rangi unaonekana wa kawaida.',
+    'result.normal': 'Umesoma picha za rangi za kutosha. Uonaji wako wa rangi unaonekana wa kawaida.',
     'result.protan':
       'Umekosa picha kadhaa za nyekundu-kijani. Huenda una upofu wa rangi nyekundu-kijani (aina ya nyekundu dhaifu, “protan”).',
     'result.deutan':
