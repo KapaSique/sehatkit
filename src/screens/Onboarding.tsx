@@ -66,7 +66,7 @@ export function Onboarding() {
   useSpeakOnChange(spoken);
 
   return (
-    <section className={`sk-ob ${step === 0 ? 'sk-ob--lang' : ''}`} aria-roledescription="carousel">
+    <section className={`sk-ob ${step === 0 ? 'sk-ob--lang' : ''}`}>
       <InkTheme>
         {step === 0 ? (
           <WelcomeStage hasOrb={settings.contrast !== 'high'}>

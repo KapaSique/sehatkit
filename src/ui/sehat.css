@@ -120,7 +120,10 @@
     }
   }
 
-  /* ---------- rows that open another screen ---------- */
+  /* ---------- rows that open something ---------- */
+  .astryx-collapsible-trigger {
+    min-height: var(--size-element-md);
+  }
   .sk-navlist > * {
     min-height: var(--size-element-lg);
   }

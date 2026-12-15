@@ -300,7 +300,8 @@
     gap: var(--spacing-3);
     width: 100%;
     min-height: min(56vh, 440px);
-    padding: var(--spacing-8) var(--spacing-4);
+    /* more room on top: the ear tag sits there */
+    padding: var(--spacing-12) var(--spacing-4) var(--spacing-6);
     border: 2px solid var(--color-accent);
     border-radius: var(--radius-container);
     background: var(--color-background-card);
@@ -353,6 +354,16 @@
       0 0 0 31px var(--hearing-hairline);
     margin-block: var(--spacing-6) var(--spacing-5);
   }
+  /* short phones: the whole pad, with its state line, stays above the pause button */
+  @media (max-height: 700px) {
+    .hearing-pad {
+      min-height: 50vh;
+    }
+    .hearing-pad__mark {
+      inline-size: 96px;
+      block-size: 96px;
+    }
+  }
   .hearing-pad__label {
     max-width: 18ch;
     font-family: var(--font-family-heading);
@@ -367,7 +378,8 @@
     font-size: var(--text-heading-2-size);
     line-height: var(--text-heading-2-leading);
   }
-  .hearing-pad__state {
+  .hearing-pad::after {
+    content: attr(data-state);
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
   }
@@ -419,7 +431,6 @@
     border: 1px dashed var(--color-border-emphasized);
     border-radius: var(--radius-container);
     color: var(--color-text-secondary);
-    opacity: 0.6;
   }
   .hearing-earside--L {
     grid-column: 1;
@@ -685,6 +696,7 @@
   }
   .hearing-grid__word {
     display: block;
+    color: var(--color-text-primary);
     font-size: var(--font-size-xs);
   }
   .hearing-grid--compact .hearing-grid__cell {

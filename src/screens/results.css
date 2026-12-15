@@ -178,9 +178,6 @@
   }
 
   /* details: advice, chart, redo */
-  .sk-check__more .astryx-collapsible-trigger {
-    min-height: var(--size-element-md);
-  }
   .sk-advice {
     list-style: none;
     margin: 0;
