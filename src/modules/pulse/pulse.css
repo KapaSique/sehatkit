@@ -151,6 +151,15 @@
   gap: var(--spacing-3);
 }
 
+/* Nastaliq: the how-to steps and the live instruction run to several lines, which meet at heading leading */
+:root[lang='ur'] .sk-screen:has(.pulse-finger) .pulse-step__text {
+  line-height: 2.25;
+}
+
+:root[lang='ur'] .pulse-measure .pulse-lead__title {
+  line-height: 1.85;
+}
+
 /* ---------- rest timer ---------- */
 .pulse-rest__time {
   margin: 0;
