@@ -109,7 +109,6 @@ const sw: Dict = {
   'result.avg': 'Wastani wa usikivu (makadirio)',
   'result.avgShort': 'Kulia {r} dB · Kushoto {l} dB',
   'result.gradeLabel': 'Daraja la kusikia (WHO, sikio bora)',
-  'result.grade': 'Daraja: {grade}',
   'result.diff': 'Tofauti kubwa zaidi kati ya masikio',
   'result.dB': '{n} dB',
   'result.reliability': 'Ubora wa majibu',

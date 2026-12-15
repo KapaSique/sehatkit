@@ -123,7 +123,6 @@ const en: Dict = {
   'result.avg': 'Average hearing level (estimated)',
   'result.avgShort': 'Right {r} dB · Left {l} dB',
   'result.gradeLabel': 'Hearing grade (WHO, better ear)',
-  'result.grade': 'Grade: {grade}',
   'result.diff': 'Biggest difference between ears',
   'result.dB': '{n} dB',
   'result.reliability': 'Answer quality',

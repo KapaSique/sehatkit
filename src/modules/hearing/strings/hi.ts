@@ -108,7 +108,6 @@ const hi: Dict = {
   'result.avg': 'औसत सुनने का स्तर (अनुमानित)',
   'result.avgShort': 'दायाँ {r} dB · बायाँ {l} dB',
   'result.gradeLabel': 'सुनने का स्तर (WHO, बेहतर कान)',
-  'result.grade': 'स्तर: {grade}',
   'result.diff': 'दोनों कानों में सबसे बड़ा अंतर',
   'result.dB': '{n} dB',
   'result.reliability': 'जवाबों की गुणवत्ता',

@@ -110,7 +110,6 @@ const es: Dict = {
   'result.avg': 'Nivel medio de audición (estimado)',
   'result.avgShort': 'Derecho {r} dB · Izquierdo {l} dB',
   'result.gradeLabel': 'Grado de audición (OMS, mejor oído)',
-  'result.grade': 'Grado: {grade}',
   'result.diff': 'Mayor diferencia entre oídos',
   'result.dB': '{n} dB',
   'result.reliability': 'Calidad de las respuestas',

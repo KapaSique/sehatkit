@@ -108,7 +108,6 @@ const ar: Dict = {
   'result.avg': 'متوسط مستوى السمع (تقديري)',
   'result.avgShort': 'اليمنى {r} dB · اليسرى {l} dB',
   'result.gradeLabel': 'درجة السمع (منظمة الصحة العالمية، الأذن الأفضل)',
-  'result.grade': 'الدرجة: {grade}',
   'result.diff': 'أكبر فرق بين الأذنين',
   'result.dB': '{n} dB',
   'result.reliability': 'جودة الإجابات',

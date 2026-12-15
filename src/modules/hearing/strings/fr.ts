@@ -111,7 +111,6 @@ const fr: Dict = {
   'result.avg': "Niveau moyen d'audition (estimé)",
   'result.avgShort': 'Droite {r} dB · Gauche {l} dB',
   'result.gradeLabel': "Degré d'audition (OMS, meilleure oreille)",
-  'result.grade': 'Degré : {grade}',
   'result.diff': 'Plus grande différence entre les oreilles',
   'result.dB': '{n} dB',
   'result.reliability': 'Qualité des réponses',

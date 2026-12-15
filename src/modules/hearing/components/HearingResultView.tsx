@@ -1,6 +1,8 @@
+import { MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import type { TestResult } from '../../../core/types';
 import { useFormatNumber, useT } from '../../../i18n';
+import { Facts } from '../../../ui/Facts';
 import { decodeQuick, decodeThresholds } from '../logic/metrics';
 import { WHO_GRADES } from '../logic/grading';
 import { Audiogram } from './Audiogram';
@@ -24,14 +26,21 @@ export function HearingResultView({ result }: { result: TestResult }) {
     return (
       <div className="hearing-rv">
         {hasDetail && <Audiogram R={decodeThresholds(m.rt)} L={decodeThresholds(m.lt)} compact />}
-        <Text as="p" type="supporting" color="secondary" display="block" hasTabularNumbers>
-          {typeof m.r === 'number' && typeof m.l === 'number' && (
-            <>
+        {typeof m.r === 'number' && typeof m.l === 'number' && (
+          <>
+            <Text as="p" type="supporting" color="secondary" display="block" hasTabularNumbers>
               {t('result.avgShort', { r: fmt(m.r), l: fmt(m.l) })}
-              {g && <> · {t('result.grade', { grade: t(`grade.${g}`) })}</>}
-            </>
-          )}
-        </Text>
+            </Text>
+            {g && (
+              // WHO grades the better ear: the label says so, because the advice can come from the other one.
+              <Facts labelWidth="46%">
+                <MetadataListItem label={t('result.gradeLabel')}>
+                  <Text weight="semibold">{t(`grade.${g}`)}</Text>
+                </MetadataListItem>
+              </Facts>
+            )}
+          </>
+        )}
       </div>
     );
   }

@@ -108,7 +108,6 @@ const ur: Dict = {
   'result.avg': 'اوسط سماعت (اندازاً)',
   'result.avgShort': 'دایاں {r} dB · بایاں {l} dB',
   'result.gradeLabel': 'سماعت کا درجہ (WHO، بہتر کان)',
-  'result.grade': 'درجہ: {grade}',
   'result.diff': 'دونوں کانوں میں سب سے بڑا فرق',
   'result.dB': '{n} dB',
   'result.reliability': 'جوابات کا معیار',
