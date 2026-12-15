@@ -103,3 +103,6 @@ export function personParts(p: Pick<Person, 'name' | 'age' | 'sex' | 'place'>, t
   if (p.place) parts.push(p.place);
   return parts;
 }
+
+/** Parts on one line. Each keeps its own direction, so "52" stays with its "سنة" next to a Latin name. */
+export const joinParts = (parts: readonly string[]): string => parts.map((p) => `\u2068${p}\u2069`).join(' · ');

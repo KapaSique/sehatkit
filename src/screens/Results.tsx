@@ -20,7 +20,7 @@ import { MODULES } from '../modules/registry';
 import { Screen, StatusBadge } from '../ui';
 import { STATUS_ICON, STROKE } from '../ui/icons';
 import { startNextPerson } from './actions';
-import { formatDate, metricRows, personParts } from './format';
+import { formatDate, joinParts, metricRows, personParts } from './format';
 import { CheckGlyph, Figures } from './referral/ReferralRows';
 import { worstStatus } from './triage';
 import './results.css';
@@ -176,7 +176,7 @@ export function PersonLine({ name, parts, meta }: { name?: string; parts: string
         )}
         {rest.length > 0 && (
           <Text color="secondary" textWrap="pretty">
-            {rest.join(' · ')}
+            {joinParts(rest)}
           </Text>
         )}
         {meta}

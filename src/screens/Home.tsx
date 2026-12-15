@@ -22,7 +22,7 @@ import { ModuleIcon } from '../ui/ModuleIcon';
 import { Orb } from '../ui/Orb';
 import { InkTheme } from '../ui/theme';
 import { startNextPerson } from './actions';
-import { personParts } from './format';
+import { joinParts, personParts } from './format';
 import { promptInstall, usePwa } from './pwa';
 
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
@@ -112,7 +112,7 @@ export function Home() {
                 {t('home.person.label')}
               </Text>
               <Text type="label" weight="semibold">
-                {parts.length ? parts.join(' · ') : t('home.person.add')}
+                {parts.length ? joinParts(parts) : t('home.person.add')}
               </Text>
             </VStack>
             <span className="sk-person__edit" aria-hidden="true">

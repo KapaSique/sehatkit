@@ -25,7 +25,7 @@ import { STATUS_ICON, STROKE } from '../../ui/icons';
 import { ModuleIcon } from '../../ui/ModuleIcon';
 import { startNextPerson } from '../actions';
 import { ConfirmSheet } from '../sheets';
-import { formatDate, personParts, useLang } from '../format';
+import { formatDate, joinParts, personParts, useLang } from '../format';
 import { toast } from '../toast';
 import { screeningWorst } from '../triage';
 import { registerToCsv, UTF8_BOM } from './csv';
@@ -259,7 +259,7 @@ export function Register() {
                             <span className="sk-reg-row__meta">
                               {parts.length > 0 && (
                                 <Text type="supporting" color="secondary" display="block">
-                                  {parts.join(' · ')}
+                                  {joinParts(parts)}
                                 </Text>
                               )}
                               <Text type="supporting" color="secondary" hasTabularNumbers display="block">
