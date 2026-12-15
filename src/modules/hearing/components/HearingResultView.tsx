@@ -5,6 +5,8 @@ import { decodeQuick, decodeThresholds } from '../logic/metrics';
 import { WHO_GRADES } from '../logic/grading';
 import { Audiogram } from './Audiogram';
 import { QuickGrid } from './QuickGrid';
+// The results page shows this view without ever loading the test screen, so it brings its own styles.
+import '../hearing.css';
 
 /**
  * Compact view for the shared results screen, rebuilt only from the (QR-sized) metrics:

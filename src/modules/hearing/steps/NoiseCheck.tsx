@@ -46,6 +46,13 @@ export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) =>
     setState(r.ok ? { kind: 'done', spl: r.spl, level: classifyNoise(r.spl) } : { kind: 'unavailable' });
   };
 
+  // The button that started the check was disabled meanwhile and lost the focus: hand it to "Continue".
+  const footer = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (state.kind !== 'done' && state.kind !== 'unavailable') return;
+    if (document.activeElement === document.body) footer.current?.querySelector('button')?.focus({ preventScroll: true });
+  }, [state.kind]);
+
   const measuring = state.kind === 'measuring';
   const spl = state.kind === 'measuring' || state.kind === 'done' ? state.spl : null;
   const resultText =
@@ -57,7 +64,7 @@ export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) =>
       title={t('noise.title')}
       onBack={onBack}
       footer={
-        <>
+        <div ref={footer}>
           {state.kind === 'done' || state.kind === 'unavailable' ? (
             <Button block onClick={() => onNext(state.kind === 'done' ? state.spl : null)}>
               {t('common:continue')}
@@ -67,7 +74,7 @@ export function NoiseCheck({ onNext, onBack }: { onNext: (spl: number | null) =>
               {t('common:skip')}
             </Button>
           )}
-        </>
+        </div>
       }
     >
       <StepGlyph icon={state.kind === 'unavailable' ? MicOff : Mic} />

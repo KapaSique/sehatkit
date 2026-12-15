@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ModuleProps } from '../../core/types';
+import { useStepFocus } from '../../ui/useStepFocus';
 import { ToneEngine } from './audio/engine';
 import './hearing.css';
 import { buildHearingResult } from './logic/metrics';
@@ -40,6 +41,7 @@ export function HearingTest({ person, onComplete, onExit }: ModuleProps) {
   const rng = useMemo(() => mulberry32((Math.random() * 2 ** 32) >>> 0), []);
 
   const [step, setStep] = useState<Step>('intro');
+  useStepFocus(step);
   const [flags, setFlags] = useState<RedFlagAnswers>({});
   const [noiseSpl, setNoiseSpl] = useState<number | null>(null);
   const [mode, setMode] = useState<HearingMode>('quick');

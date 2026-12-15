@@ -37,6 +37,7 @@ import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Progress, Screen } from '../../../ui';
 import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import { AdviceList, Figure, Lead, Needs, Report, Speak, StepScreen, Wave } from '../../pulse/components/shared';
 import type { BreathEstimate } from '../logic/accel';
 import { rateFromTaps, recountRate, tapsLookUneven } from '../logic/taps';
@@ -149,6 +150,7 @@ export function BreathTest({ person, onComplete, onExit }: ModuleProps) {
   const [auto, setAuto] = useState<BreathEstimate | null>(null);
   const [autoFail, setAutoFail] = useState<AutoFailure | null>(null);
   const [final, setFinal] = useState<{ rate: number; mode: 't' | 'a' } | null>(null);
+  useStepFocus(`${phase}-${ageStep}-${signIdx}`);
 
   const dangerSign = signs.some(Boolean);
   const age = ageMonths ?? 0;

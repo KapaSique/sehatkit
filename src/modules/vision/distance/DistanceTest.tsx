@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Heading } from '@astryxdesign/core/Heading';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import {
@@ -26,7 +26,9 @@ import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, Card, Screen, StatusBadge } from '../../../ui';
+import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
 import { AcuityScale } from '../components/AcuityScale';
 import { ETest } from '../components/ETest';
@@ -109,6 +111,7 @@ const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
 export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   const t = useT('vision');
   const [step, setStep] = useState<Step>({ k: 'intro' });
+  useStepFocus([step.k, 'eye' in step && step.eye, 'pinhole' in step && step.pinhole].join('-'));
   const [cal, setCal] = useState<Calibration | null>(getCalibration);
   const [distanceM, setDistanceM] = useState(2);
   const [eyes, setEyes] = useState<PerEye>({});
@@ -559,13 +562,13 @@ export function DistanceScale({ result }: { result: TestResult }) {
         {t('scale.title')}
       </Heading>
       <AcuityScale kind="distance" rows={rows.rows} />
-      <MetadataList className="vision-facts">
+      <Facts className="vision-facts">
         {rows.facts.map((f) => (
           <MetadataListItem key={f.k} label={f.k}>
             <bdi>{f.v}</bdi>
           </MetadataListItem>
         ))}
-      </MetadataList>
+      </Facts>
     </VStack>
   );
 }

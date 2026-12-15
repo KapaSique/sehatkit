@@ -4,6 +4,7 @@ import { BellRing, Check, Orbit, Thermometer, X, Zap, type LucideIcon } from 'lu
 import { useState } from 'react';
 import { useT } from '../../../i18n';
 import { ChoiceGrid, Progress, Screen } from '../../../ui';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import { AnswerLabel, StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
 import { RED_FLAGS, type RedFlagAnswers, type RedFlagId } from '../logic/redflags';
@@ -22,6 +23,7 @@ export function RedFlags({
 }) {
   const t = useT('hearing');
   const [i, setI] = useState(0);
+  useStepFocus(i);
   const [answers, setAnswers] = useState<RedFlagAnswers>(initial);
   const q = RED_FLAGS[i];
 

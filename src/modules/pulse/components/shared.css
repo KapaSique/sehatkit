@@ -341,12 +341,19 @@
 }
 
 .pulse-gauge__ticks span {
+  --shift: -50%;
   position: absolute;
-  transform: translateX(-50%);
+  transform: translateX(var(--shift));
+}
+.pulse-gauge__ticks .is-before {
+  --shift: -90%;
+}
+.pulse-gauge__ticks .is-after {
+  --shift: -10%;
 }
 
 [dir='rtl'] .pulse-gauge__ticks span {
-  transform: translateX(50%);
+  transform: translateX(calc(-1 * var(--shift)));
 }
 
 /* ---------- answers: glyph + word ---------- */

@@ -6,6 +6,7 @@ import { stopSpeaking } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Screen } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import type { ToneEngine } from '../audio/engine';
 import { TrialRunner } from '../audio/runner';
 import { ListenPad, useListenInput } from '../components/ListenPad';
@@ -30,6 +31,7 @@ export function Practice({
 }) {
   const t = useT('hearing');
   const [state, setState] = useState<State>('idle');
+  useStepFocus(state);
   const runner = useMemo(() => new TrialRunner(engine), [engine]);
   useEffect(() => () => runner.cancel(), [runner]);
 

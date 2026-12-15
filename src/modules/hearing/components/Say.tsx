@@ -39,7 +39,7 @@ export function Say({
         weight={lead ? undefined : 'normal'}
         textWrap="pretty"
         className={`hearing-say__text ${lead ? 'hearing-say__text--lead' : ''}`}
-        {...({ 'aria-live': tone ? 'polite' : undefined } as object)}
+        {...({ 'aria-live': tone ? 'polite' : undefined, 'data-step-text': '' } as object)}
       >
         {text}
       </Text>

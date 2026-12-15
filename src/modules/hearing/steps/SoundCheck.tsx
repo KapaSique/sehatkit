@@ -5,6 +5,7 @@ import { stopSpeaking } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Progress, Screen } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import type { ToneEngine } from '../audio/engine';
 import { AnswerLabel, EarSymbol, StepGlyph } from '../components/marks';
 import { Say } from '../components/Say';
@@ -48,6 +49,10 @@ export function SoundCheck({
   const [answers, setAnswers] = useState<EarAnswer[]>([]);
   const [earPlayed, setEarPlayed] = useState(false);
   const [attempts, setAttempts] = useState(1);
+  // While the answer buttons for a played tone are open, focus stays where the person left it.
+  useStepFocus(
+    (phase === 'ref' ? refPlayed : earPlayed) ? null : [phase, refAnswer, cantHearCount, answers.length, attempts].join('-'),
+  );
   const verdict: EarCheckVerdict | null = answers.length >= seq.length ? evaluateEarCheck(seq, answers) : null;
 
   /** Unlock audio inside the tap handler (iOS), then schedule the tone. */

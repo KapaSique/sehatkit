@@ -10,6 +10,7 @@ import { useSpeak, useSpeakOnChange } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Progress, Screen, SpeakButton, StatusBadge } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import './shared.css';
 
 /**
@@ -104,6 +105,7 @@ export function StepScreen({
 }) {
   const t = useT();
   const [i, setI] = useState(0);
+  useStepFocus(i);
   const step = steps[Math.min(i, steps.length - 1)];
   const last = i >= steps.length - 1;
   const Icon = step.icon;
@@ -429,6 +431,9 @@ export function Gauge({
   ariaLabel: string;
 }) {
   const pct = (v: number) => `${(Math.max(0, Math.min(1, (v - min) / (max - min))) * 100).toFixed(2)}%`;
+  const ticks = zones.slice(1).map((z) => z.from);
+  // Two cut-offs close together (37 and 40 breaths) would print over each other: lean the pair apart.
+  const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) / (max - min) < 0.09;
   return (
     <div className="pulse-gauge" role="img" aria-label={ariaLabel}>
       <div className="pulse-gauge__track">
@@ -452,9 +457,13 @@ export function Gauge({
         </div>
       </div>
       <div className="pulse-gauge__ticks" aria-hidden="true">
-        {zones.slice(1).map((z) => (
-          <span key={z.from} style={{ insetInlineStart: pct(z.from) }}>
-            {z.from}
+        {ticks.map((v, i) => (
+          <span
+            key={v}
+            className={near(ticks[i + 1], v) ? 'is-before' : near(ticks[i - 1], v) ? 'is-after' : undefined}
+            style={{ insetInlineStart: pct(v) }}
+          >
+            {v}
           </span>
         ))}
       </div>

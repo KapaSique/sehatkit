@@ -27,7 +27,7 @@ export function ListenPad({
 }) {
   const t = useT('hearing');
   return (
-    <button type="button" className="hearing-pad" onPointerDown={onPress} onClick={onPress} aria-label={t('test.tap')}>
+    <button type="button" className="hearing-pad" data-step-text onPointerDown={onPress} onClick={onPress} aria-label={t('test.tap')}>
       {tapCount > 0 && <span key={tapCount} className="hearing-pad__tap" aria-hidden="true" />}
       <span className={`hearing-pad__ear hearing-pad__ear--${ear}`} dir="ltr" aria-hidden="true">
         <EarSymbol ear={ear} size={18} />

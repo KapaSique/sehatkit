@@ -27,6 +27,7 @@ import { MODULES } from '../modules/registry';
 import { ModuleIcon, STROKE } from '../ui/icons';
 import { Orb } from '../ui/Orb';
 import { InkTheme } from '../ui/theme';
+import { useStepFocus } from '../ui/useStepFocus';
 import { LanguageList, LogoMark } from './parts';
 import './shell.css';
 
@@ -43,6 +44,7 @@ export function Onboarding() {
   const t = useT();
   const { settings, update } = useSettings();
   const [step, setStep] = useState(0);
+  useStepFocus(step);
   const say = useSpeak();
 
   const finish = (chw: boolean) => {

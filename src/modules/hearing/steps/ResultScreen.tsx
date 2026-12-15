@@ -3,7 +3,7 @@ import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { List, ListItem } from '@astryxdesign/core/List';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import {
@@ -25,6 +25,7 @@ import { useId } from 'react';
 import type { TestResult } from '../../../core/types';
 import { useFormatNumber, useT } from '../../../i18n';
 import { Button, Callout, Card, Screen, StatusBadge } from '../../../ui';
+import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
 import { Audiogram } from '../components/Audiogram';
 import { BandBar } from '../components/BandBar';
@@ -189,7 +190,7 @@ export function ResultScreen({
       )}
 
       {outcome.mode !== 'nosound' && (
-        <MetadataList className="hearing-details" label={{ position: 'start', width: '46%' }}>
+        <Facts className="hearing-details" labelWidth="46%">
           {triage.grade && (
             <MetadataListItem label={t('result.gradeLabel')}>
               <Text weight="semibold">{t(`grade.${triage.grade.unilateral ? 'unilateral' : triage.grade.grade}`)}</Text>
@@ -215,7 +216,7 @@ export function ResultScreen({
               <Text weight="semibold">{t(`room.${classifyNoise(outcome.noiseSpl)}`)}</Text>
             </MetadataListItem>
           )}
-        </MetadataList>
+        </Facts>
       )}
 
       {advice.length > 0 && (

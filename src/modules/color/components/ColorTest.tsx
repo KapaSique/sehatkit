@@ -7,6 +7,7 @@ import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Progress, Screen } from '../../../ui';
 import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import { AdviceList, Lead, Needs, Report, Speak, StepScreen } from '../../pulse/components/shared';
 import { classifyColor, needsTritanTieBreak, type PlateAnswer } from '../logic/classify';
 import { buildSequence, extraTritanPlate, type PlateItem } from '../logic/sequence';
@@ -31,6 +32,7 @@ export function ColorTest({ onComplete, onExit }: ModuleProps) {
   const [plates, setPlates] = useState<PlateItem[]>(() => buildSequence(seed));
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<PlateAnswer[]>([]);
+  useStepFocus(phase);
   const lastAnswer = useRef(0);
 
   const outcome = useMemo(() => classifyColor(answers), [answers]);

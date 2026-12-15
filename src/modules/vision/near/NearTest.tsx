@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { CircleAlert, CircleCheck, CreditCard, Earth, Glasses, Hand, Lightbulb, RotateCcw, Sun, TriangleAlert, UserRound } from 'lucide-react';
@@ -10,7 +10,9 @@ import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge } from '../../../ui';
+import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import { InkTheme } from '../../../ui/theme';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
 import { AcuityScale } from '../components/AcuityScale';
@@ -78,6 +80,7 @@ const glyph = { size: 20, strokeWidth: STROKE, 'aria-hidden': true } as const;
 export function NearTest({ person, onComplete, onExit }: ModuleProps) {
   const t = useT('near');
   const [step, setStep] = useState<Step>('intro');
+  useStepFocus(step);
   const [cal, setCal] = useState<Calibration | null>(getCalibration);
   const [age, setAge] = useState<number | undefined>(person.age);
   const [ageInput, setAgeInput] = useState('');
@@ -467,13 +470,13 @@ export function NearDetails({ result, hero }: { result: TestResult; hero?: boole
         {t('res.scale')}
       </Heading>
       <AcuityScale kind="near" rows={data.rows} />
-      <MetadataList className="vision-facts">
+      <Facts className="vision-facts">
         {data.facts.map((f) => (
           <MetadataListItem key={f.k} label={f.k}>
             <bdi>{f.v}</bdi>
           </MetadataListItem>
         ))}
-      </MetadataList>
+      </Facts>
     </VStack>
   );
   return (

@@ -121,8 +121,10 @@
     background-color 120ms ease;
 }
 
-.breath-method:hover {
-  border-color: var(--color-accent);
+@media (hover: hover) {
+  .breath-method:hover {
+    border-color: var(--color-accent);
+  }
 }
 
 /* colour feedback only on answers */
@@ -144,6 +146,8 @@
 }
 
 .breath-method__title {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-family: var(--font-family-heading);
   font-size: var(--font-size-lg);
   font-weight: 600;
@@ -297,6 +301,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-3);
+}
+:root[data-textsize='large'] .breath-counter__actions {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .breath-auto__big {

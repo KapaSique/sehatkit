@@ -78,22 +78,7 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
   const speakText = [t('cal.lead'), t('cal.step1'), t('cal.step2'), t('cal.step3')].join(' ');
 
   return (
-    <Screen
-      title={t('cal.title')}
-      onBack={onCancel}
-      footer={
-        <>
-          <Button block onClick={save} icon={<Check size={20} strokeWidth={2} aria-hidden="true" />}>
-            {t('cal.save')}
-          </Button>
-          {existing?.method !== 'card' && (
-            <Button block variant="ghost" size="md" onClick={skip}>
-              {t('cal.skip')}
-            </Button>
-          )}
-        </>
-      }
-    >
+    <Screen title={t('cal.title')} onBack={onCancel}>
       <Lead text={t('cal.lead')} speak={speakText} />
       <div
         className="vision-cal__stage"
@@ -143,6 +128,16 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
           onClick={() => nudge(1)}
         />
       </HStack>
+      {/* In the page, not in the sticky footer: there it covered the slider and the card's lower edge, so the size
+          could be saved without ever being matched. */}
+      <Button block onClick={save} icon={<Check size={20} strokeWidth={2} aria-hidden="true" />}>
+        {t('cal.save')}
+      </Button>
+      {existing?.method !== 'card' && (
+        <Button block variant="ghost" size="md" onClick={skip}>
+          {t('cal.skip')}
+        </Button>
+      )}
       <Note icon={Hand}>{t('cal.pinch')}</Note>
       <IconSteps
         items={[

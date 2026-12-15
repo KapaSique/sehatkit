@@ -68,6 +68,7 @@ export function TapCounter({ onDone }: { onDone: (taps: number[]) => void }) {
 
   const secondsLeft = Math.ceil((COUNT_MS - elapsed) / 1000);
   const count = taps.length;
+  const padLabel = start === undefined ? t('tap.first') : t('tap.breaths');
 
   return (
     <div className="breath-counter">
@@ -76,7 +77,8 @@ export function TapCounter({ onDone }: { onDone: (taps: number[]) => void }) {
           ref={padRef}
           type="button"
           className="breath-pad"
-          aria-label={t('tap.padAria')}
+          // starts with the words on the pad, so voice control finds it; the count is announced by the live region below
+          aria-label={`${padLabel}. ${t('tap.padAria')}`}
           aria-describedby="breath-count-live"
           onPointerDown={(e) => {
             if (e.pointerType !== 'mouse' || e.button === 0) tap();
@@ -87,8 +89,10 @@ export function TapCounter({ onDone }: { onDone: (taps: number[]) => void }) {
           }}
         >
           <span key={flash} className={`breath-pad__ripple ${flash ? 'is-on' : ''}`} aria-hidden="true" />
-          <span className="breath-pad__count">{count}</span>
-          <span className="breath-pad__label">{start === undefined ? t('tap.first') : t('tap.breaths')}</span>
+          <span className="breath-pad__count" aria-hidden="true">
+            {count}
+          </span>
+          <span className="breath-pad__label">{padLabel}</span>
         </button>
       </Ring>
       {/* the real signal: one tick per counted breath along the 60 s minute (display only) */}

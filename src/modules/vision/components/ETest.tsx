@@ -24,6 +24,8 @@ const MIN_STROKE_PX = 1;
 const SWIPE_PX = 36;
 /** Short blank between letters so each new E is noticed and double taps are ignored. */
 const BLANK_MS = 220;
+/** Below this height the letter and the answer pad do not fit under the page header (see vision.css, same value). */
+const SHORT_SCREEN_PX = 740;
 
 const KEY_DIR: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
@@ -110,6 +112,13 @@ export function ETest({
     [st, onDone],
   );
 
+  // Short phones (360×640): the letter keeps its physical size, so the page is taller than the screen. Start with the
+  // title scrolled away; letter and arrows then fit together and nobody has to scroll during the test.
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.innerHeight < SHORT_SCREEN_PX) stage.current?.scrollIntoView({ block: 'start' });
+  }, []);
+
   // Physical arrow keys (not affected by RTL).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -149,7 +158,9 @@ export function ETest({
 
   return (
     <Screen title={title} onBack={onStop}>
-      <Progress value={prog.index} max={prog.total} label={title} />
+      <div ref={stage} className="vision-test__top">
+        <Progress value={prog.index} max={prog.total} label={title} />
+      </div>
       <p className="vision-test__status" aria-live="polite">
         {progressText(size, trialInLevel(st) + 1)}
       </p>

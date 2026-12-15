@@ -30,6 +30,7 @@ import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Screen } from '../../../ui';
 import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import { PPG_FS, analysePpg } from '../logic/ppg';
 import { triagePulse } from '../logic/triage';
 import { FingerIllustration } from './FingerIllustration';
@@ -88,6 +89,7 @@ export function PulseTest({ person, onComplete, onExit }: ModuleProps) {
   const [symptoms, setSymptoms] = useState(false);
   const [rec, setRec] = useState<Recording | null>(null);
   const [camError, setCamError] = useState<CamError>('other');
+  useStepFocus(phase);
 
   const est = useMemo(
     () => (rec && rec.samples.length >= MIN_SAMPLES ? analysePpg(rec.samples, { fingerLossEvents: rec.losses }) : null),
@@ -387,6 +389,7 @@ function AgeStep({ onAge, onBack }: { onAge: (years: number) => void; onBack: ()
   const t = useT('pulse');
   const [kind, setKind] = useState<'kind' | 'months' | 'years'>('kind');
   const [input, setInput] = useState('');
+  useStepFocus(kind);
   const n = Number(input);
   const ok = input !== '' && validYears(n);
   const q = kind === 'kind' ? t('age.heading') : kind === 'months' ? t('age.months') : t('age.years');

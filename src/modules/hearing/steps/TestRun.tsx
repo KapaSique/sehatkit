@@ -5,6 +5,7 @@ import { stopSpeaking } from '../../../core/voice';
 import { useT } from '../../../i18n';
 import { Button, Progress, Screen } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
+import { useStepFocus } from '../../../ui/useStepFocus';
 import type { ToneEngine } from '../audio/engine';
 import { sleep, TrialRunner } from '../audio/runner';
 import { ListenPad, useListenInput } from '../components/ListenPad';
@@ -40,6 +41,7 @@ export function TestRun({
   const t = useT('hearing');
   const [ear, setEar] = useState<Ear>(() => proc.upcoming()?.ear ?? 'R');
   const [phase, setPhase] = useState<Phase>('ear');
+  useStepFocus(`${phase}-${ear}`);
   const [listening, setListening] = useState(false);
   /** Audio stopped by the system (call, other app): the pause screen says so. */
   const [interrupted, setInterrupted] = useState(false);
