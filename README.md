@@ -7,6 +7,13 @@ on any phone, in 7 languages, with a QR referral card. No account, no server, no
 
 [**Live app →**](https://sehatkit.vercel.app) · Built for the *Code for Humanity* hackathon
 
+<img src="docs/screenshots/home.png" width="200" alt="Home screen in English: free health checks with just a phone, marked Works offline" />
+<img src="docs/screenshots/colour-test.png" width="200" alt="Colour vision test: a plate of coloured dots and the question Which number do you see?" />
+<img src="docs/screenshots/results-urdu.png" width="200" alt="Results in Urdu, laid out right to left, with the advice to see a health worker" />
+<img src="docs/screenshots/referral-card.png" width="200" alt="Referral card with the results and a QR code to scan with any phone camera" />
+
+<sub>Example data, not a real person.</sub>
+
 </div>
 
 ---
