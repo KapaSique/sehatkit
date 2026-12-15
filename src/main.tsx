@@ -11,7 +11,7 @@ import { SettingsProvider } from './core/settings';
 import { registerStrings } from './i18n';
 import { common } from './i18n/common';
 import { ErrorBoundary } from './screens/ErrorBoundary';
-import { markOfflineReady } from './screens/pwa';
+import { markOfflineReady, markUpdateReady } from './screens/pwa';
 import { AppTheme } from './ui/theme';
 import App from './App';
 
@@ -28,8 +28,15 @@ function nastaliqUnsafe(ua: string): boolean {
 }
 if (nastaliqUnsafe(navigator.userAgent)) document.documentElement.dataset.nastaliq = 'off';
 
-// Precache the whole app so every screen and test works with no network. Updates apply silently on next load.
-registerSW({ immediate: true, onOfflineReady: markOfflineReady });
+// Precache the whole app so every screen and test works with no network. A new version downloads in the background
+// and waits: App switches to it (with a reload) only on a screen where no test or form is in progress.
+const activateUpdate = registerSW({
+  immediate: true,
+  onOfflineReady: markOfflineReady,
+  onNeedRefresh: () => markUpdateReady(() => void activateUpdate()),
+  // another tab switched versions: this one has to reload too, but not in the middle of a test
+  onNeedReload: () => markUpdateReady(() => location.reload()),
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

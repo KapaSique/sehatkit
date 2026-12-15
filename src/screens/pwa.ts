@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * PWA state shared by the shell: "works offline" readiness, online/offline, and the install prompt.
+ * PWA state shared by the shell: "works offline" readiness, online/offline, the install prompt and app updates.
  * `beforeinstallprompt` can fire before React mounts, so listeners are attached when this module is first imported
  * (main.tsx imports it before rendering).
  */
@@ -18,14 +18,18 @@ interface PwaState {
   online: boolean;
   canInstall: boolean;
   installed: boolean;
+  /** A new version is downloaded and waits for a moment when a reload interrupts nothing. */
+  updateReady: boolean;
 }
 
+let applyUpdate: (() => void) | null = null;
 let deferred: BeforeInstallPromptEvent | null = null;
 let state: PwaState = {
   offlineReady: typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller,
   online: typeof navigator === 'undefined' ? true : navigator.onLine,
   canInstall: false,
   installed: typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches,
+  updateReady: false,
 };
 
 const listeners = new Set<() => void>();
@@ -51,6 +55,34 @@ if (typeof window !== 'undefined') {
 
 export function markOfflineReady(): void {
   set({ offlineReady: true });
+}
+
+export function markUpdateReady(apply: () => void): void {
+  applyUpdate = apply;
+  set({ updateReady: true });
+}
+
+/** Switch to the waiting version; the page reloads once the new service worker has taken over. */
+export function switchToUpdate(): void {
+  applyUpdate?.();
+}
+
+/** The crash screen's reload: into the new version when one is waiting, and in any case after three seconds. */
+export function reloadApp(): void {
+  if (!applyUpdate) {
+    location.reload();
+    return;
+  }
+  applyUpdate();
+  setTimeout(() => location.reload(), 3000);
+}
+
+/** Screens that hold answers or input not saved yet: a reload there would throw the person's work away. */
+const HOLDS_INPUT = new Set(['onboarding', 'profile', 'test', 'calibrate', 'chw']);
+
+/** True when the app may reload into a new version on this screen without losing anything. */
+export function canReloadOn(page: string, onboarded: boolean): boolean {
+  return onboarded ? !HOLDS_INPUT.has(page) : page === 'r' || page === 'about';
 }
 
 /** Show the browser's install dialog. Resolves true when the user accepted. */

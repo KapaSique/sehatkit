@@ -11,7 +11,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { CloudCheck, Globe, Settings as SettingsIcon } from 'lucide-react';
 import { LogoMark, Toaster } from './screens/parts';
 import { STROKE } from './ui/icons';
-import { usePwa } from './screens/pwa';
+import { canReloadOn, switchToUpdate, usePwa } from './screens/pwa';
 import { toast } from './screens/toast';
 
 /* Every screen but Home loads on demand (precached by the service worker, so still offline). */
@@ -54,6 +54,13 @@ export default function App() {
   useEffect(() => {
     getCurrent();
   }, []);
+
+  // A new version is ready: switch to it as soon as the open screen can be reloaded without losing anything.
+  const { updateReady } = usePwa();
+  const canReload = canReloadOn(page, settings.onboarded);
+  useEffect(() => {
+    if (updateReady && canReload) switchToUpdate();
+  }, [updateReady, canReload]);
 
   const gated = !settings.onboarded && !OPEN_ROUTES.has(page);
   const key = gated ? 'onboarding' : route.join('/');
@@ -187,7 +194,8 @@ function Header() {
         </a>
         <div className="sk-header__actions">
           <Button
-            label={`${t('lang.change')}: ${current.native}`}
+            // the name holds both visible forms ("English" on wide screens, "EN" on phones), so voice control finds it
+            label={`${t('lang.change')}: ${current.native}, ${current.short}`}
             variant="secondary"
             size="md"
             aria-haspopup="dialog"

@@ -13,7 +13,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // a new version waits until src/App.tsx finds a screen where a reload interrupts nothing
+      registerType: 'prompt',
       strategies: 'generateSW',
       // registered from src/main.tsx via virtual:pwa-register
       injectRegister: false,
@@ -48,7 +49,6 @@ export default defineConfig({
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
       },
     }),
   ],

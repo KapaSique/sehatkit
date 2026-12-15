@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { House, RotateCw, TriangleAlert } from 'lucide-react';
 import { useT } from '../i18n';
 import { STROKE } from '../ui/icons';
+import { reloadApp } from './pwa';
 import './shell.css';
 
 interface State {
@@ -44,7 +45,7 @@ function CrashScreen() {
           {t('crash.text')}
         </Text>
         <div className="sk-lost__actions">
-          <Button label={t('crash.reload')} variant="primary" size="lg" width="100%" icon={<RotateCw {...glyph} />} onClick={() => location.reload()} />
+          <Button label={t('crash.reload')} variant="primary" size="lg" width="100%" icon={<RotateCw {...glyph} />} onClick={reloadApp} />
           <Button
             label={t('nav.home')}
             variant="secondary"
@@ -54,7 +55,7 @@ function CrashScreen() {
             onClick={() => {
               // a crash tied to one screen would repeat on reload: start again from the home screen
               location.hash = '#/';
-              location.reload();
+              reloadApp();
             }}
           />
         </div>
