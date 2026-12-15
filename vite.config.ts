@@ -31,8 +31,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#0e6b66',
-        background_color: '#fbf7f0',
+        theme_color: '#0B5D56',
+        background_color: '#F3EFE6',
         categories: ['health', 'medical', 'utilities'],
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

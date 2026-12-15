@@ -345,7 +345,7 @@ export function Wave({
       const span = hi - lo || 1;
       const x = (i: number) => (i / (n - 1)) * w;
       const y = (v: number) => h - 6 - ((v - lo) / span) * (h - 12);
-      ctx.strokeStyle = cssVar(canvas, '--brand', '#0e6b66');
+      ctx.strokeStyle = cssVar(canvas, '--brand', '#0b5d56');
       ctx.lineWidth = 2.5;
       ctx.lineJoin = 'round';
       ctx.beginPath();
