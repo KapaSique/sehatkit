@@ -56,6 +56,16 @@
   line-height: 1.3;
 }
 
+/* Nastaliq: questions and how-to steps run to several lines, whose strokes meet at heading leading */
+:root[lang='ur'] .pulse-lead__title {
+  line-height: 2.5;
+}
+
+/* up to five lines in a card: as tight as the strokes allow, a small phone has little height */
+:root[lang='ur'] .pulse-step__text {
+  line-height: 2.25;
+}
+
 :root[data-contrast='high'] .pulse-tile,
 :root[data-contrast='high'] .pulse-glyph {
   background: transparent;

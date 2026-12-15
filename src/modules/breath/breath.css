@@ -160,6 +160,20 @@
   line-height: 1.4;
 }
 
+/* Nastaliq: the question stays as tight as its strokes allow, the answers follow it on a small phone */
+:root[lang='ur'] .breath-q .pulse-lead__title {
+  line-height: 2.25;
+}
+
+/* Nastaliq: wrapped lines of a method card need more room than Latin ones */
+:root[lang='ur'] .breath-method__title {
+  line-height: 1.6;
+}
+
+:root[lang='ur'] .breath-method__sub {
+  line-height: 2;
+}
+
 .breath-method__chev {
   flex: none;
   color: var(--color-icon-secondary);

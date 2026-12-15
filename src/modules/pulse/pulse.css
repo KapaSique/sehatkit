@@ -151,11 +151,7 @@
   gap: var(--spacing-3);
 }
 
-/* Nastaliq: the how-to steps and the live instruction run to several lines, which meet at heading leading */
-:root[lang='ur'] .sk-screen:has(.pulse-finger) .pulse-step__text {
-  line-height: 2.25;
-}
-
+/* Nastaliq: the live instruction keeps a tighter leading than the steps (shared.css), it shares the screen with the camera */
 :root[lang='ur'] .pulse-measure .pulse-lead__title {
   line-height: 1.85;
 }
