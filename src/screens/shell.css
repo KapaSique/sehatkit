@@ -540,6 +540,10 @@
     letter-spacing: 0;
     line-height: revert-layer;
   }
+  /* Nastaliq strokes rise above the line box: keep them off the picture */
+  :root[lang='ur'] .sk-ob__title {
+    padding-block-start: var(--spacing-3);
+  }
 
   @media (min-width: 1024px) {
     .sk-ob {
