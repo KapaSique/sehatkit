@@ -120,6 +120,11 @@
     }
   }
 
+  /* ---------- rows that open another screen ---------- */
+  .sk-navlist > * {
+    min-height: var(--size-element-lg);
+  }
+
   /* ---------- buttons ----------
      A label is an instruction: it wraps (large text, long languages) instead of being cut to "Sav…", and Nastaliq
      descenders are not clipped. The size token becomes the minimum height. `:where` keeps these easy to override. */

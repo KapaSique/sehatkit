@@ -162,7 +162,7 @@ export function Home() {
         )}
 
         <nav aria-label={t('nav.more')}>
-          <List edge="flush" hasDividers>
+          <List edge="flush" hasDividers className="sk-navlist">
             <ListItem
               label={<>{t('nav.about')}</>}
               href="#/about"

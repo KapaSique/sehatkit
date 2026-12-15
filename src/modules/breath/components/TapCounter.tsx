@@ -78,7 +78,8 @@ export function TapCounter({ onDone }: { onDone: (taps: number[]) => void }) {
           ref={padRef}
           type="button"
           className="breath-pad"
-          // starts with the words on the pad, so voice control finds it; the count is announced by the live region below
+          // the number is drawn by CSS: it is not part of the button's label, and the live region below announces it
+          data-count={count}
           aria-label={`${padLabel}. ${t('tap.padAria')}`}
           aria-describedby="breath-count-live"
           onPointerDown={(e) => {
@@ -90,9 +91,6 @@ export function TapCounter({ onDone }: { onDone: (taps: number[]) => void }) {
           }}
         >
           <span key={flash} className={`breath-pad__ripple ${flash ? 'is-on' : ''}`} aria-hidden="true" />
-          <span className="breath-pad__count" aria-hidden="true">
-            {count}
-          </span>
           <span className="breath-pad__label">{padLabel}</span>
         </button>
       </Ring>

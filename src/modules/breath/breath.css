@@ -203,7 +203,8 @@
   outline-offset: 4px;
 }
 
-.breath-pad__count {
+.breath-pad::before {
+  content: attr(data-count);
   position: relative;
   font-family: var(--font-family-heading);
   font-size: calc(var(--font-size-5xl) * 1.45);
