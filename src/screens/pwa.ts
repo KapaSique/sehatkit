@@ -18,18 +18,20 @@ interface PwaState {
   online: boolean;
   canInstall: boolean;
   installed: boolean;
-  /** A new version is downloaded and waits for a moment when a reload interrupts nothing. */
-  updateReady: boolean;
+  /**
+   * The next step towards a new version that is already downloaded: first "let its service worker take over", then
+   * "reload the page". Call it only when a reload interrupts nothing.
+   */
+  applyUpdate: (() => void) | null;
 }
 
-let applyUpdate: (() => void) | null = null;
 let deferred: BeforeInstallPromptEvent | null = null;
 let state: PwaState = {
   offlineReady: typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller,
   online: typeof navigator === 'undefined' ? true : navigator.onLine,
   canInstall: false,
   installed: typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches,
-  updateReady: false,
+  applyUpdate: null,
 };
 
 const listeners = new Set<() => void>();
@@ -57,23 +59,17 @@ export function markOfflineReady(): void {
   set({ offlineReady: true });
 }
 
-export function markUpdateReady(apply: () => void): void {
-  applyUpdate = apply;
-  set({ updateReady: true });
-}
-
-/** Switch to the waiting version; the page reloads once the new service worker has taken over. */
-export function switchToUpdate(): void {
-  applyUpdate?.();
+export function markUpdateReady(applyUpdate: () => void): void {
+  set({ applyUpdate });
 }
 
 /** The crash screen's reload: into the new version when one is waiting, and in any case after three seconds. */
 export function reloadApp(): void {
-  if (!applyUpdate) {
+  if (!state.applyUpdate) {
     location.reload();
     return;
   }
-  applyUpdate();
+  state.applyUpdate();
   setTimeout(() => location.reload(), 3000);
 }
 

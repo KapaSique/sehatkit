@@ -12,7 +12,7 @@ import { CloudCheck, Globe, Settings as SettingsIcon } from 'lucide-react';
 import { LogoMark } from './screens/LogoMark';
 import { Toaster } from './screens/Toaster';
 import { STROKE } from './ui/icons';
-import { canReloadOn, switchToUpdate, usePwa } from './screens/pwa';
+import { canReloadOn, usePwa } from './screens/pwa';
 import { toast } from './screens/toast';
 
 /* Every screen but Home loads on demand (precached by the service worker, so still offline). */
@@ -57,11 +57,11 @@ export default function App() {
   }, []);
 
   // A new version is ready: switch to it as soon as the open screen can be reloaded without losing anything.
-  const { updateReady } = usePwa();
+  const { applyUpdate } = usePwa();
   const canReload = canReloadOn(page, settings.onboarded);
   useEffect(() => {
-    if (updateReady && canReload) switchToUpdate();
-  }, [updateReady, canReload]);
+    if (canReload) applyUpdate?.();
+  }, [applyUpdate, canReload]);
 
   const gated = !settings.onboarded && !OPEN_ROUTES.has(page);
   const key = gated ? 'onboarding' : route.join('/');
