@@ -84,6 +84,13 @@ reloads, requests every built file, opens every route and switches through every
 6. Read every test on a phone in the new language, at normal and large text. Ask a native speaker to check the advice texts:
    the wording must stay screening, never a diagnosis.
 
+## Heart rate on a real phone
+
+`pulse/logic/lens.ts` picks the back camera and `pulse/components/camera.ts` opens it; the reasons are in their comments.
+Open the app as `/?debug=pulse` to see one more line on the measuring and result screens: the camera and how it was chosen,
+the light, the picture size and frame rate, the share of frames per finger state, and the parts of the quality score. One
+screenshot of it is enough to tell a wrong lens from a weak signal.
+
 ## Quality bar
 
 - **Medical honesty:** screening, not diagnosis. When unsure, refer. An unreliable measurement is `inconclusive` with a way

@@ -120,6 +120,7 @@ vision impairment, logMAR scoring, ISO 8596 optotype size, WHO 2021 hearing grad
 - thresholds and triage at their boundaries, and unreliable input ending as "Not completed";
 - vision and hearing staircases against simulated patients with a known threshold;
 - heart rate from synthetic camera signals with noise, jitter and dropped frames, and pure noise being rejected;
+- the main back lens being picked from the cameras an iPhone or an Android phone reports;
 - breathing rate from synthetic belly movement and from simulated taps;
 - colour plates staying on their confusion axis after conversion to screen colours;
 - referral codes surviving encoding, shortening and damaged input.
