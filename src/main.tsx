@@ -34,7 +34,9 @@ if (nastaliqUnsafe(navigator.userAgent)) document.documentElement.dataset.nastal
 const activateUpdate = registerSW({
   immediate: true,
   onOfflineReady: markOfflineReady,
-  onNeedRefresh: () => markUpdateReady(() => void activateUpdate()),
+  // Not at once: Chrome never finishes the switch when the old worker gets a fetch in the same instant, and a screen
+  // that has just opened is still loading its chunks. The reload that follows comes without delay.
+  onNeedRefresh: () => markUpdateReady(() => void activateUpdate(), 1500),
   // another tab switched versions: this one has to reload too, but not in the middle of a test
   onNeedReload: () => markUpdateReady(() => location.reload()),
 });

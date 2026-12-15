@@ -57,11 +57,13 @@ export default function App() {
   }, []);
 
   // A new version is ready: switch to it as soon as the open screen can be reloaded without losing anything.
-  const { applyUpdate } = usePwa();
+  const { applyUpdate, updateDelay } = usePwa();
   const canReload = canReloadOn(page, settings.onboarded);
   useEffect(() => {
-    if (canReload) applyUpdate?.();
-  }, [applyUpdate, canReload]);
+    if (!canReload || !applyUpdate) return;
+    const id = setTimeout(applyUpdate, updateDelay);
+    return () => clearTimeout(id);
+  }, [applyUpdate, updateDelay, canReload]);
 
   const gated = !settings.onboarded && !OPEN_ROUTES.has(page);
   const key = gated ? 'onboarding' : route.join('/');

@@ -23,6 +23,8 @@ interface PwaState {
    * "reload the page". Call it only when a reload interrupts nothing.
    */
   applyUpdate: (() => void) | null;
+  /** How long the screen has to be open before `applyUpdate`, in ms. */
+  updateDelay: number;
 }
 
 let deferred: BeforeInstallPromptEvent | null = null;
@@ -32,6 +34,7 @@ let state: PwaState = {
   canInstall: false,
   installed: typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches,
   applyUpdate: null,
+  updateDelay: 0,
 };
 
 const listeners = new Set<() => void>();
@@ -59,8 +62,8 @@ export function markOfflineReady(): void {
   set({ offlineReady: true });
 }
 
-export function markUpdateReady(applyUpdate: () => void): void {
-  set({ applyUpdate });
+export function markUpdateReady(applyUpdate: () => void, updateDelay = 0): void {
+  set({ applyUpdate, updateDelay });
 }
 
 /** The crash screen's reload: into the new version when one is waiting, and in any case after three seconds. */
