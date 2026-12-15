@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { HStack } from '@astryxdesign/core/HStack';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
@@ -36,7 +36,7 @@ function guess(): number {
  */
 export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel(): void }) {
   const t = useT('vision');
-  const existing = useMemo(getCalibration, []);
+  const [existing] = useState(getCalibration);
   const [px, setPx] = useState(() => (existing && existing.method === 'card' ? existing.pxPerMm : guess()));
   const card = cardSizePx(px);
 

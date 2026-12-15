@@ -8,7 +8,8 @@ import { Check, ListChecks, Lock, QrCode, ShieldCheck, Smartphone, TriangleAlert
 import { useT } from '../i18n';
 import { MODULES } from '../modules/registry';
 import { Callout, Screen } from '../ui';
-import { ModuleIcon, STROKE } from '../ui/icons';
+import { STROKE } from '../ui/icons';
+import { ModuleIcon } from '../ui/ModuleIcon';
 import { InkTheme } from '../ui/theme';
 import { LogoMark } from './LogoMark';
 import './shell.css';

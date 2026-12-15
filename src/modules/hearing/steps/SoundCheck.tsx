@@ -176,7 +176,7 @@ export function SoundCheck({
               block
               variant="secondary"
               onClick={() => {
-                engine.swapped = !engine.swapped;
+                engine.swapChannels();
                 restartEarCheck();
               }}
             >

@@ -84,8 +84,9 @@ export function ETest({
     return { top: hi, bottom: lo, boxPx: box };
   }, [distanceMm, pxPerMm, start, floor, mode]);
 
-  const rngRef = useRef(rng);
-  const [st, setSt] = useState(() => startStaircase({ start: top, floor: bottom }, rngRef.current));
+  // one generator for the whole run, also when the caller passes a new function on a later render
+  const [random] = useState(() => rng);
+  const [st, setSt] = useState(() => startStaircase({ start: top, floor: bottom }, random));
   const [blank, setBlank] = useState(false);
   const busy = useRef(false);
   const timer = useRef<number | undefined>(undefined);
@@ -95,7 +96,7 @@ export function ETest({
     (d: Dir | null) => {
       if (busy.current || st.done) return;
       haptic();
-      const next = answerStaircase(st, d, rngRef.current);
+      const next = answerStaircase(st, d, random);
       if (next.done) {
         busy.current = true;
         onDone(staircaseResult(next));
@@ -109,7 +110,7 @@ export function ETest({
         setBlank(false);
       }, BLANK_MS);
     },
-    [st, onDone],
+    [st, onDone, random],
   );
 
   // Short phones (360×640): the letter keeps its physical size, so the page is taller than the screen. Start with the

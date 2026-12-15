@@ -36,7 +36,8 @@ import { triagePulse } from '../logic/triage';
 import { FingerIllustration } from './FingerIllustration';
 import { PulseGauge } from './PulseResultView';
 import { PulseMeasure, type CamError, type Recording } from './PulseMeasure';
-import { AdviceList, Figure, Lead, Needs, Report, Ring, StepScreen, Wave, buzz, useWakeLock } from './shared';
+import { buzz, useWakeLock } from './device';
+import { AdviceList, Figure, Lead, Needs, Report, Ring, StepScreen, Wave } from './shared';
 import '../pulse.css';
 
 type Phase = 'intro' | 'age' | 'rest' | 'resting' | 'howto' | 'measure' | 'camFail' | 'symptoms' | 'result';

@@ -31,7 +31,11 @@ export class ToneEngine {
   private active = new Set<OscillatorNode>();
   private stateListeners = new Set<(running: boolean) => void>();
   /** Swap left/right in software when the user's earphones are reversed and they choose "fix it in the app". */
-  swapped = false;
+  private swapped = false;
+
+  swapChannels(): void {
+    this.swapped = !this.swapped;
+  }
 
   static get supported(): boolean {
     return audioCtor() !== undefined;

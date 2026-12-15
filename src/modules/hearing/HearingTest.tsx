@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ModuleProps } from '../../core/types';
 import { useStepFocus } from '../../ui/useStepFocus';
 import { ToneEngine } from './audio/engine';
@@ -38,7 +38,7 @@ export function HearingTest({ person, onComplete, onExit }: ModuleProps) {
   const [engine] = useState(() => new ToneEngine());
   useEffect(() => () => engine.close(), [engine]);
   // Fresh random seed per session; the logic itself is deterministic for a given seed (tests).
-  const rng = useMemo(() => mulberry32((Math.random() * 2 ** 32) >>> 0), []);
+  const [rng] = useState(() => mulberry32((Math.random() * 2 ** 32) >>> 0));
 
   const [step, setStep] = useState<Step>('intro');
   useStepFocus(step);

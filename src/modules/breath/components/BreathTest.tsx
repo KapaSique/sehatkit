@@ -42,7 +42,8 @@ import { AdviceList, Figure, Lead, Needs, Report, Speak, StepScreen, Wave } from
 import type { BreathEstimate } from '../logic/accel';
 import { rateFromTaps, recountRate, tapsLookUneven } from '../logic/taps';
 import { fastThreshold, needsRecount, triageBreath } from '../logic/triage';
-import { AutoCounter, motionSupported, requestMotionPermission, type AutoFailure } from './AutoCounter';
+import { motionSupported, requestMotionPermission } from '../logic/motion';
+import { AutoCounter, type AutoFailure } from './AutoCounter';
 import { ageLabel } from '../format';
 import { BreathGauge } from './BreathResultView';
 import { BabyIllustration } from './Illustration';

@@ -7,7 +7,7 @@ import { generatePlate, type Mask, type PlateSpec } from '../logic/plate';
  */
 const maskCache = new Map<number, Mask>();
 
-export function digitMask(digit: number): Mask {
+function digitMask(digit: number): Mask {
   const hit = maskCache.get(digit);
   if (hit) return hit;
   const S = 128;

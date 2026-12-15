@@ -1,5 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { safeSetItem } from './safeStorage';
+import { createContext, useContext } from 'react';
 import type { Lang } from './types';
 
 export interface Settings {
@@ -27,7 +26,7 @@ export const LANGS: { code: Lang; native: string; short: string; english: string
   { code: 'sw', native: 'Kiswahili', short: 'SW', english: 'Swahili', bcp47: 'sw-KE' },
 ];
 
-const KEY = 'sehatkit.settings.v1';
+export const SETTINGS_KEY = 'sehatkit.settings.v1';
 
 function detectLang(): Lang {
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en').slice(0, 2) as Lang;
@@ -45,7 +44,7 @@ const defaults = (): Settings => ({
 
 export function loadSettings(): Settings {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw) return { ...defaults(), ...JSON.parse(raw) };
   } catch {
     /* ignore corrupt storage */
@@ -53,34 +52,15 @@ export function loadSettings(): Settings {
   return defaults();
 }
 
-interface Ctx {
+export interface SettingsCtx {
   settings: Settings;
   update: (patch: Partial<Settings>) => void;
 }
 
-const SettingsContext = createContext<Ctx | null>(null);
+/** Filled by <SettingsProvider>; components read it with useSettings. */
+export const SettingsContext = createContext<SettingsCtx | null>(null);
 
-export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(loadSettings);
-
-  useEffect(() => {
-    // never throws: settings keep working in memory when storage is blocked or full
-    safeSetItem(KEY, JSON.stringify(settings));
-    const root = document.documentElement;
-    root.lang = settings.lang;
-    root.dir = RTL_LANGS.includes(settings.lang) ? 'rtl' : 'ltr';
-    root.dataset.textsize = settings.textSize;
-    root.dataset.contrast = settings.contrast;
-  }, [settings]);
-
-  const value = useMemo<Ctx>(
-    () => ({ settings, update: (patch) => setSettings((s) => ({ ...s, ...patch })) }),
-    [settings],
-  );
-  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
-}
-
-export function useSettings(): Ctx {
+export function useSettings(): SettingsCtx {
   const ctx = useContext(SettingsContext);
   if (!ctx) throw new Error('useSettings outside SettingsProvider');
   return ctx;

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../../i18n';
 import { Button } from '../../../ui';
-import { Monitor, Ring, Wave, buzz, useWakeLock } from '../../pulse/components/shared';
+import { buzz, useWakeLock } from '../../pulse/components/device';
+import { Monitor, Ring, Wave } from '../../pulse/components/shared';
 import { breathWaveform, estimateBreathRate, type BreathEstimate, type MotionSample } from '../logic/accel';
 import { COUNT_MS } from '../logic/taps';
 
@@ -9,26 +10,6 @@ export type AutoFailure = 'nosensor' | 'denied';
 
 /** Seconds to let the phone settle after the helper lets go. */
 const SETTLE_MS = 5000;
-
-type DmePermission = { requestPermission?: () => Promise<'granted' | 'denied' | 'default'> };
-
-export const motionSupported = (): boolean => typeof window !== 'undefined' && 'DeviceMotionEvent' in window;
-
-/**
- * iOS 13+ needs an explicit permission prompt, which must be triggered by a user gesture (call from a click).
- * Other platforms grant motion access without a prompt.
- */
-export async function requestMotionPermission(): Promise<boolean> {
-  const DME = (typeof window !== 'undefined' ? window.DeviceMotionEvent : undefined) as unknown as
-    | DmePermission
-    | undefined;
-  if (!DME?.requestPermission) return true;
-  try {
-    return (await DME.requestPermission()) === 'granted';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Records accelerationIncludingGravity (~60 Hz) for one minute while the phone lies on the belly, shows the live
@@ -45,8 +26,10 @@ export function AutoCounter({
 }) {
   const t = useT('breath');
   const samples = useRef<MotionSample[]>([]);
-  const began = useRef(performance.now());
+  const [began] = useState(() => performance.now());
+  /** When recording began; null while the phone settles. The ref is for the sensor callbacks, the state for drawing. */
   const recStart = useRef<number | null>(null);
+  const [recordingSince, setRecordingSince] = useState<number | null>(null);
   const gotEvent = useRef(false);
   const ended = useRef(false);
   const [now, setNow] = useState(() => performance.now());
@@ -70,11 +53,12 @@ export function AutoCounter({
       const ts = performance.now();
       setNow(ts);
       if (recStart.current == null) {
-        if (ts - began.current > 2500 && !gotEvent.current) {
+        if (ts - began > 2500 && !gotEvent.current) {
           ended.current = true;
           callbacks.current.onFail('nosensor');
-        } else if (ts - began.current >= SETTLE_MS) {
+        } else if (ts - began >= SETTLE_MS) {
           recStart.current = ts;
+          setRecordingSince(ts);
           samples.current = [];
         }
       } else if (ts - recStart.current >= COUNT_MS) {
@@ -87,7 +71,7 @@ export function AutoCounter({
       window.removeEventListener('devicemotion', onMotion);
       window.clearInterval(id);
     };
-  }, []);
+  }, [began]);
 
   // Live wave of the last 10 s, recomputed ~10×/s (cheap: ≤ 600 samples).
   const cache = useRef<{ n: number; values: Float64Array }>({ n: -1, values: new Float64Array(0) });
@@ -102,9 +86,9 @@ export function AutoCounter({
     return { values: cache.current.values };
   }, []);
 
-  const recording = recStart.current != null;
-  const settleLeft = Math.max(0, Math.ceil((SETTLE_MS - (now - began.current)) / 1000));
-  const recElapsed = recording ? now - (recStart.current ?? now) : 0;
+  const recording = recordingSince != null;
+  const settleLeft = Math.max(0, Math.ceil((SETTLE_MS - (now - began)) / 1000));
+  const recElapsed = recording ? now - recordingSince : 0;
   const recLeft = Math.max(0, Math.ceil((COUNT_MS - recElapsed) / 1000));
 
   return (

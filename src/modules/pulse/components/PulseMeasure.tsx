@@ -5,7 +5,8 @@ import { Button, Callout } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
 import { fingerCheck, frameStats, type FingerState, type FrameStats } from '../logic/finger';
 import { PPG_FS, analysePpg, ppgWaveform, type PpgSample } from '../logic/ppg';
-import { Lead, Monitor, Ring, Wave, buzz, useWakeLock } from './shared';
+import { buzz, useWakeLock } from './device';
+import { Lead, Monitor, Ring, Wave } from './shared';
 
 export type CamError = 'denied' | 'none' | 'other';
 export interface Recording {

@@ -35,21 +35,20 @@ import { ETest } from '../components/ETest';
 import { CoverEye, DistancePicture, Pinhole, Pointing } from '../components/Illustrations';
 import { AdviceList, Disclaimer, IconSteps, Note, Verdict } from '../components/Parts';
 import { Lead } from '../components/Say';
-import { r1, snellen } from '../logic/acuity';
-import { encodeAcuity, type EyeAcuity } from '../logic/staircase';
+import { snellen } from '../logic/acuity';
+import type { EyeAcuity } from '../logic/staircase';
 import {
   CLOSER_DISTANCE_M,
   closerStart,
   combineCloser,
   needsCloserRetest,
   needsPinhole,
-  triageDistance,
 } from '../logic/triage';
-import { acuityText, distanceRows } from './format';
+import { distanceRows } from './format';
+import { buildDistanceResult, type EyeSide, type PerEye } from './result';
 import '../vision.css';
 
-type Eye = 'right' | 'left';
-const EYES: Eye[] = ['right', 'left'];
+const EYES: EyeSide[] = ['right', 'left'];
 
 type Step =
   | { k: 'intro' }
@@ -57,50 +56,13 @@ type Step =
   | { k: 'calibrate' }
   | { k: 'distance' }
   | { k: 'howto' }
-  | { k: 'cover'; eye: Eye; pinhole: boolean }
-  | { k: 'test'; eye: Eye; pinhole: boolean; closer?: EyeAcuity }
+  | { k: 'cover'; eye: EyeSide; pinhole: boolean }
+  | { k: 'test'; eye: EyeSide; pinhole: boolean; closer?: EyeAcuity }
   /** Failed the largest letter, which was smaller than 6/60: offer a re-test at 1 m. */
-  | { k: 'closer'; eye: Eye; r: EyeAcuity }
-  | { k: 'pinholeOffer'; eye: Eye }
+  | { k: 'closer'; eye: EyeSide; r: EyeAcuity }
+  | { k: 'pinholeOffer'; eye: EyeSide }
   | { k: 'result' }
   | { k: 'stopped' };
-
-type PerEye = Partial<Record<Eye, EyeAcuity>>;
-
-/** Builds the TestResult for the referral card / register. */
-export function buildDistanceResult(
-  eyes: Record<Eye, EyeAcuity>,
-  pinhole: PerEye,
-  distanceM: number,
-  cal: Calibration,
-  age: number | undefined,
-  /** Some eye was re-tested at 1 m because the screen could not draw a 6/60 letter at the full distance. */
-  closer = false,
-): TestResult {
-  const calibrated = cal.method === 'card';
-  const tri = triageDistance({ right: eyes.right, left: eyes.left, age, calibrated, pinhole });
-  const metrics: TestResult['metrics'] = {
-    r: encodeAcuity(eyes.right),
-    l: encodeAcuity(eyes.left),
-    d: r1(distanceM),
-    cal: calibrated ? 1 : 0,
-  };
-  if (closer) metrics.m1 = 1;
-  if (pinhole.right || pinhole.left) {
-    metrics.ph = tri.advice.includes('advice.pinholeHelps') ? 1 : 0;
-    if (pinhole.right) metrics.pr = encodeAcuity(pinhole.right);
-    if (pinhole.left) metrics.pl = encodeAcuity(pinhole.left);
-  }
-  return {
-    testId: 'vision',
-    status: tri.status,
-    completedAt: Date.now(),
-    summary: tri.summary,
-    summaryParams: { r: acuityText(eyes.right), l: acuityText(eyes.left) },
-    metrics,
-    advice: tri.advice,
-  };
-}
 
 /** Tumbling-E testing works from about 3 years of age. */
 const validAge = (n: number) => Number.isInteger(n) && n >= 3 && n <= 110;
@@ -122,12 +84,12 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   const [ageInput, setAgeInput] = useState('');
   const afterAge = (): Step => (cal ? { k: 'distance' } : { k: 'calibrate' });
 
-  const eyeName = (e: Eye) => t(`eye.${e}`);
+  const eyeName = (e: EyeSide) => t(`eye.${e}`);
   const pxPerMm = (cal ?? ESTIMATE).pxPerMm;
 
   /** Next eye (after `after`) that should be offered the pinhole test, given final open-eye results. */
   const nextPinhole = useCallback(
-    (res: PerEye, after?: Eye): Step => {
+    (res: PerEye, after?: EyeSide): Step => {
       const from = after ? EYES.indexOf(after) + 1 : 0;
       const eye = EYES.slice(from).find((e) => res[e] && needsPinhole(res[e]!));
       return eye ? { k: 'pinholeOffer', eye } : { k: 'result' };
@@ -136,14 +98,14 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   );
 
   /** Store an open-eye result and move on (left eye, then pinhole offers, then the result). */
-  const acceptEye = (eye: Eye, r: EyeAcuity) => {
+  const acceptEye = (eye: EyeSide, r: EyeAcuity) => {
     const res = { ...eyes, [eye]: r };
     setEyes(res);
     setStep(eye === 'right' ? { k: 'cover', eye: 'left', pinhole: false } : nextPinhole(res));
   };
 
   /** `atDistance` is set when `r` comes from the 1 m re-test of an eye that failed at the full distance. */
-  const onEyeDone = (eye: Eye, isPinhole: boolean, r: EyeAcuity, atDistance?: EyeAcuity) => {
+  const onEyeDone = (eye: EyeSide, isPinhole: boolean, r: EyeAcuity, atDistance?: EyeAcuity) => {
     if (isPinhole) {
       setPinhole((p) => ({ ...p, [eye]: r }));
       setStep(nextPinhole(eyes, eye));
@@ -346,7 +308,7 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
       );
 
     case 'cover': {
-      const other: Eye = step.eye === 'right' ? 'left' : 'right';
+      const other: EyeSide = step.eye === 'right' ? 'left' : 'right';
       const text = t(step.pinhole ? `pin.cover.${step.eye}` : `cover.${step.eye}`);
       return (
         <Screen
@@ -472,14 +434,15 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
       );
 
     case 'stopped': {
-      const result: TestResult = {
-        testId: 'vision',
-        status: 'inconclusive',
-        completedAt: Date.now(),
-        summary: 'result.inconclusive',
-        metrics: { d: distanceM, cal: cal?.method === 'card' ? 1 : 0 },
-        advice: ['advice.retry'],
-      };
+      const save = () =>
+        onComplete({
+          testId: 'vision',
+          status: 'inconclusive',
+          completedAt: Date.now(),
+          summary: 'result.inconclusive',
+          metrics: { d: distanceM, cal: cal?.method === 'card' ? 1 : 0 },
+          advice: ['advice.retry'],
+        });
       return (
         <Screen
           title={t('stopped.title')}
@@ -489,7 +452,7 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
               <Button block onClick={restart}>
                 {t('common:retry')}
               </Button>
-              <Button block variant="secondary" onClick={() => onComplete({ ...result, completedAt: Date.now() })}>
+              <Button block variant="secondary" onClick={save}>
                 {t('stopped.save')}
               </Button>
             </>

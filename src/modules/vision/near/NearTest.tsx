@@ -22,9 +22,9 @@ import { AdviceList, Disclaimer, IconSteps, Note, Verdict } from '../components/
 import { Lead } from '../components/Say';
 import { EPS, nPoint, nPointFontPx, r1 } from '../logic/acuity';
 import { estimateReadingAdd, formatAdd } from '../logic/readingAdd';
-import { encodeAcuity, type EyeAcuity } from '../logic/staircase';
-import { triageNear } from '../logic/triage';
+import type { EyeAcuity } from '../logic/staircase';
 import { nearRows } from './format';
+import { buildNearResult } from './result';
 import '../vision.css';
 
 /** Near test distance: 40 cm, the standard reading distance for near-acuity charts. */
@@ -43,34 +43,6 @@ type Step =
   | 'readersIntro'
   | 'readersTest'
   | 'stopped';
-
-export function buildNearResult(
-  nv: EyeAcuity,
-  age: number,
-  glasses: boolean,
-  cal: Calibration,
-  readers?: EyeAcuity,
-): TestResult {
-  const calibrated = cal.method === 'card';
-  const tri = triageNear({ nv, age, calibrated, glasses, readers });
-  const metrics: TestResult['metrics'] = {
-    nv: encodeAcuity(nv),
-    add: tri.add,
-    age: Math.round(age),
-    gl: glasses ? 1 : 0,
-    cal: calibrated ? 1 : 0,
-  };
-  if (readers) metrics.nr = encodeAcuity(readers);
-  return {
-    testId: 'near',
-    status: tri.status,
-    completedAt: Date.now(),
-    summary: tri.summary,
-    summaryParams: { n: nPoint(nv.logMAR), p: formatAdd(tri.add) },
-    metrics,
-    advice: tri.advice,
-  };
-}
 
 const validAge = (n: number) => Number.isInteger(n) && n >= 5 && n <= 110;
 
@@ -339,14 +311,15 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
     }
 
     case 'stopped': {
-      const result: TestResult = {
-        testId: 'near',
-        status: 'inconclusive',
-        completedAt: Date.now(),
-        summary: 'result.inconclusive',
-        metrics: age !== undefined ? { age, cal: cal?.method === 'card' ? 1 : 0 } : {},
-        advice: ['advice.retry'],
-      };
+      const save = () =>
+        onComplete({
+          testId: 'near',
+          status: 'inconclusive',
+          completedAt: Date.now(),
+          summary: 'result.inconclusive',
+          metrics: age !== undefined ? { age, cal: cal?.method === 'card' ? 1 : 0 } : {},
+          advice: ['advice.retry'],
+        });
       return (
         <Screen
           title={t('vision:stopped.title')}
@@ -356,7 +329,7 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
               <Button block onClick={restart}>
                 {t('common:retry')}
               </Button>
-              <Button block variant="secondary" onClick={() => onComplete({ ...result, completedAt: Date.now() })}>
+              <Button block variant="secondary" onClick={save}>
                 {t('vision:stopped.save')}
               </Button>
             </>

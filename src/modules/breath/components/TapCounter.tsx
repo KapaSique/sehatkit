@@ -4,7 +4,8 @@ import { RotateCcw, Undo2 } from 'lucide-react';
 import { useT } from '../../../i18n';
 import { Button } from '../../../ui';
 import { STROKE } from '../../../ui/icons';
-import { Ring, buzz, useWakeLock } from '../../pulse/components/shared';
+import { buzz, useWakeLock } from '../../pulse/components/device';
+import { Ring } from '../../pulse/components/shared';
 import { COUNT_MS } from '../logic/taps';
 
 /**

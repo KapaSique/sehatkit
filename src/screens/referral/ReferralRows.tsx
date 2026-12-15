@@ -3,7 +3,7 @@ import type { TestId } from '../../core/types';
 import { translate, useT } from '../../i18n';
 import { getModule } from '../../modules/registry';
 import { StatusBadge } from '../../ui';
-import { ModuleIcon } from '../../ui/icons';
+import { ModuleIcon } from '../../ui/ModuleIcon';
 import { metricRows, useLang, type MetricRow } from '../format';
 import type { ReferralResult } from './codec';
 import '../results.css';

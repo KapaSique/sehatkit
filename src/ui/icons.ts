@@ -61,8 +61,3 @@ export const STATUS_COLOR: Record<Status, 'green' | 'yellow' | 'orange' | 'red' 
   urgent: 'red',
   inconclusive: 'gray',
 };
-
-export function ModuleIcon({ id, size = 24 }: { id: TestId; size?: number }) {
-  const Glyph = MODULE_ICON[id];
-  return <Glyph size={size} strokeWidth={STROKE} aria-hidden="true" focusable="false" />;
-}
