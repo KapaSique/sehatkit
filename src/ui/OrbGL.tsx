@@ -179,7 +179,9 @@ vec4 draw(vec2 uv) {
 
   vec3 finalCol = mix(darkCol, lightCol, bgLuminance);
   float alpha = max(max(finalCol.r, finalCol.g), finalCol.b);
-  return vec4(finalCol / (alpha + 1e-5), alpha);
+  // far from the ring lightCol is the background colour, which would leave a faint dark square where the canvas is
+  float haze = max(max(uBackground.r, uBackground.g), uBackground.b) * bgLuminance;
+  return vec4(finalCol / (alpha + 1e-5), max(alpha - haze, 0.0) / (1.0 - haze));
 }
 
 vec2 toPlane(vec2 p, out float hit) {
