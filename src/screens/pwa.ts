@@ -76,12 +76,15 @@ export function reloadApp(): void {
   setTimeout(() => location.reload(), 3000);
 }
 
-/** Screens that hold answers or input not saved yet: a reload there would throw the person's work away. */
-const HOLDS_INPUT = new Set(['onboarding', 'profile', 'test', 'calibrate', 'chw']);
+/**
+ * Screens a reload would interrupt: answers or input not saved yet, and results being read or scanned (a reload there
+ * scrolls to the top, closes the opened results and takes the QR code away from the camera).
+ */
+const HOLDS = new Set(['onboarding', 'profile', 'test', 'calibrate', 'chw', 'results', 'card', 'r']);
 
 /** True when the app may reload into a new version on this screen without losing anything. */
 export function canReloadOn(page: string, onboarded: boolean): boolean {
-  return onboarded ? !HOLDS_INPUT.has(page) : page === 'r' || page === 'about';
+  return onboarded ? !HOLDS.has(page) : page === 'about';
 }
 
 /** Show the browser's install dialog. Resolves true when the user accepted. */
