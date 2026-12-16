@@ -48,6 +48,18 @@ describe('readable metrics on the results screen / referral card', () => {
     expect(rows('near', { nv: 0.2, add: 0, age: 30, gl: 0, cal: 1 })[1]).toBe('Reading glasses: not needed');
   });
 
+  it('near vision: readers that did not help are named as tried, not as advice', () => {
+    const near = { nv: 0.6, add: 2, age: 48, gl: 0, cal: 1 };
+    expect(rows('near', { ...near, nr: 0.5 })).toEqual([
+      'Near vision: N13',
+      'Reading glasses tried: +2.00 D',
+      'With reading glasses: N10',
+    ]);
+    expect(rows('near', { ...near, nr: 0.5 }, 'fr')[1]).toMatch(/^Lunettes de lecture essayées/);
+    // they helped: the power is the advice
+    expect(rows('near', { ...near, nr: 0.2 })[1]).toBe('Reading glasses: +2.00 D');
+  });
+
   it('hearing: per-ear value depends on the mode', () => {
     expect(rows('hearing', { m: 'q', r: 3, l: 2, rt: '111', lt: '101', fp: 0, rel: 'g', rf: '0' })).toEqual([
       'Test: quick',

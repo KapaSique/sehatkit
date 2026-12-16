@@ -65,6 +65,7 @@ const es: Dict = {
   'advice.retry': 'Repita la prueba con buena luz.',
   'metric.nv': 'Vista de cerca',
   'metric.add': 'Gafas de lectura',
+  'metric.addTried': 'Gafas de lectura probadas',
   'metric.add.0': 'no hacen falta',
   'metric.nr': 'Con gafas de lectura',
 };

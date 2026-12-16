@@ -70,6 +70,7 @@ const en: Dict = {
   'advice.retry': 'Try the test again in good light.',
   'metric.nv': 'Near vision',
   'metric.add': 'Reading glasses',
+  'metric.addTried': 'Reading glasses tried',
   'metric.add.0': 'not needed',
   'metric.nr': 'With reading glasses',
 };

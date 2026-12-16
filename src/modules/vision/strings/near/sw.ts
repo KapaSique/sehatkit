@@ -65,6 +65,7 @@ const sw: Dict = {
   'advice.retry': 'Jaribu kipimo tena mahali penye mwanga mzuri.',
   'metric.nv': 'Kuona karibu',
   'metric.add': 'Miwani ya kusoma',
+  'metric.addTried': 'Miwani ya kusoma iliyojaribiwa',
   'metric.add.0': 'haihitajiki',
   'metric.nr': 'Ukiwa na miwani ya kusoma',
 };

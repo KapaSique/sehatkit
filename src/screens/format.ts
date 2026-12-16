@@ -37,7 +37,7 @@ export interface MetricRow {
   value: string;
 }
 
-type MetricModule = Pick<ScreeningModule, 'keyMetrics' | 'formatMetric'>;
+type MetricModule = Pick<ScreeningModule, 'keyMetrics' | 'formatMetric' | 'metricLabel'>;
 
 /**
  * Readable value of one metric: module formatter → `metric.<key>.<value>` label (codes, yes/no) → number with
@@ -85,7 +85,7 @@ export function metricRows(
     if (rows.length >= max) break;
     const v = metrics[key];
     if (v === undefined || v === '') continue;
-    const labelKey = `metric.${key}`;
+    const labelKey = `metric.${mod?.metricLabel?.(key, metrics) ?? key}`;
     const label = translate(lang, ns, labelKey);
     if (label === labelKey) continue;
     rows.push({ key, label, value: metricValue(lang, ns, key, metrics, mod) });

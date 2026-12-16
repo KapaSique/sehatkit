@@ -65,6 +65,7 @@ const ar: Dict = {
   'advice.retry': 'أعد الاختبار في ضوء جيد.',
   'metric.nv': 'الرؤية القريبة',
   'metric.add': 'نظارة القراءة',
+  'metric.addTried': 'نظارة القراءة التي جُرّبت',
   'metric.add.0': 'غير ضرورية',
   'metric.nr': 'مع نظارة القراءة',
 };

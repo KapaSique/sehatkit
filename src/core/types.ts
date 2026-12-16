@@ -92,4 +92,6 @@ export interface ScreeningModule {
    */
   keyMetrics?: readonly string[];
   formatMetric?: MetricFormatter;
+  /** Another `metric.<key>` label when the result gives the value another meaning; undefined keeps the usual one. */
+  metricLabel?: (key: string, metrics: Readonly<Record<string, number | string>>) => string | undefined;
 }

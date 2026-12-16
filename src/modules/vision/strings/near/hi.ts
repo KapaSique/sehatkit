@@ -65,6 +65,7 @@ const hi: Dict = {
   'advice.retry': 'अच्छी रोशनी में फिर से टेस्ट करें।',
   'metric.nv': 'पास की नज़र',
   'metric.add': 'पढ़ने का चश्मा',
+  'metric.addTried': 'आज़माया गया पढ़ने का चश्मा',
   'metric.add.0': 'ज़रूरत नहीं',
   'metric.nr': 'पढ़ने के चश्मे के साथ',
 };

@@ -65,6 +65,7 @@ const ur: Dict = {
   'advice.retry': 'اچھی روشنی میں دوبارہ ٹیسٹ کریں۔',
   'metric.nv': 'قریب کی نظر',
   'metric.add': 'پڑھنے کی عینک',
+  'metric.addTried': 'آزمائی گئی پڑھنے کی عینک',
   'metric.add.0': 'ضرورت نہیں',
   'metric.nr': 'پڑھنے کی عینک کے ساتھ',
 };

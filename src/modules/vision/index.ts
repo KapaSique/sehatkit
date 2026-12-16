@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import type { ScreeningModule } from '../../core/types';
 import { formatDistanceMetric } from './distance/format';
-import { formatNearMetric } from './near/format';
+import { formatNearMetric, nearMetricLabel } from './near/format';
 import nearStrings from './strings/near/en';
 import visionStrings from './strings/vision/en';
 
@@ -42,4 +42,5 @@ export const nearModule: ScreeningModule = {
   ResultView: NearDetails,
   keyMetrics: ['nv', 'add', 'nr'],
   formatMetric: formatNearMetric,
+  metricLabel: nearMetricLabel,
 };

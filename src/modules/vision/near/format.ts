@@ -1,9 +1,9 @@
-import type { MetricFormatter } from '../../../core/types';
+import type { MetricFormatter, ScreeningModule } from '../../../core/types';
 import type { TFn } from '../../../i18n';
 import { nPoint } from '../logic/acuity';
 import { formatAdd } from '../logic/readingAdd';
 import { decodeAcuity, effectiveLogMAR, type EyeAcuity } from '../logic/staircase';
-import { NEAR_N6 } from '../logic/triage';
+import { NEAR_N6, readersFailed } from '../logic/triage';
 import type { ScaleRow } from '../components/AcuityScale';
 
 /** "N8"; "N5 or better"; "worse than N32". */
@@ -32,6 +32,10 @@ export const formatNearMetric: MetricFormatter = (key, value, _metrics, t) => {
   return undefined;
 };
 
+/** Readers that did not help are named as tried, so their power does not read as advice to buy them. */
+export const nearMetricLabel: ScreeningModule['metricLabel'] = (key, metrics) =>
+  key === 'add' && readersFailed(metrics) ? 'addTried' : undefined;
+
 /** Rows + facts for the near result view, from stored metrics. */
 export function nearRows(
   m: Record<string, number | string>,
@@ -47,7 +51,7 @@ export function nearRows(
   const add = Number.isFinite(addN) ? addN : undefined;
   const fmt = (e: EyeAcuity) => (e.worse ? `>${e.logMAR.toFixed(1)}` : e.logMAR.toFixed(1));
   const facts = [{ k: 'logMAR (40 cm)', v: nr ? `${fmt(nv)} → ${fmt(nr)}` : fmt(nv) }];
-  if (add !== undefined) facts.push({ k: t('near:res.lens'), v: add > 0 ? formatAdd(add) : '—' });
+  if (add !== undefined) facts.push({ k: t(readersFailed(m) ? 'near:metric.addTried' : 'near:res.lens'), v: add > 0 ? formatAdd(add) : '—' });
   if (m.age !== undefined) facts.push({ k: t('near:age.label'), v: String(m.age) });
   if (m.gl !== undefined) facts.push({ k: t('near:res.ownGlasses'), v: t(m.gl === 1 ? 'common:yes' : 'common:no') });
   if (m.cal !== undefined) {

@@ -133,6 +133,13 @@ function readersWork(nv: EyeAcuity, readers: EyeAcuity): boolean {
   return !readers.worse && e <= NEAR_N6 + EPS && e < effectiveLogMAR(nv) - EPS;
 }
 
+/** Small print is hard and the readers tried in the re-test did not change that: their power is no recommendation. */
+export function readersFailed(m: Readonly<Record<string, number | string>>): boolean {
+  const nv = decodeAcuity(m.nv);
+  const readers = decodeAcuity(m.nr);
+  return !!nv && !!readers && effectiveLogMAR(nv) > NEAR_N6 + EPS && !readersWork(nv, readers);
+}
+
 /**
  * What may be said about the suggested readers, from a stored near result: the result screen, the overall verdict and
  * a scanned card all ask here, so none of them promises more than the check found.
