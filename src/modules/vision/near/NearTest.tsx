@@ -409,8 +409,10 @@ function LensFigure({ p, outlook }: { p: string; outlook: 'maybe' | 'likely' }) 
             {t('res.lens')}
           </Text>
           <Text type="display-1" color="accent" hasTabularNumbers display="block" className="vision-lens__value">
-            <bdi>{p}</bdi>
-            <span className="vision-lens__unit">D</span>
+            <bdi>
+              {p}
+              <span className="vision-lens__unit">{'\u00a0D'}</span>
+            </bdi>
           </Text>
           <Text display="block" textWrap="pretty" className="vision-lens__text">
             {t(outlook === 'likely' ? 'res.addLead' : 'res.addMaybe', { p })}

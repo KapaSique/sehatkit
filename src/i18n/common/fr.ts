@@ -203,7 +203,7 @@ const fr: Dict = {
   'about.how.title': 'Comment ça marche',
   'about.how.1': 'Ajoutez la personne testée (vous pouvez passer cette étape).',
   'about.how.2': 'Faites un ou plusieurs tests. Le téléphone vous guide, avec la voix si vous voulez.',
-  'about.how.3': 'Chaque test donne un résultat simple : tout va bien, à surveiller, voir un agent de santé, ou aller à la clinique aujourd\'hui.',
+  'about.how.3': 'Chaque test donne un résultat simple : tout va bien, à surveiller, voir un agent de santé, ou aller à la clinique aujourd’hui.',
   'about.how.4': 'Montrez la fiche de référence avec son code QR à un agent de santé.',
   'about.sci.title': 'La science derrière chaque test',
   'about.sci.vision': 'Tableau de lettres noté en logMAR, la méthode utilisée dans la recherche sur les yeux (ETDRS). Les résultats suivent les catégories de l’OMS pour la mauvaise vue : voir moins bien que 6/12 veut dire qu’il faut voir un agent de santé des yeux.',
