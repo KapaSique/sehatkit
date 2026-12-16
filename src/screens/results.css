@@ -539,7 +539,7 @@
   /* ---------- print: only the slip, on white paper, one A4 page ---------- */
   @media print {
     @page {
-      margin: 10mm;
+      margin: 8mm;
     }
     html:has(.sk-ticket),
     body:has(.sk-ticket),
@@ -576,7 +576,7 @@
       --accent: #e8952e;
       max-width: none;
       margin: 0 auto;
-      gap: 3mm;
+      gap: 2.5mm;
       padding: 5mm 6mm;
       break-inside: avoid;
     }
@@ -606,7 +606,7 @@
       align-items: start;
       column-gap: 4mm;
       row-gap: 0.5mm;
-      padding-block: 1.75mm;
+      padding-block: 1.25mm;
     }
     .sk-rrow .sk-glyph {
       width: 7mm;
