@@ -83,6 +83,7 @@ const fr: Dict = {
   'advice.monitor': 'Refaites le test dans 6 mois. Voyez un agent de santé si la vue baisse.',
   'advice.refer': 'Voyez un agent de santé des yeux pour un examen complet. Des lunettes peuvent aider.',
   'advice.diff': 'Un œil faible peut être un « œil paresseux ». Chez l\'enfant, il faut le soigner tôt.',
+  'advice.diffAdult': 'Faites examiner l\'œil le plus faible par un agent de santé des yeux, même si vous voyez bien avec les deux yeux ouverts.',
   'advice.child': 'Les yeux des enfants se soignent mieux quand ils sont petits. Faites vite un examen complet.',
   'advice.urgent': 'Allez bientôt dans une clinique des yeux ou un hôpital. Beaucoup de causes, comme la cataracte, se soignent.',
   'advice.pinholeHelps': 'Le petit trou a aidé. Des lunettes aideront sans doute cet œil à mieux voir.',

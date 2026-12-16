@@ -88,6 +88,7 @@ const en: Dict = {
   'advice.monitor': 'Check again in 6 months. See a health worker if seeing gets harder.',
   'advice.refer': 'See an eye health worker for a full eye test. Glasses may help.',
   'advice.diff': 'One weak eye can be a "lazy eye". In children it must be treated early.',
+  'advice.diffAdult': 'Have an eye health worker check the weaker eye, even if you see well with both eyes open.',
   'advice.child': 'Children\'s eyes can be helped most when they are young. Get a full eye test soon.',
   'advice.urgent': 'Go to an eye clinic or hospital soon. Many causes, like cataract, can be treated.',
   'advice.pinholeHelps': 'The tiny hole helped. Glasses will likely help this eye see better.',

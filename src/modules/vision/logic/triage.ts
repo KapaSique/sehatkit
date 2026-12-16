@@ -96,7 +96,8 @@ export function triageDistance(i: DistanceInput): Triage {
   }
   if (r1(Math.abs(r - l)) >= 0.2 - EPS) {
     b.raise('refer', 'result.diff');
-    b.add('advice.diff');
+    // the lazy-eye advice is about children; an adult needs to know what to do
+    b.add(i.age !== undefined && i.age >= 18 ? 'advice.diffAdult' : 'advice.diff');
   }
   if (i.age !== undefined && i.age < 6 && belowNormal(worse)) {
     b.raise('refer', 'result.child');

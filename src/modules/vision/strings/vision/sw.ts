@@ -83,6 +83,7 @@ const sw: Dict = {
   'advice.monitor': 'Pima tena baada ya miezi 6. Muone mhudumu wa afya kama kuona kunakuwa kugumu.',
   'advice.refer': 'Muone mhudumu wa afya ya macho kwa uchunguzi kamili. Miwani inaweza kusaidia.',
   'advice.diff': 'Jicho moja dhaifu linaweza kuwa "jicho legevu". Kwa watoto, lazima litibiwe mapema.',
+  'advice.diffAdult': 'Mwombe mhudumu wa afya ya macho apime jicho lililo dhaifu zaidi, hata kama unaona vizuri macho yote mawili yakiwa wazi.',
   'advice.child': 'Macho ya watoto hutibiwa vizuri zaidi wakiwa wadogo. Fanya uchunguzi kamili mapema.',
   'advice.urgent': 'Nenda kliniki ya macho au hospitali hivi karibuni. Sababu nyingi, kama mtoto wa jicho, zinatibika.',
   'advice.pinholeHelps': 'Tundu dogo lilisaidia. Miwani huenda ikasaidia jicho hili kuona vizuri zaidi.',

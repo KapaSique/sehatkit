@@ -53,6 +53,11 @@ describe('distance triage (WHO ICD-11 categories)', () => {
     expect(t.advice).toContain('advice.diff');
   });
 
+  it('tells an adult what to do about the weaker eye, and keeps the lazy-eye advice for children', () => {
+    expect(d(eye(0), eye(0.2), { age: 30 }).advice).toEqual(['advice.diffAdult']);
+    expect(d(eye(0), eye(0.2), { age: 10 }).advice).toEqual(['advice.diff']);
+  });
+
   it('1-line difference is not referred', () => {
     expect(d(eye(0.1), eye(0)).status).toBe('pass');
   });
