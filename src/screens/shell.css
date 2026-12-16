@@ -534,6 +534,14 @@
   .sk-ob__nav--back > :last-child {
     flex: 0 1 auto;
   }
+  /* first step: the sample result sits under "Continue", beside it on big screens */
+  .sk-ob__nav--start {
+    flex-wrap: wrap;
+    row-gap: var(--spacing-1);
+  }
+  .sk-ob__nav--start > * {
+    flex: 1 1 100%;
+  }
 
   /* non-Latin scripts: no tracking (it breaks Arabic-script joins) and the script's own leading from the theme */
   :root:is([lang='ur'], [lang='ar'], [lang='hi']) :is(.sk-ob__tagline, .sk-ob__title, .sk-ab__title) {
@@ -595,9 +603,16 @@
       margin-block-end: auto;
       padding-block: 0;
     }
-    .sk-ob__nav > :only-child {
+    .sk-ob__nav > :only-child,
+    .sk-ob__nav--start > :first-child {
       flex: 0 1 auto;
       min-width: 16rem;
+    }
+    .sk-ob__nav--start {
+      align-items: center;
+    }
+    .sk-ob__nav--start > :last-child {
+      flex: 0 1 auto;
     }
     .sk-ob--lang .sk-langlist {
       grid-template-columns: repeat(2, minmax(0, 1fr));

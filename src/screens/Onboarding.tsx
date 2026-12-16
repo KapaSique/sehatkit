@@ -5,11 +5,13 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
 import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
   CloudOff,
+  Eye,
   ShieldCheck,
   Smartphone,
   Stethoscope,
@@ -18,7 +20,7 @@ import {
   Volume2,
   WifiOff,
 } from 'lucide-react';
-import { navigate } from '../core/router';
+import { EXAMPLE, navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import type { Lang } from '../core/types';
 import { speak, useSpeak, useSpeakOnChange } from '../core/voice';
@@ -47,6 +49,8 @@ export function Onboarding() {
   const t = useT();
   const { settings, update } = useSettings();
   const [step, setStep] = useState(0);
+  // Short phones need the room for the languages: there the sample result comes after the list, not in the sticky bar.
+  const roomy = useMediaQuery('(min-width: 1024px), (min-height: 780px)');
   useStepFocus(step);
   const say = useSpeak();
 
@@ -64,6 +68,11 @@ export function Onboarding() {
   const isRole = step === SLIDES.length + 1;
   const spoken = step === 0 ? undefined : slide ? `${t(`onb.${slide}.title`)}. ${t(`onb.${slide}.text`)}` : t('onb.role.title');
   useSpeakOnChange(spoken);
+
+  // First step only: what the checks give, before setting anything up. Back from there leads here again.
+  const sample = step === 0 && (
+    <Button label={t('sample.open')} variant="ghost" size="md" icon={<Eye {...glyph} size={18} />} onClick={() => navigate(`/r/${EXAMPLE}`)} />
+  );
 
   return (
     <section className={`sk-ob ${step === 0 ? 'sk-ob--lang' : ''}`}>
@@ -150,7 +159,7 @@ export function Onboarding() {
           </div>
         )}
 
-        <div className={`sk-ob__nav ${isRole ? 'sk-ob__nav--back' : ''}`}>
+        <div className={`sk-ob__nav ${isRole ? 'sk-ob__nav--back' : ''} ${step === 0 ? 'sk-ob__nav--start' : ''}`}>
           {step > 0 && (
             <Button
               label={t('back')}
@@ -169,7 +178,9 @@ export function Onboarding() {
               onClick={() => setStep(step + 1)}
             />
           )}
+          {roomy && sample}
         </div>
+        {!roomy && sample}
       </div>
     </section>
   );
