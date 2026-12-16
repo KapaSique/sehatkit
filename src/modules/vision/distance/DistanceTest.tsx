@@ -28,6 +28,7 @@ import { useT } from '../../../i18n';
 import { Button, Callout, Card, Screen, StatusBadge } from '../../../ui';
 import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
+import { wholeNumber } from '../../../ui/text';
 import { useStepFocus } from '../../../ui/useStepFocus';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
 import { AcuityScale } from '../components/AcuityScale';
@@ -202,7 +203,7 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
               min={3}
               max={110}
               value={ageInput}
-              onChange={(e) => setAgeInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+              onChange={(e) => setAgeInput(wholeNumber(e.target.value))}
               aria-invalid={ageInput !== '' && !ok}
               autoFocus
             />

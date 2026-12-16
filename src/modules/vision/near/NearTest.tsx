@@ -12,6 +12,7 @@ import { useT } from '../../../i18n';
 import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge } from '../../../ui';
 import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
+import { wholeNumber } from '../../../ui/text';
 import { useStepFocus } from '../../../ui/useStepFocus';
 import { InkTheme } from '../../../ui/theme';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
@@ -139,7 +140,7 @@ export function NearTest({ person, onComplete, onExit }: ModuleProps) {
               min={5}
               max={110}
               value={ageInput}
-              onChange={(e) => setAgeInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+              onChange={(e) => setAgeInput(wholeNumber(e.target.value))}
               aria-invalid={ageInput !== '' && !ok}
               autoFocus
             />

@@ -16,6 +16,7 @@ import type { Person } from '../core/types';
 import { useT } from '../i18n';
 import { Screen } from '../ui';
 import { STROKE } from '../ui/icons';
+import { wholeNumber } from '../ui/text';
 import './results.css';
 
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
@@ -164,7 +165,10 @@ function ProfileForm({ person }: { person: Person }) {
                     max={MAX[unit]}
                     value={ageN ?? ''}
                     placeholder="–"
-                    onChange={(e) => setAgeN(e.target.value === '' ? null : clamp(Number(e.target.value)))}
+                    onChange={(e) => {
+                      const typed = wholeNumber(e.target.value);
+                      setAgeN(typed === '' ? null : clamp(Number(typed)));
+                    }}
                   />
                   <Text type="supporting" color="secondary" weight="semibold" {...({ 'aria-hidden': true } as object)}>
                     {unitLabel}

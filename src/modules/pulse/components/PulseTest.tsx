@@ -30,6 +30,7 @@ import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Screen } from '../../../ui';
 import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
+import { wholeNumber } from '../../../ui/text';
 import { useStepFocus } from '../../../ui/useStepFocus';
 import { PPG_FS, analysePpg } from '../logic/ppg';
 import { triagePulse } from '../logic/triage';
@@ -466,7 +467,7 @@ function AgeStep({ onAge, onBack }: { onAge: (years: number) => void; onBack: ()
               min={1}
               max={120}
               value={input}
-              onChange={(e) => setInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+              onChange={(e) => setInput(wholeNumber(e.target.value))}
               aria-invalid={input !== '' && !ok}
               autoFocus
             />
