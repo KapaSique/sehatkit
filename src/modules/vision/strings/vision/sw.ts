@@ -103,6 +103,8 @@ const sw: Dict = {
   'cal.bigger': 'Kubwa zaidi',
   'cal.slider': 'Ukubwa wa kisanduku',
   'cal.save': 'Hifadhi — inalingana',
+  'cal.check': 'Ukubwa wa kisanduku haujabadilishwa. Je, kinalingana kabisa na kadi yako?',
+  'cal.checkYes': 'Ndiyo, kinalingana',
   'cal.skip': 'Ruka (si sahihi sana)',
   'cal.card': 'Umbo la kadi',
   'age.title': 'Umri',

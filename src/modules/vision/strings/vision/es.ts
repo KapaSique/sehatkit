@@ -103,6 +103,8 @@ const es: Dict = {
   'cal.bigger': 'Más grande',
   'cal.slider': 'Tamaño del recuadro',
   'cal.save': 'Guardar: coincide',
+  'cal.check': 'El tamaño del recuadro no se ha cambiado. ¿Es exactamente el de su tarjeta?',
+  'cal.checkYes': 'Sí, coincide',
   'cal.skip': 'Saltar (menos exacto)',
   'cal.card': 'Contorno de la tarjeta',
   'age.title': 'Edad',

@@ -103,6 +103,8 @@ const ar: Dict = {
   'cal.bigger': 'أكبر',
   'cal.slider': 'حجم المربع',
   'cal.save': 'حفظ — مطابق',
+  'cal.check': 'لم يتغيّر حجم المربع. هل هو بحجم بطاقتك تمامًا؟',
+  'cal.checkYes': 'نعم، مطابق',
   'cal.skip': 'تخطٍّ (أقل دقة)',
   'cal.card': 'إطار البطاقة',
   'age.title': 'العمر',

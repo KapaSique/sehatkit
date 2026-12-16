@@ -103,6 +103,8 @@ const fr: Dict = {
   'cal.bigger': 'Plus grand',
   'cal.slider': 'Taille du cadre',
   'cal.save': 'Enregistrer : c\'est pareil',
+  'cal.check': 'La taille du cadre n\'a pas changé. Est-ce exactement celle de votre carte ?',
+  'cal.checkYes': 'Oui, c\'est pareil',
   'cal.skip': 'Passer (moins précis)',
   'cal.card': 'Contour de la carte',
   'age.title': 'Âge',

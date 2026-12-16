@@ -108,6 +108,8 @@ const en: Dict = {
   'cal.bigger': 'Bigger',
   'cal.slider': 'Box size',
   'cal.save': 'Save — it matches',
+  'cal.check': 'The size of the box was not changed. Is it exactly the size of your card?',
+  'cal.checkYes': 'Yes, it matches',
   'cal.skip': 'Skip (less exact)',
   'cal.card': 'Card outline',
   'age.title': 'Age',

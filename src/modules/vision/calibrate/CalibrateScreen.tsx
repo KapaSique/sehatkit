@@ -2,10 +2,11 @@ import { useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { HStack } from '@astryxdesign/core/HStack';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
-import { Check, CreditCard, Hand, Minus, MoveVertical, Plus } from 'lucide-react';
+import { Check, CreditCard, Hand, Minus, MoveVertical, Plus, Ruler } from 'lucide-react';
 import { ESTIMATE, getCalibration, ID1_CARD_MM, setCalibration } from '../../../core/calibration';
 import { useT } from '../../../i18n';
-import { Button, Screen } from '../../../ui';
+import { Button, Callout, Screen } from '../../../ui';
+import { STROKE } from '../../../ui/icons';
 import { CardOnPhone } from '../components/Illustrations';
 import { IconSteps, Note } from '../components/Parts';
 import { Lead } from '../components/Say';
@@ -38,6 +39,14 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
   const t = useT('vision');
   const [existing] = useState(getCalibration);
   const [px, setPx] = useState(() => (existing && existing.method === 'card' ? existing.pxPerMm : guess()));
+  // The first box is a guess. Saved without a change it is hardly ever a match, so that is asked about once.
+  const [changed, setChanged] = useState(existing?.method === 'card');
+  const [asked, setAsked] = useState(false);
+  const isAsking = asked && !changed;
+  const resize = (next: (p: number) => number) => {
+    setChanged(true);
+    setPx(next);
+  };
   const card = cardSizePx(px);
 
   // Two-finger pinch on the card area.
@@ -56,7 +65,7 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size !== 2) return;
     const d = spread();
-    if (lastDist.current > 0 && d > 0) setPx((p) => pinchScale(p, lastDist.current, d));
+    if (lastDist.current > 0 && d > 0) resize((p) => pinchScale(p, lastDist.current, d));
     lastDist.current = d;
   };
   const onUp = (e: RPointerEvent<HTMLDivElement>) => {
@@ -64,9 +73,13 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
     lastDist.current = spread();
   };
 
-  const nudge = (dir: 1 | -1) => setPx((p) => clampPxPerMm(Math.round((p + dir * FINE_STEP) * 1000) / 1000));
+  const nudge = (dir: 1 | -1) => resize((p) => clampPxPerMm(Math.round((p + dir * FINE_STEP) * 1000) / 1000));
 
   const save = () => {
+    if (!changed && !asked) {
+      setAsked(true);
+      return;
+    }
     setCalibration({ pxPerMm: Math.round(px * 1000) / 1000, method: 'card', at: Date.now() });
     onDone();
   };
@@ -117,7 +130,7 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
           value={px}
           aria-label={t('cal.slider')}
           aria-valuetext={`${(ID1_CARD_MM.height * px).toFixed(0)} px`}
-          onChange={(e) => setPx(clampPxPerMm(Number(e.target.value)))}
+          onChange={(e) => resize(() => clampPxPerMm(Number(e.target.value)))}
         />
         <IconButton
           className="vision-cal__fine"
@@ -130,8 +143,17 @@ export function CalibrateScreen({ onDone, onCancel }: { onDone(): void; onCancel
       </HStack>
       {/* In the page, not in the sticky footer: there it covered the slider and the card's lower edge, so the size
           could be saved without ever being matched. */}
+      {isAsking && (
+        <div role="alert">
+          <Callout tone="monitor" icon={<Ruler size={20} strokeWidth={STROKE} aria-hidden="true" />}>
+            <Text display="block" textWrap="pretty">
+              {t('cal.check')}
+            </Text>
+          </Callout>
+        </div>
+      )}
       <Button block onClick={save} icon={<Check size={20} strokeWidth={2} aria-hidden="true" />}>
-        {t('cal.save')}
+        {t(isAsking ? 'cal.checkYes' : 'cal.save')}
       </Button>
       {existing?.method !== 'card' && (
         <Button block variant="ghost" size="md" onClick={skip}>
