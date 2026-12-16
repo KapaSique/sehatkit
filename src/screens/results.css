@@ -387,7 +387,7 @@
     gap: var(--spacing-4);
     justify-items: center;
   }
-  @media (min-width: 560px) {
+  @media (min-width: 560px) and (max-width: 899.98px) {
     .sk-ticket__scan {
       grid-template-columns: auto minmax(0, 1fr);
       justify-items: start;
@@ -403,6 +403,12 @@
   @media (min-width: 560px) {
     .sk-qr {
       width: 224px;
+    }
+  }
+  /* a computer screen is scanned from further away and at a lower density: at least 4 px per module */
+  @media (min-width: 900px) {
+    .sk-qr {
+      width: 380px;
     }
   }
   .sk-qr svg {
