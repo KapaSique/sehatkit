@@ -41,3 +41,15 @@ describe('translations', () => {
     expect(translate('fr', 'vision', 'title')).not.toBe('title');
   });
 });
+
+describe('signed values in right-to-left text', () => {
+  it('are isolated, so the sign stays in front of the number', async () => {
+    await Promise.all([loadLocale('ur'), loadLocale('ar')]);
+    for (const lang of ['ur', 'ar'] as const) {
+      expect(translate(lang, 'near', 'res.addLead', { p: '+2.00' })).toContain('\u2066+2.00\u2069');
+      expect(translate(lang, 'vision', 'result.refer', { r: '<6/60', l: '6/12' })).toContain('\u2066<6/60\u2069');
+      expect(translate(lang, 'near', 'result.pass', { n: 5 })).not.toContain('\u2066');
+    }
+    expect(translate('en', 'near', 'res.addLead', { p: '+2.00' })).not.toContain('\u2066');
+  });
+});

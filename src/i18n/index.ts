@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useSettings } from '../core/settings';
+import { RTL_LANGS, useSettings } from '../core/settings';
 import type { Dict, Lang, TestId } from '../core/types';
 
 /**
@@ -40,6 +40,12 @@ export async function loadLocale(lang: Lang): Promise<void> {
 
 export type TFn = (key: string, params?: Record<string, string | number>) => string;
 
+/**
+ * A value that opens with a sign ("+2.00", "<6/60") keeps its own left-to-right order inside Urdu and Arabic text:
+ * without the isolate the bidi algorithm draws the sign on the other side of the number ("2.00+").
+ */
+const isolateSigned = (v: string | number): string => (/^[+\-−<>]/.test(String(v)) ? `\u2066${v}\u2069` : String(v));
+
 export function translate(lang: Lang, defaultNs: string, key: string, params?: Record<string, string | number>): string {
   let ns = defaultNs;
   let k = key;
@@ -50,7 +56,8 @@ export function translate(lang: Lang, defaultNs: string, key: string, params?: R
   }
   let s = tables.get(lang)?.get(ns)?.[k] ?? tables.get('en')?.get(ns)?.[k] ?? key;
   if (params) {
-    for (const [p, v] of Object.entries(params)) s = s.split(`{${p}}`).join(String(v));
+    const show = RTL_LANGS.includes(lang) ? isolateSigned : String;
+    for (const [p, v] of Object.entries(params)) s = s.split(`{${p}}`).join(show(v));
   }
   return s;
 }
