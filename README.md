@@ -44,7 +44,7 @@ SehatKit lets people **measure themselves** with the phone they already have, an
 | **Child breathing rate** | Tap-to-count for 60 s (WHO IMCI method) **or phone on the belly: the accelerometer counts the breaths** | WHO IMCI fast breathing, a sign of pneumonia in a child with a cough (≥60 · ≥50 · ≥40 /min by age) + general danger signs |
 | **Heart rate** | Camera photoplethysmography (fingertip on lens + torch): resampling, Butterworth band-pass, peak and spectral estimators that must agree, quality index, flag for uneven beats (not a rhythm diagnosis) | Resting ranges by age; the method is not validated in children |
 
-Every result is triaged as **Looks fine · Keep an eye · See a health worker · See a clinic soon · Not completed**, with plain-language advice.
+Every result is triaged as **Looks fine · Keep an eye · See a health worker · Urgent: go to a clinic · Not completed**, with plain-language advice.
 Unreliable measurements become "Not completed" instead of a false answer. "All looks fine" appears when all six checks are done
 and none found a problem; with some still open the app says "No problems found so far".
 
@@ -52,7 +52,8 @@ and none found a problem; with some still open the app says "No problems found s
   The scanning phone needs internet only if it has never opened SehatKit before.
 - **Community Health Worker mode**: a local register, village statistics and CSV export.
 - **Accessible by design**: 7 languages (English, اردو, हिन्दी, العربية, Español, Français, Kiswahili) with full RTL, instructions read aloud, large text, high contrast, 48 px+ touch targets, keyboard control and labels for screen readers (not yet tested with VoiceOver or TalkBack).
-- **Offline PWA**: installable and fully functional without internet after the first visit.
+- **Offline PWA**: installable and fully functional without internet after the first visit. A new version does not reload the
+  page in the middle of a test.
 
 ### What already exists
 
@@ -140,8 +141,9 @@ measurement can work.
 
 **Sources of the rules,** cited in the code next to the thresholds:
 
-- **Distance vision:** logMAR letter size and scoring, Bailey & Lovie (1976) and Ferris et al. (1982); WHO ICD-11 9D90
-  categories and World report on vision (2019); ISO/IEC 7810 for the size of the card.
+- **Distance vision:** logMAR letter size and scoring, Bailey & Lovie (1976) and Ferris et al. (1982): letter height is
+  5 × distance × tan(1 arcminute) × 10^logMAR. WHO ICD-11 9D90 categories and World report on vision (2019); ISO/IEC 7810 for
+  the size of the card, 85.60 × 53.98 mm.
 - **Near vision:** Hofstetter (1950) for focusing range by age; World report on vision (2019).
 - **Hearing:** Carhart & Jerger (1959) and ASHA (2005) for the threshold search; WHO World Report on Hearing (2021), Table 1;
   ISO 389-2, approximate reference levels; Coles, Lutman & Buffin (2000) for the noise notch; AAO-HNS (2019) for sudden loss.
@@ -175,6 +177,10 @@ They say nothing about accuracy on real people, phones, earphones or skin tones.
   visit downloads about 1 MB; on a simulated slow 4G connection the app was ready for offline use after about 80 seconds.
 - Consumer screens and earphones are not calibrated. Card calibration, calibration-robust hearing rules and signal-quality
   gates reduce the error; they don't remove it. Estimates are labelled as estimates.
+- Accessibility: an automated axe run over six combinations of language, text size and contrast found 305 serious issues
+  before the fixes and 4 after them, all the same case: a control partly covered by the sticky bottom button until the page
+  is scrolled. Onboarding and a full breath count were completed with the keyboard alone. VoiceOver and TalkBack have not been
+  tested.
 - Translations have not been reviewed by native speakers with medical training.
 - Reading aloud uses the voices installed on the phone. Where a language has none, the instructions stay as text.
 
