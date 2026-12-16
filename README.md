@@ -20,12 +20,17 @@ on any phone, in 7 languages, with a QR referral card. No account, no server, no
 
 ## Why
 
-- **1 billion** people have vision impairment that was preventable or has not been treated. **826 million** of them
-  can't see up close only because they don't have reading glasses (WHO World report on vision, 2019).
-- **1.5 billion** people live with hearing loss (WHO World Report on Hearing, 2021).
-- **Pneumonia** is the biggest infectious killer of children under 5. The WHO danger sign is *fast breathing*, which you can count with a watch.
+- **1 billion** people have a vision impairment that could have been prevented or has yet to be addressed. About
+  **826 million** have near vision loss from presbyopia that has not been corrected. Reading glasses can correct it, but in
+  low-income countries two out of three people who need glasses don't have access to them
+  ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment)).
+- **1.5 billion** people live with hearing loss ([WHO](https://www.who.int/health-topics/hearing-loss)). Nearly 80% of people
+  with disabling hearing loss live in low- and middle-income countries
+  ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss)).
+- **Pneumonia** killed 740,180 children under 5 in 2019, more than any other infection. One of its signs is *fast breathing*,
+  which you can count with a watch ([WHO, 2022](https://www.who.int/news-room/fact-sheets/detail/pneumonia)).
 
-The barrier is rarely the treatment. It is **getting measured**: travel, equipment, specialist time, paper forms.
+In each case the first step is **getting measured**, and that can mean travel, equipment, specialist time and paper forms.
 SehatKit lets people **measure themselves** with the phone they already have, and helps community health workers screen whole villages.
 
 ## What it does
@@ -33,20 +38,29 @@ SehatKit lets people **measure themselves** with the phone they already have, an
 | Test | Method | Triage standard |
 |---|---|---|
 | **Distance vision** | Tumbling-E at exact physical size after **bank/ID-card screen calibration**; a helper swipes the direction the person points; per-eye logMAR; pinhole re-test | WHO ICD-11 visual impairment (6/12 · 6/18 · 6/60); ≥2-line inter-eye difference |
-| **Near vision & reading glasses** | Self-test at 40 cm, then an **estimate of the ready-made reading-glasses power** from age + near acuity, and a "try your readers" re-test | WHO near-vision impairment (worse than N6); presbyopia add norms |
-| **Hearing** | Web Audio pulsed tones to one ear at a time (channel-merger routing), quick screen or adaptive audiogram (modified Hughson-Westlake), catch trials | WHO World Report on Hearing 2021 grades + calibration-robust asymmetry / 4 kHz notch rules + red flags |
-| **Colour vision** | **Original procedural plates.** Dot colours are computed in LMS cone space so the figure differs from the background only along a protan, deutan or tritan confusion axis, with luminance jitter | Red-green vs blue-yellow; acquired tritan → refer |
-| **Child breathing rate** | Tap-to-count for 60 s (WHO IMCI method) **or phone on the belly: the accelerometer counts the breaths** | WHO IMCI fast breathing (≥60 · ≥50 · ≥40 /min by age) + general danger signs |
-| **Heart rate** | Camera photoplethysmography (fingertip on lens + torch): resampling, Butterworth band-pass, peak and spectral estimators that must agree, quality index, irregular-rhythm flag | Age-specific resting norms |
+| **Near vision & reading glasses** | Self-test at 40 cm, then an **estimate of the ready-made reading-glasses power** from age + near acuity, and a "try your readers" re-test | WHO near-vision impairment (worse than N6); glasses power by age |
+| **Hearing** | Web Audio pulsed tones to one ear at a time (channel-merger routing), quick screen or adaptive audiogram (modified Hughson-Westlake), catch trials | WHO World Report on Hearing 2021 grades, applied to estimated levels because earphones are not calibrated + difference between the ears / 4 kHz notch rules + red flags |
+| **Colour vision** | **Original procedural plates.** Dot colours are computed in LMS cone space so the figure differs from the background only along a protan, deutan or tritan confusion axis, with luminance jitter | Red-green vs blue-yellow; blue-yellow → see a health worker |
+| **Child breathing rate** | Tap-to-count for 60 s (WHO IMCI method) **or phone on the belly: the accelerometer counts the breaths** | WHO IMCI fast breathing, a sign of pneumonia in a child with a cough (≥60 · ≥50 · ≥40 /min by age) + general danger signs |
+| **Heart rate** | Camera photoplethysmography (fingertip on lens + torch): resampling, Butterworth band-pass, peak and spectral estimators that must agree, quality index, flag for uneven beats (not a rhythm diagnosis) | Resting ranges by age; the method is not validated in children |
 
 Every result is triaged as **Looks fine · Keep an eye · See a health worker · See a clinic soon · Not completed**, with plain-language advice.
-Unreliable measurements become "Not completed" instead of a false answer.
+Unreliable measurements become "Not completed" instead of a false answer. "All looks fine" appears when all six checks are done
+and none found a problem; with some still open the app says "No problems found so far".
 
 - **QR referral card.** Results are packed into a link whose data lives in the URL fragment (`#/r/…`). Browsers never send the fragment to a server. Any phone camera opens it, in the viewer's own language, without installing anything.
   The scanning phone needs internet only if it has never opened SehatKit before.
 - **Community Health Worker mode**: a local register, village statistics and CSV export.
 - **Accessible by design**: 7 languages (English, اردو, हिन्दी, العربية, Español, Français, Kiswahili) with full RTL, instructions read aloud, large text, high contrast, 48 px+ touch targets, keyboard control and labels for screen readers (not yet tested with VoiceOver or TalkBack).
 - **Offline PWA**: installable and fully functional without internet after the first visit.
+
+### What already exists
+
+Good single-purpose tools exist: [Peek Acuity](https://doi.org/10.1001/jamaophthalmol.2015.1468) and
+[WHOeyes](https://doi.org/10.1136/bjo-2023-324913) for vision,
+[hearWHO](https://www.who.int/teams/noncommunicable-diseases/sensory-functions-disability-and-rehabilitation/hearwho) for
+hearing, [RRate](https://doi.org/10.1371/journal.pone.0099266) for breathing. SehatKit puts six checks in one web page with
+nothing to install, and hands the result over in a QR code with no server.
 
 ## Architecture
 
@@ -112,8 +126,32 @@ Data leaves the phone only when the user shares a referral card or exports CSV.
 SehatKit is a **screening** tool, not a diagnostic device. **No clinical validation has been done**: we have not compared
 its results with a clinician or with calibrated equipment, so we publish no sensitivity or specificity.
 
-**What the methods rest on.** Published criteria, cited in the code next to the thresholds: WHO ICD-11 categories of
-vision impairment, logMAR scoring, ISO 8596 optotype size, WHO 2021 hearing grades, WHO IMCI fast-breathing limits.
+**What each check rests on.** The studies below tested other people's tools, not SehatKit. They show that the kind of
+measurement can work.
+
+| Check | Recognised counterpart and how it was tested | Our main limit |
+|---|---|---|
+| Distance vision | Peek Acuity, an acuity test on a phone: 0.07 logMAR mean difference from the ETDRS chart, 300 adults in Kenya ([2015](https://doi.org/10.1001/jamaophthalmol.2015.1468)) | The helper sets the distance, the phone does not measure it |
+| Near vision | Peek's reading-glasses calculator: same power as an optometrist for 92.9% of 378 adults in India with good distance vision ([2026](https://doi.org/10.3389/fopht.2026.1891054)) | Our rule is different and has not been compared with an optometrist |
+| Hearing | hearWHO, the WHO app: [spoken digits in noise](https://www.who.int/teams/noncommunicable-diseases/sensory-functions-disability-and-rehabilitation/hearwho) | We play pure tones through uncalibrated earphones, so levels can be wrong by 10 dB or more |
+| Colour vision | Ishihara plates on phone screens: no significant difference from the printed booklet, 162 patients in Pakistan ([2022](https://doi.org/10.7759/cureus.30747)) | Our plates are our own and have not been compared with Ishihara; phone screens differ |
+| Child breathing | RRate, tapping with each breath: error of 2.2 breaths/min at 40/min, 30 people counting from videos ([2014](https://doi.org/10.1371/journal.pone.0099266)). With 454 children, none of four counters, RRate among them, agreed well with the reference ([2019](https://doi.org/10.1016/j.eclinm.2019.05.013)). Counting with a motion sensor exists as a separate device, ChARM ([2020](https://doi.org/10.2196/14405)) | Not tested on children |
+| Heart rate | Fingertip camera apps: agreement with standard methods in adults at rest with a regular heartbeat, 14 studies ([2018](https://doi.org/10.2196/cardio.8802)); accuracy differs between apps ([2017](https://doi.org/10.1177/2047487317702044)) | The method is not validated in children; our one attempt on a real phone gave no result |
+
+**Sources of the rules,** cited in the code next to the thresholds:
+
+- **Distance vision:** logMAR letter size and scoring, Bailey & Lovie (1976) and Ferris et al. (1982); WHO ICD-11 9D90
+  categories and World report on vision (2019); ISO/IEC 7810 for the size of the card.
+- **Near vision:** Hofstetter (1950) for focusing range by age; World report on vision (2019).
+- **Hearing:** Carhart & Jerger (1959) and ASHA (2005) for the threshold search; WHO World Report on Hearing (2021), Table 1;
+  ISO 389-2, approximate reference levels; Coles, Lutman & Buffin (2000) for the noise notch; AAO-HNS (2019) for sudden loss.
+- **Colour vision:** IEC 61966-2-1 (sRGB); the Hunt–Pointer–Estévez matrix; the principle of the Cambridge Colour Test
+  (Mollon & Regan).
+- **Breathing:** WHO IMCI chart booklet (2014) under 5 years; APLS, NEWS2 (Royal College of Physicians, 2017) and qSOFA
+  (Seymour et al., 2016) for older people.
+- **Heart rate:** American Heart Association resting range for adults; WHO Pocket Book of Hospital Care for Children and
+  Fleming et al. (2011) for children; Orphanidou et al. (2015) for signal quality; Dash et al. (2009) and McManus et al.
+  (2013) for uneven beats.
 
 **What the unit tests show.** That the code does what those criteria say, on computed and synthetic input:
 
@@ -129,8 +167,12 @@ They say nothing about accuracy on real people, phones, earphones or skin tones.
 
 **Known limits.**
 
-- The app has been tested in desktop Chromium at phone screen sizes with synthetic sensor signals, not yet on a range of
-  real phones.
+- The app has been tested in desktop Chromium at phone screen sizes with synthetic sensor signals. One heart rate attempt on a
+  real phone, an iPhone in Safari, gave no result; the choice of lens and the hints have changed since, and the check has not
+  been repeated. The other five checks have not been tried on real phones.
+- Offline use passed 33 of 33 checks in desktop Chromium and WebKit, on a local build and on the live site, with no requests to
+  other hosts during loading. Hearing, heart rate and breath counting have not been run offline from start to finish. The first
+  visit downloads about 1 MB; on a simulated slow 4G connection the app was ready for offline use after about 80 seconds.
 - Consumer screens and earphones are not calibrated. Card calibration, calibration-robust hearing rules and signal-quality
   gates reduce the error; they don't remove it. Estimates are labelled as estimates.
 - Translations have not been reviewed by native speakers with medical training.
