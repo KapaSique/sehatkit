@@ -23,7 +23,8 @@ export const visionModule: ScreeningModule = {
   strings: visionStrings,
   Component: DistanceTest,
   ResultView: DistanceScale,
-  keyMetrics: ['r', 'l', 'ph'],
+  // `ds` (danger sign) comes alone: then no eye was tested
+  keyMetrics: ['ds', 'r', 'l', 'ph'],
   formatMetric: formatDistanceMetric,
 };
 

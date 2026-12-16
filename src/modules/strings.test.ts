@@ -6,8 +6,10 @@ import { getModule, MODULES } from './registry';
 describe('module strings', () => {
   for (const mod of MODULES) {
     it(`${mod.id}: shows 2–3 key metrics, each with a label`, () => {
-      expect(mod.keyMetrics?.length).toBeGreaterThanOrEqual(2);
-      expect(mod.keyMetrics!.length).toBeLessThanOrEqual(3);
+      // vision lists a fourth: its danger sign is only ever reported alone
+      const shown = mod.keyMetrics!.filter((k) => !(mod.id === 'vision' && k === 'ds'));
+      expect(shown.length).toBeGreaterThanOrEqual(2);
+      expect(shown.length).toBeLessThanOrEqual(3);
       for (const k of mod.keyMetrics!) expect(mod.strings[`metric.${k}`], `${mod.id}:${k}`).toBeTruthy();
     });
   }
@@ -35,6 +37,7 @@ describe('readable metrics on the results screen / referral card', () => {
       'Left eye: <6/60 · logMAR >1.0',
     ]);
     expect(rows('vision', { r: 0.5, l: 0.2, d: 2, cal: 1, ph: 1 })[2]).toBe('Pinhole helps: yes');
+    expect(rows('vision', { ds: 1 })).toEqual(['Danger sign: yes']);
   });
 
   it('near vision: reading glasses keep their exact quarter-dioptre power', () => {

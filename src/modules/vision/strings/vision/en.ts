@@ -16,6 +16,8 @@ const en: Dict = {
   'intro.calEstimate': 'The screen size is only guessed. Measure it with a card for a more exact result.',
   'intro.measure': 'Measure with a card',
   'intro.measureAgain': 'Measure again',
+  'danger.title': 'One question first',
+  'danger.q': 'Sudden loss of sight, eye pain or an eye injury?',
   'dist.title': 'How far to stand',
   'dist.lead': 'The person stands far from the phone. Choose the distance and measure it.',
   'dist.2': '2 metres',
@@ -81,6 +83,7 @@ const en: Dict = {
   'result.diff': 'One eye sees much less than the other (right {r}, left {l}).',
   'result.child': 'This child sees less than expected for their age (right {r}, left {l}).',
   'result.urgent': 'Vision is very low in both eyes (right {r}, left {l}).',
+  'result.danger': 'Sudden loss of sight, eye pain or an eye injury can be an emergency. Go to a clinic today.',
   'result.notCalibrated': 'Vision looks fine (right {r}, left {l}), but the screen size was only guessed.',
   'result.screen': 'This screen could not show letters small enough to finish the test.',
   'result.inconclusive': 'The test was not finished.',
@@ -91,6 +94,7 @@ const en: Dict = {
   'advice.diffAdult': 'Have an eye health worker check the weaker eye, even if you see well with both eyes open.',
   'advice.child': 'Children\'s eyes can be helped most when they are young. Get a full eye test soon.',
   'advice.urgent': 'Go to an eye clinic or hospital soon. Many causes, like cataract, can be treated.',
+  'advice.danger': 'Some eye problems must be treated quickly to save sight. Do not wait. Do not rub or press the eye.',
   'advice.pinholeHelps': 'The tiny hole helped. Glasses will likely help this eye see better.',
   'advice.pinholeNo': 'The tiny hole did not help. Another eye problem is possible, so an eye check is important.',
   'advice.notCalibrated': 'For an exact result, measure the screen with a bank or ID card and test again.',
@@ -128,6 +132,9 @@ const en: Dict = {
   'metric.ph': 'Pinhole helps',
   'metric.ph.0': 'no',
   'metric.ph.1': 'yes',
+  'metric.ds': 'Danger sign',
+  'metric.ds.0': 'no',
+  'metric.ds.1': 'yes',
 };
 
 export default en;

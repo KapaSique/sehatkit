@@ -25,7 +25,7 @@ import { type Calibration, ESTIMATE, getCalibration } from '../../../core/calibr
 import { updatePerson } from '../../../core/store';
 import type { ModuleProps, TestResult } from '../../../core/types';
 import { useT } from '../../../i18n';
-import { Button, Callout, Card, Screen, StatusBadge } from '../../../ui';
+import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge } from '../../../ui';
 import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
 import { wholeNumber } from '../../../ui/text';
@@ -46,13 +46,16 @@ import {
   needsPinhole,
 } from '../logic/triage';
 import { distanceRows } from './format';
-import { buildDistanceResult, type EyeSide, type PerEye } from './result';
+import { buildDistanceResult, dangerSignResult, type EyeSide, type PerEye } from './result';
 import '../vision.css';
 
 const EYES: EyeSide[] = ['right', 'left'];
 
 type Step =
   | { k: 'intro' }
+  /** Warning signs: a "yes" ends in an urgent referral instead of the test. */
+  | { k: 'danger' }
+  | { k: 'dangerResult' }
   | { k: 'age' }
   | { k: 'calibrate' }
   | { k: 'distance' }
@@ -83,7 +86,13 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   // Children under 6 have a stricter pass line (6/9): ask instead of silently using the adult rule.
   const [age, setAge] = useState<number | undefined>(person.age);
   const [ageInput, setAgeInput] = useState('');
-  const afterAge = (): Step => (cal ? { k: 'distance' } : { k: 'calibrate' });
+  const [dangerAsked, setDangerAsked] = useState(false);
+  /** What is still to be asked or measured before the test. The arguments are values set in this very event. */
+  const nextSetup = (now: { asked?: boolean; age?: number; cal?: Calibration | null } = {}): Step => {
+    if (!(now.asked ?? dangerAsked)) return { k: 'danger' };
+    if ((now.age ?? age) === undefined) return { k: 'age' };
+    return (now.cal ?? cal) ? { k: 'distance' } : { k: 'calibrate' };
+  };
 
   const eyeName = (e: EyeSide) => t(`eye.${e}`);
   const pxPerMm = (cal ?? ESTIMATE).pxPerMm;
@@ -135,7 +144,7 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
           title={t('title')}
           onBack={onExit}
           footer={
-            <Button block onClick={() => setStep(age === undefined ? { k: 'age' } : afterAge())}>
+            <Button block onClick={() => setStep(nextSetup())}>
               {t('common:start')}
             </Button>
           }
@@ -169,13 +178,38 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
       );
     }
 
+    case 'danger':
+      return (
+        <Screen title={t('danger.title')} onBack={() => setStep({ k: 'intro' })}>
+          <Lead hasOrb text={t('danger.q')} />
+          <ChoiceGrid
+            options={[
+              { value: 'yes', label: t('common:yes') },
+              { value: 'no', label: t('common:no') },
+            ]}
+            onChoose={(v) => {
+              const isDanger = v === 'yes';
+              setDangerAsked(!isDanger);
+              setStep(isDanger ? { k: 'dangerResult' } : nextSetup({ asked: true }));
+            }}
+          />
+        </Screen>
+      );
+
+    case 'dangerResult': {
+      const result = dangerSignResult();
+      return (
+        <DistanceResultScreen result={result} onDone={() => onComplete(result)} onBack={() => setStep({ k: 'danger' })} />
+      );
+    }
+
     case 'age': {
       const n = Number(ageInput);
       const ok = ageInput !== '' && validAge(n);
       return (
         <Screen
           title={t('age.title')}
-          onBack={() => setStep({ k: 'intro' })}
+          onBack={() => setStep({ k: 'danger' })}
           footer={
             <Button
               block
@@ -184,7 +218,7 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
                 setAge(n);
                 // kept on the person so later tests do not ask again
                 updatePerson({ age: n });
-                setStep(afterAge());
+                setStep(nextSetup({ age: n }));
               }}
             >
               {t('common:next')}
@@ -222,8 +256,10 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
       return (
         <CalibrateScreen
           onDone={() => {
-            setCal(getCalibration());
-            setStep({ k: 'distance' });
+            const measured = getCalibration();
+            setCal(measured);
+            // measured from the first screen: the questions are still to come
+            setStep(nextSetup({ cal: measured }));
           }}
           onCancel={() => setStep({ k: 'intro' })}
         />
@@ -484,28 +520,43 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
   }
 }
 
-function DistanceResultScreen({ result, onDone, onRetry }: { result: TestResult; onDone: () => void; onRetry: () => void }) {
+function DistanceResultScreen({
+  result,
+  onDone,
+  onRetry,
+  onBack,
+}: {
+  result: TestResult;
+  onDone: () => void;
+  onRetry?: () => void;
+  onBack?: () => void;
+}) {
   const t = useT('vision');
   const summary = t(result.summary, result.summaryParams);
   const advice = (result.advice ?? []).map((a) => t(a));
   return (
     <Screen
       title={t('res.title')}
+      onBack={onBack}
       footer={
         <>
           <Button block onClick={onDone}>
             {t('common:done')}
           </Button>
-          <Button block variant="ghost" size="md" icon={<RotateCcw className="sk-flip" {...glyph} />} onClick={onRetry}>
-            {t('common:retry')}
-          </Button>
+          {onRetry && (
+            <Button block variant="ghost" size="md" icon={<RotateCcw className="sk-flip" {...glyph} />} onClick={onRetry}>
+              {t('common:retry')}
+            </Button>
+          )}
         </>
       }
     >
       <Verdict status={result.status} summary={summary} speak={[summary, ...advice].join(' ')} />
-      <Card className="vision-report">
-        <DistanceScale result={result} />
-      </Card>
+      {!result.metrics.ds && (
+        <Card className="vision-report">
+          <DistanceScale result={result} />
+        </Card>
+      )}
       <AdviceList items={advice} />
       <Disclaimer />
     </Screen>

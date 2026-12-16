@@ -8,6 +8,21 @@ import { acuityText } from './format';
 export type EyeSide = 'right' | 'left';
 export type PerEye = Partial<Record<EyeSide, EyeAcuity>>;
 
+/**
+ * "Yes" to sudden loss of sight, eye pain or an eye injury, asked before the test: urgent whatever the letters would
+ * show, and no test, because it would have the person cover an eye that may be hurt.
+ */
+export function dangerSignResult(): TestResult {
+  return {
+    testId: 'vision',
+    status: 'urgent',
+    completedAt: Date.now(),
+    summary: 'result.danger',
+    metrics: { ds: 1 },
+    advice: ['advice.danger'],
+  };
+}
+
 /** Builds the TestResult for the referral card / register. */
 export function buildDistanceResult(
   eyes: Record<EyeSide, EyeAcuity>,

@@ -11,6 +11,8 @@ const sw: Dict = {
   'intro.calEstimate': 'Ukubwa wa skrini ni makadirio tu. Upime kwa kadi upate jibu sahihi zaidi.',
   'intro.measure': 'Pima kwa kadi',
   'intro.measureAgain': 'Pima tena',
+  'danger.title': 'Swali moja kwanza',
+  'danger.q': 'Je, kuna kupoteza uwezo wa kuona ghafla, maumivu ya jicho au jeraha la jicho?',
   'dist.title': 'Asimame umbali gani',
   'dist.lead': 'Mtu anasimama mbali na simu. Chagua umbali na uupime.',
   'dist.2': 'Mita 2',
@@ -76,6 +78,7 @@ const sw: Dict = {
   'result.diff': 'Jicho moja linaona kidogo sana kuliko jingine (kulia {r}, kushoto {l}).',
   'result.child': 'Mtoto huyu anaona chini ya inavyotarajiwa kwa umri wake (kulia {r}, kushoto {l}).',
   'result.urgent': 'Kuona ni kidogo sana kwa macho yote mawili (kulia {r}, kushoto {l}).',
+  'result.danger': 'Kupoteza uwezo wa kuona ghafla, maumivu ya jicho au jeraha la jicho inaweza kuwa dharura. Nenda kliniki leo.',
   'result.notCalibrated': 'Kuona kunaonekana sawa (kulia {r}, kushoto {l}), lakini ukubwa wa skrini ulikadiriwa tu.',
   'result.screen': 'Skrini hii haikuweza kuonyesha herufi ndogo za kutosha kumaliza kipimo.',
   'result.inconclusive': 'Kipimo hakikukamilika.',
@@ -86,6 +89,7 @@ const sw: Dict = {
   'advice.diffAdult': 'Mwombe mhudumu wa afya ya macho apime jicho lililo dhaifu zaidi, hata kama unaona vizuri macho yote mawili yakiwa wazi.',
   'advice.child': 'Macho ya watoto hutibiwa vizuri zaidi wakiwa wadogo. Fanya uchunguzi kamili mapema.',
   'advice.urgent': 'Nenda kliniki ya macho au hospitali hivi karibuni. Sababu nyingi, kama mtoto wa jicho, zinatibika.',
+  'advice.danger': 'Baadhi ya matatizo ya macho lazima yatibiwe haraka ili kuokoa uwezo wa kuona. Usisubiri. Usisugue wala kubonyeza jicho.',
   'advice.pinholeHelps': 'Tundu dogo lilisaidia. Miwani huenda ikasaidia jicho hili kuona vizuri zaidi.',
   'advice.pinholeNo': 'Tundu dogo halikusaidia. Huenda kuna tatizo jingine la jicho, kwa hiyo uchunguzi ni muhimu.',
   'advice.notCalibrated': 'Kwa jibu sahihi, pima skrini kwa kadi ya benki au kitambulisho, kisha pima tena.',
@@ -123,6 +127,9 @@ const sw: Dict = {
   'metric.ph': 'Tundu linasaidia',
   'metric.ph.0': 'hapana',
   'metric.ph.1': 'ndiyo',
+  'metric.ds': 'Dalili ya hatari',
+  'metric.ds.0': 'hapana',
+  'metric.ds.1': 'ndiyo',
 };
 
 export default sw;

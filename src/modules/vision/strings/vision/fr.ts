@@ -11,6 +11,8 @@ const fr: Dict = {
   'intro.calEstimate': 'La taille de l\'écran est seulement estimée. Mesurez-la avec une carte pour un résultat plus juste.',
   'intro.measure': 'Mesurer avec une carte',
   'intro.measureAgain': 'Mesurer à nouveau',
+  'danger.title': 'Une question d\'abord',
+  'danger.q': 'Perte soudaine de la vue, douleur à l\'œil ou blessure à l\'œil ?',
   'dist.title': 'À quelle distance se placer',
   'dist.lead': 'La personne se tient loin du téléphone. Choisissez la distance et mesurez-la.',
   'dist.2': '2 mètres',
@@ -76,6 +78,7 @@ const fr: Dict = {
   'result.diff': 'Un œil voit beaucoup moins bien que l\'autre (droit {r}, gauche {l}).',
   'result.child': 'Cet enfant voit moins bien que prévu pour son âge (droit {r}, gauche {l}).',
   'result.urgent': 'La vue est très basse aux deux yeux (droit {r}, gauche {l}).',
+  'result.danger': 'Une perte soudaine de la vue, une douleur ou une blessure à l\'œil peut être une urgence. Allez dans un centre de santé aujourd\'hui.',
   'result.notCalibrated': 'La vue semble bonne (droit {r}, gauche {l}), mais la taille de l\'écran était seulement estimée.',
   'result.screen': 'Cet écran n\'a pas pu afficher des lettres assez petites pour finir le test.',
   'result.inconclusive': 'Le test n\'a pas été terminé.',
@@ -86,6 +89,7 @@ const fr: Dict = {
   'advice.diffAdult': 'Faites examiner l\'œil le plus faible par un agent de santé des yeux, même si vous voyez bien avec les deux yeux ouverts.',
   'advice.child': 'Les yeux des enfants se soignent mieux quand ils sont petits. Faites vite un examen complet.',
   'advice.urgent': 'Allez bientôt dans une clinique des yeux ou un hôpital. Beaucoup de causes, comme la cataracte, se soignent.',
+  'advice.danger': 'Certains problèmes des yeux doivent être soignés vite pour sauver la vue. N\'attendez pas. Ne frottez pas l\'œil et n\'appuyez pas dessus.',
   'advice.pinholeHelps': 'Le petit trou a aidé. Des lunettes aideront sans doute cet œil à mieux voir.',
   'advice.pinholeNo': 'Le petit trou n\'a pas aidé. Il peut y avoir un autre problème de l\'œil, donc un examen est important.',
   'advice.notCalibrated': 'Pour un résultat juste, mesurez l\'écran avec une carte bancaire ou d\'identité et refaites le test.',
@@ -123,6 +127,9 @@ const fr: Dict = {
   'metric.ph': 'Mieux avec le trou',
   'metric.ph.0': 'non',
   'metric.ph.1': 'oui',
+  'metric.ds': 'Signe de danger',
+  'metric.ds.0': 'non',
+  'metric.ds.1': 'oui',
 };
 
 export default fr;
