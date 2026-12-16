@@ -34,6 +34,7 @@ const sw: Dict = {
   'res.withReaders': 'Ukiwa na miwani ya kusoma',
   'res.lens': 'Nguvu ya miwani ya kusoma',
   'res.addLead': 'Miwani ya kusoma iliyo tayari ya takriban {p} huenda ikakusaidia kusoma.',
+  'res.addMaybe': 'Miwani ya kusoma hafifu ya takriban {p} inaweza kufanya kusoma kuwe rahisi.',
   'res.noAdd': 'Kwa sasa huhitaji miwani ya kusoma.',
   'res.tryReaders': 'Jaribu ukiwa na miwani ya kusoma',
   'res.scale': 'Maandishi madogo kabisa unayoweza kusoma',

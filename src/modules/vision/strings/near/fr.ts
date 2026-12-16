@@ -34,6 +34,7 @@ const fr: Dict = {
   'res.withReaders': 'Avec lunettes de lecture',
   'res.lens': 'Puissance des lunettes',
   'res.addLead': 'Des lunettes de lecture toutes faites d\'environ {p} vous aideront sans doute à lire.',
+  'res.addMaybe': 'Des lunettes de lecture légères d\'environ {p} peuvent rendre la lecture plus facile.',
   'res.noAdd': 'Vous n\'avez pas besoin de lunettes de lecture pour l\'instant.',
   'res.tryReaders': 'Essayer avec des lunettes de lecture',
   'res.scale': 'Les plus petits caractères que vous lisez',

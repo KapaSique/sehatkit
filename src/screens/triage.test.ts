@@ -43,7 +43,7 @@ describe('overall verdict', () => {
   const res = (testId: TestId, status: Status, metrics: TestResult['metrics'] = {}, summary?: string) => ({ testId, status, metrics, summary });
   const all = (over: Partial<Record<TestId, ReturnType<typeof res>>> = {}) => ids.map((id) => over[id] ?? res(id, 'pass'));
   const keys = (v: ReturnType<typeof overallVerdict>) => v?.lines.map((l) => l.key);
-  const readers = res('near', 'monitor', { add: 2 }, 'result.presbyopia');
+  const readers = res('near', 'monitor', { nv: 0.5, add: 2 }, 'result.presbyopia');
 
   it('has nothing to say without results', () => {
     expect(overallVerdict([], 6)).toBeNull();
@@ -77,11 +77,11 @@ describe('overall verdict', () => {
 
   it('promises no glasses the near check did not suggest', () => {
     const lines = (r: ReturnType<typeof res>) => keys(overallVerdict(all({ near: r }), 6));
-    expect(lines(res('near', 'pass', { add: 1 }, 'result.passAdd'))).toEqual(['overall.pass.next']);
-    expect(lines(res('near', 'monitor', { add: 0 }))).toEqual(['overall.monitor.next']);
+    expect(lines(res('near', 'pass', { nv: 0.3, add: 1 }, 'result.passAdd'))).toEqual(['overall.pass.next']);
+    expect(lines(res('near', 'monitor', { nv: 0.5, add: 0 }))).toEqual(['overall.monitor.next']);
     expect(lines(res('near', 'monitor', {}))).toEqual(['overall.monitor.next']);
-    expect(lines(res('near', 'monitor', { add: 1 }, 'result.notCalibrated'))).toEqual(['overall.monitor.next']);
-    expect(lines(res('near', 'refer', { add: 2.5 }, 'result.readersNo'))).toEqual(['overall.refer.next']);
+    expect(lines(res('near', 'monitor', { nv: 0.3, add: 1 }, 'result.notCalibrated'))).toEqual(['overall.monitor.next']);
+    expect(lines(res('near', 'refer', { nv: 0.5, nr: 0.5, add: 2.5 }, 'result.readersNo'))).toEqual(['overall.refer.next']);
   });
 
   it('an unfinished check is not called fine', () => {

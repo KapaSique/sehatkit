@@ -25,7 +25,7 @@
 import type { Status } from '../../../core/types';
 import { EPS, LOGMAR_3_60, LOGMAR_6_12, LOGMAR_6_60, LOGMAR_6_9, r1 } from './acuity';
 import { estimateReadingAdd, PRESBYOPIA_MIN_AGE } from './readingAdd';
-import { effectiveLogMAR, type EyeAcuity } from './staircase';
+import { decodeAcuity, effectiveLogMAR, type EyeAcuity } from './staircase';
 
 export interface Triage {
   status: Status;
@@ -123,6 +123,31 @@ export function triageDistance(i: DistanceInput): Triage {
 /** Near vision cut-off at 40 cm: N6 ≈ logMAR 0.3. */
 export const NEAR_N6 = 0.3;
 
+/** With readers on the person reads N6, and better than without them. */
+function readersWork(nv: EyeAcuity, readers: EyeAcuity): boolean {
+  const e = effectiveLogMAR(readers);
+  return !readers.worse && e <= NEAR_N6 + EPS && e < effectiveLogMAR(nv) - EPS;
+}
+
+/**
+ * What may be said about the suggested readers, from a stored near result: the result screen, the overall verdict and
+ * a scanned card all ask here, so none of them promises more than the check found.
+ *   maybe  = small print is fine already, weak readers could make it easier
+ *   likely = small print is hard and readers are the usual fix, or they helped in the re-test
+ *   null   = none suggested, they did not help, or even the largest print was too small (eye check first)
+ */
+export function readersOutlook(
+  status: Status,
+  m: Readonly<Record<string, number | string>>,
+): { add: number; outlook: 'maybe' | 'likely' } | null {
+  const add = Number(m.add);
+  const nv = decodeAcuity(m.nv);
+  if (status === 'inconclusive' || !nv || !(add > 0)) return null;
+  if (effectiveLogMAR(nv) <= NEAR_N6 + EPS) return { add, outlook: 'maybe' };
+  const readers = decodeAcuity(m.nr);
+  return (readers ? readersWork(nv, readers) : !nv.worse) ? { add, outlook: 'likely' } : null;
+}
+
 export interface NearInput {
   /** Both-eyes near acuity at 40 cm, with usual glasses if any. */
   nv: EyeAcuity;
@@ -163,12 +188,13 @@ export function triageNear(i: NearInput): NearTriage {
   if (poor && i.glasses) b.add('advice.glassesOld');
 
   if (i.readers) {
-    const re = effectiveLogMAR(i.readers);
-    if (!i.readers.worse && re <= NEAR_N6 + EPS && re < e - EPS) {
+    if (readersWork(i.nv, i.readers)) {
       if (b.t.status === 'monitor') b.t.summary = 'result.readersOk';
       b.add('advice.readersWork');
     } else if (poor) {
       b.raise('refer', 'result.readersNo');
+      // tried and did not help: never send the person out to buy them
+      b.t.advice = b.t.advice.filter((a) => a !== 'advice.readers');
       b.add('advice.eyeCheck');
     }
   }

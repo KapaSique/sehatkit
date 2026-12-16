@@ -34,6 +34,7 @@ const es: Dict = {
   'res.withReaders': 'Con lentes para leer',
   'res.lens': 'Graduación para leer',
   'res.addLead': 'Unos lentes para leer ya hechos de más o menos {p} probablemente le ayudarán a leer.',
+  'res.addMaybe': 'Unos lentes para leer suaves de más o menos {p} pueden hacer la lectura más cómoda.',
   'res.noAdd': 'Ahora no necesita lentes para leer.',
   'res.tryReaders': 'Probar con lentes para leer',
   'res.scale': 'La letra más pequeña que puede leer',

@@ -1,5 +1,6 @@
 import type { Screening, Status, TestId, TestResult } from '../core/types';
 import { formatAdd } from '../modules/vision/logic/readingAdd';
+import { readersOutlook } from '../modules/vision/logic/triage';
 
 /**
  * Overall triage across several screening results.
@@ -44,15 +45,13 @@ export interface Verdict {
   lines: VerdictText[];
 }
 
-type VerdictResult = Pick<TestResult, 'testId' | 'status' | 'metrics'> & { summary?: string };
+type VerdictResult = Pick<TestResult, 'testId' | 'status' | 'metrics'>;
 
-/** Ready-made reading glasses the near check suggests as the fix, in dioptres (0 = none). */
+/** Ready-made reading glasses that will likely help, in dioptres (0 = none). */
 function suggestedReaders(results: readonly VerdictResult[]): number {
   const near = results.find((r) => r.testId === 'near');
-  // "monitor" is the near check's "glasses will likely help"; worse results send the person to an eye worker instead
-  if (near?.status !== 'monitor' || near.summary === 'result.notCalibrated') return 0;
-  const add = Number(near.metrics.add);
-  return Number.isFinite(add) ? Math.max(0, add) : 0;
+  const readers = near && readersOutlook(near.status, near.metrics);
+  return readers?.outlook === 'likely' ? readers.add : 0;
 }
 
 /**

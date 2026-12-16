@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildNearResult } from '../near/result';
 import type { EyeAcuity } from './staircase';
 import {
   closerStart,
@@ -6,6 +7,7 @@ import {
   logMARAtDistance,
   needsCloserRetest,
   pinholeImproves,
+  readersOutlook,
   triageDistance,
   triageNear,
 } from './triage';
@@ -155,6 +157,23 @@ describe('near triage', () => {
     const t = n(eye(0.6), 55, { readers: eye(0.6) });
     expect(t.status).toBe('refer');
     expect(t.summary).toBe('result.readersNo');
+    expect(t.advice).not.toContain('advice.readers');
+    expect(t.advice).toContain('advice.eyeCheck');
+  });
+
+  it('promises readers only as far as the check goes', () => {
+    const outlook = (nv: EyeAcuity, age: number, readers?: EyeAcuity) => {
+      const r = buildNearResult(nv, age, false, { pxPerMm: 6, method: 'card', at: 1 }, readers);
+      return readersOutlook(r.status, r.metrics);
+    };
+    expect(outlook(eye(0.6), 70)).toEqual({ add: 2.5, outlook: 'likely' });
+    expect(outlook(eye(0.6), 70, eye(0.2))?.outlook).toBe('likely');
+    expect(outlook(eye(0.6), 70, eye(0.6))).toBeNull(); // tried, did not help enough
+    expect(outlook(eye(0.6), 70, eye(0.4))).toBeNull();
+    expect(outlook(eye(0.3), 52)).toEqual({ add: 1.5, outlook: 'maybe' }); // reads N6 already
+    expect(outlook(eye(0.1), 52)).toBeNull();
+    expect(outlook(cantSee, 65)).toBeNull(); // eye check first…
+    expect(outlook(cantSee, 65, eye(0.2))?.outlook).toBe('likely'); // …unless the re-test showed they help
   });
 
   it('borderline N6 at 50+ passes but suggests weak readers', () => {

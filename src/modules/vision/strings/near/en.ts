@@ -38,6 +38,7 @@ const en: Dict = {
   'res.withReaders': 'With reading glasses',
   'res.lens': 'Reading glasses power',
   'res.addLead': 'Ready-made reading glasses of about {p} will likely help you read.',
+  'res.addMaybe': 'Weak reading glasses of about {p} may make reading easier.',
   'res.noAdd': 'You do not need reading glasses now.',
   'res.tryReaders': 'Try with reading glasses',
   'res.scale': 'Smallest print you can read',

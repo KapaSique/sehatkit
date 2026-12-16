@@ -23,6 +23,7 @@ import { Lead } from '../components/Say';
 import { EPS, nPoint, nPointFontPx, r1 } from '../logic/acuity';
 import { estimateReadingAdd, formatAdd } from '../logic/readingAdd';
 import type { EyeAcuity } from '../logic/staircase';
+import { readersOutlook } from '../logic/triage';
 import { nearRows } from './format';
 import { buildNearResult } from './result';
 import '../vision.css';
@@ -401,7 +402,7 @@ function NearResultScreen({
 }
 
 /** The suggested reading-glasses power, set like a prescription: label, the big dioptre figure, one line. */
-function LensFigure({ p }: { p: string }) {
+function LensFigure({ p, outlook }: { p: string; outlook: 'maybe' | 'likely' }) {
   const t = useT('near');
   return (
     <Card tone="brand" className="vision-lens">
@@ -415,7 +416,7 @@ function LensFigure({ p }: { p: string }) {
             <span className="vision-lens__unit">D</span>
           </Text>
           <Text display="block" textWrap="pretty" className="vision-lens__text">
-            {t('res.addLead', { p })}
+            {t(outlook === 'likely' ? 'res.addLead' : 'res.addMaybe', { p })}
           </Text>
         </VStack>
         <span className="vision-lens__art">
@@ -434,9 +435,8 @@ export function NearDetails({ result, hero }: { result: TestResult; hero?: boole
   const t = useT('near');
   const data = nearRows(result.metrics, t);
   if (!data) return null;
-  const add = data.add ?? 0;
-  const p = formatAdd(add);
-  const showLens = add > 0 && result.status !== 'inconclusive';
+  const readers = readersOutlook(result.status, result.metrics);
+  const lens = readers && <LensFigure p={formatAdd(readers.add)} outlook={readers.outlook} />;
   const body = (
     <VStack gap={4} className="vision-report__body">
       <Heading level={2} className="vision-section">
@@ -454,7 +454,7 @@ export function NearDetails({ result, hero }: { result: TestResult; hero?: boole
   );
   return (
     <>
-      {showLens && (hero ? <InkTheme>{<LensFigure p={p} />}</InkTheme> : <LensFigure p={p} />)}
+      {lens && (hero ? <InkTheme>{lens}</InkTheme> : lens)}
       {data.add === 0 && result.status === 'pass' && (
         <Callout tone="pass" icon={<CircleCheck {...glyph} />}>
           <Text display="block">{t('res.noAdd')}</Text>
