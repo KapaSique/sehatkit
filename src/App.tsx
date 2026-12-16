@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { navigate, useRoute } from './core/router';
+import { EXAMPLE, navigate, useRoute } from './core/router';
 import { LANGS, useSettings } from './core/settings';
 import { onStorageError } from './core/safeStorage';
 import { getCurrent } from './core/store';
@@ -65,7 +65,7 @@ export default function App() {
     return () => clearTimeout(id);
   }, [applyUpdate, updateDelay, canReload]);
 
-  const gated = !settings.onboarded && !OPEN_ROUTES.has(page);
+  const gated = !settings.onboarded && !OPEN_ROUTES.has(page) && !(page === 'card' && arg === EXAMPLE);
   const key = gated ? 'onboarding' : route.join('/');
   useRouteFocus(key);
 
@@ -86,7 +86,7 @@ export default function App() {
         view = <Results />;
         break;
       case 'card':
-        view = <ReferralCard />;
+        view = <ReferralCard example={arg === EXAMPLE} />;
         break;
       case 'r':
         view = <ReferralViewer payload={arg} />;

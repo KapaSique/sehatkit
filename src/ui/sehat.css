@@ -265,6 +265,13 @@
   .sk-home__rail {
     min-width: 0;
   }
+  .sk-phoneqr {
+    flex: none;
+    width: 132px;
+    height: 132px;
+    border-radius: var(--radius-element);
+    overflow: hidden;
+  }
 
   .sk-person__blank,
   .sk-person__edit {

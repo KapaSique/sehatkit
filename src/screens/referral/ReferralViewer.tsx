@@ -4,9 +4,9 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { ArrowRight, CalendarDays, Info, Unlink, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, Info, QrCode, Unlink, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { navigate } from '../../core/router';
+import { EXAMPLE, navigate } from '../../core/router';
 import { useSettings } from '../../core/settings';
 import { newPerson, saveResult, startScreening } from '../../core/store';
 import { useT } from '../../i18n';
@@ -17,7 +17,9 @@ import { OverallBanner, PersonLine } from '../Results';
 import { formatDate, personParts, useLang } from '../format';
 import { overallVerdict } from '../triage';
 import { decodeReferral } from './codec';
+import { ExampleNote } from './ExampleNote';
 import { ReferralRows } from './ReferralRows';
+import { SAMPLE } from './sample';
 import '../results.css';
 
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
@@ -25,12 +27,13 @@ const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 /**
  * Read-only view of a scanned referral (#/r/<payload>). Works on a phone that has never used SehatKit:
  * no onboarding, nothing stored unless a health worker chooses "Add to my register".
+ * #/r/example is the sample result: the same view with a made-up person, marked as such and never stored.
  */
 export function ReferralViewer({ payload }: { payload?: string }) {
   const t = useT();
   const lang = useLang();
   const { settings } = useSettings();
-  const data = useMemo(() => decodeReferral(payload), [payload]);
+  const data = useMemo(() => (payload === EXAMPLE ? SAMPLE : decodeReferral(payload)), [payload]);
   const [saved, setSaved] = useState(false);
 
   if (!data) {
@@ -79,7 +82,17 @@ export function ReferralViewer({ payload }: { payload?: string }) {
   };
 
   return (
-    <Screen title={t('viewer.title')}>
+    <Screen
+      title={t(data.example ? 'sample.title' : 'viewer.title')}
+      back={data.example ? '/' : undefined}
+      footer={
+        data.example && (
+          <Button label={t('results.card')} variant="primary" size="lg" width="100%" icon={<QrCode {...glyph} />} onClick={() => navigate(`/card/${EXAMPLE}`)} />
+        )
+      }
+    >
+      {data.example && <ExampleNote />}
+
       <PersonLine
         name={data.name}
         parts={parts.length ? parts : [t('card.someone')]}
@@ -113,7 +126,7 @@ export function ReferralViewer({ payload }: { payload?: string }) {
       </Callout>
 
       <VStack gap={2}>
-        {settings.chw && settings.onboarded && (
+        {settings.chw && settings.onboarded && !data.example && (
           <Button label={t('viewer.save')} variant="primary" size="lg" width="100%" isDisabled={saved} icon={<Users {...glyph} />} onClick={addToRegister} />
         )}
         <Button label={t('viewer.open')} variant="secondary" size="lg" width="100%" endContent={<ArrowRight className="sk-flip" {...glyph} />} onClick={() => navigate('/')} />

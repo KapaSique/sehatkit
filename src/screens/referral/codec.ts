@@ -9,7 +9,7 @@ import type { Person, Screening, Status, TestId } from '../../core/types';
  * on any phone without the data leaving the two devices.
  *
  * Wire format (version 1) — compact JSON with short keys, then UTF-8 → base64url:
- *   { v: 1, n?: name, a?: age (years, ≤2 decimals), s?: 'f'|'m'|'x', p?: place, d: minutes since epoch,
+ *   { v: 1, x?: 1 for the made-up sample person, n?: name, a?: age (years, ≤2 decimals), s?: 'f'|'m'|'x', p?: place, d: minutes since epoch,
  *     r: [[testCode, statusCode, metrics, summaryKey?, summaryParams?], ...] }
  * testCode / statusCode are single characters / small integers to keep the QR small (scannable at low resolution).
  * If the payload would exceed `maxLength`, detail is dropped step by step (see `DETAIL_STEPS`):
@@ -54,6 +54,8 @@ export interface ReferralResult {
 }
 
 export interface ReferralData {
+  /** The made-up person of the sample result: every screen that shows the data must say so. */
+  example?: boolean;
   name?: string;
   age?: number;
   sex?: Person['sex'];
@@ -66,6 +68,7 @@ export interface ReferralData {
 type WireResult = [string, number, Metrics] | [string, number, Metrics, string] | [string, number, Metrics, string, Params];
 interface Wire {
   v: number;
+  x?: 1;
   n?: string;
   a?: number;
   s?: string;
@@ -202,6 +205,7 @@ function toWire(d: ReferralData, step: Detail): Wire {
   const w: Wire = { v: REFERRAL_VERSION, d: Math.round(d.date / 60000), r: [] };
   const n = clipText(d.name, step.nameMax);
   const p = clipText(d.place, step.placeMax);
+  if (d.example) w.x = 1;
   if (n) w.n = n;
   if (d.age !== undefined && Number.isFinite(d.age)) w.a = round(d.age, 2);
   if (d.sex) w.s = d.sex;
@@ -288,6 +292,7 @@ export function decodeReferral(payload: string | undefined | null): ReferralData
   }
 
   const out: ReferralData = { date: w.d * 60000, results };
+  if (w.x === 1) out.example = true;
   if (typeof w.n === 'string' && w.n.trim()) out.name = w.n.trim().slice(0, 80);
   if (typeof w.a === 'number' && Number.isFinite(w.a) && w.a >= 0 && w.a <= 130) out.age = w.a;
   if (w.s === 'f' || w.s === 'm' || w.s === 'x') out.sex = w.s;

@@ -7,7 +7,7 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { Camera, Home as HomeIcon, ListChecks, Lock, Printer, QrCode, Share2 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useMemo, useState } from 'react';
-import { navigate } from '../../core/router';
+import { EXAMPLE, navigate } from '../../core/router';
 import { useCurrent } from '../../core/store';
 import { useT } from '../../i18n';
 import { getModule, MODULES } from '../../modules/registry';
@@ -18,7 +18,9 @@ import { formatDate, personParts, STATUS_GLYPH, useLang } from '../format';
 import { toast } from '../toast';
 import { overallVerdict } from '../triage';
 import { encodeReferral, referralUrl, screeningToReferral } from './codec';
+import { ExampleNote } from './ExampleNote';
 import { ReferralRows } from './ReferralRows';
+import { SAMPLE } from './sample';
 import '../results.css';
 
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
@@ -26,12 +28,13 @@ const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 /**
  * Printable referral card with a QR code. The QR holds a link whose #fragment carries the results, so any phone
  * camera opens them in SehatKit's read-only viewer — no server, no account, no app install needed.
+ * `example` shows the card of the sample person instead of the current screening.
  */
-export function ReferralCard() {
+export function ReferralCard({ example = false }: { example?: boolean }) {
   const t = useT();
   const lang = useLang();
   const current = useCurrent();
-  const data = useMemo(() => (current ? screeningToReferral(current) : null), [current]);
+  const data = useMemo(() => (example ? SAMPLE : current ? screeningToReferral(current) : null), [example, current]);
   const url = useMemo(() => (data && data.results.length ? referralUrl(encodeReferral(data)) : ''), [data]);
   const [qr, setQr] = useState('');
   const [manual, setManual] = useState(false);
@@ -54,7 +57,7 @@ export function ReferralCard() {
     };
   }, [url]);
 
-  if (!current || !data || data.results.length === 0) {
+  if (!data || data.results.length === 0) {
     return (
       <Screen title={t('card.title')} back="/results">
         <VStack gap={2} hAlign="center" className="sk-void">
@@ -79,7 +82,7 @@ export function ReferralCard() {
       const m = getModule(r.testId);
       return `${m?.icon ?? '•'} ${m ? t(`${m.ns}:${m.title}`) : r.testId}: ${STATUS_GLYPH[r.status]} ${t(`status.${r.status}`)}`;
     });
-    const text = `${t('card.shareTitle', { name: who })}\n${t(verdict.title)}\n\n${lines.join('\n')}\n\n${t('disclaimer')}`;
+    const text = `${example ? `${t('sample.note')}\n` : ''}${t('card.shareTitle', { name: who })}\n${t(verdict.title)}\n\n${lines.join('\n')}\n\n${t('disclaimer')}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: t('card.heading'), text, url });
@@ -106,7 +109,7 @@ export function ReferralCard() {
   return (
     <Screen
       title={t('card.title')}
-      back="/results"
+      back={example ? `/r/${EXAMPLE}` : '/results'}
       footer={
         <div className="sk-actions">
           <Button label={t('card.share')} variant="primary" size="lg" width="100%" icon={<Share2 {...glyph} />} onClick={() => void share()} />
@@ -128,6 +131,8 @@ export function ReferralCard() {
             </Text>
           ))}
         </VStack>
+
+        {example && <ExampleNote />}
 
         <VStack as="header" gap={2}>
           <HStack hAlign="between" vAlign="center" gap={3}>

@@ -13,8 +13,8 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { VStack } from '@astryxdesign/core/VStack';
-import { ClipboardList, Download, Info, MapPin, Plus, Search, SearchX, Trash2, TriangleAlert } from 'lucide-react';
-import { navigate } from '../../core/router';
+import { ClipboardList, Download, Eye, Info, MapPin, Plus, Search, SearchX, Trash2, TriangleAlert } from 'lucide-react';
+import { EXAMPLE, navigate } from '../../core/router';
 import { useSettings } from '../../core/settings';
 import { deleteScreening, openScreening, useRegister } from '../../core/store';
 import type { Screening, Status, TestId } from '../../core/types';
@@ -107,6 +107,7 @@ export function Register() {
             }
             title={t('chw.empty')}
             description={t('chw.emptyHint')}
+            actions={<Button label={t('sample.open')} variant="secondary" icon={<Eye {...glyph} />} onClick={() => navigate(`/r/${EXAMPLE}`)} />}
           />
         </Card>
       ) : (

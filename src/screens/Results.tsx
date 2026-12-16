@@ -8,9 +8,9 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { ArrowRight, Check, ClipboardList, ListChecks, Plus, QrCode, RotateCcw, UserRound, Volume2 } from 'lucide-react';
+import { ArrowRight, Check, ClipboardList, Eye, ListChecks, Plus, QrCode, RotateCcw, UserRound, Volume2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getQuery, navigate } from '../core/router';
+import { EXAMPLE, getQuery, navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import { useCurrent } from '../core/store';
 import { useSpeak, useSpeakOnChange } from '../core/voice';
@@ -118,6 +118,7 @@ export function Results() {
           <Text color="secondary" textWrap="pretty">
             {t('results.emptyHint')}
           </Text>
+          <Button label={t('sample.open')} variant="secondary" icon={<Eye {...glyph} />} onClick={() => navigate(`/r/${EXAMPLE}`)} />
         </VStack>
       )}
 

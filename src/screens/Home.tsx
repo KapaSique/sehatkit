@@ -7,9 +7,10 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { ArrowRight, ChevronRight, ClipboardList, Clock, CloudCheck, Info, MonitorDown, Pencil, Plus, Stethoscope, UserRound, Users } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
-import { navigate } from '../core/router';
+import { ArrowRight, ChevronRight, ClipboardList, Clock, CloudCheck, Eye, Info, MonitorDown, Pencil, Plus, Stethoscope, UserRound, Users } from 'lucide-react';
+import { lazy, Suspense, type CSSProperties, type ReactNode } from 'react';
+import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { EXAMPLE, navigate } from '../core/router';
 import { useSettings } from '../core/settings';
 import { useCurrent, useRegister } from '../core/store';
 import { useSpeaking } from '../core/voice';
@@ -25,6 +26,9 @@ import { startNextPerson } from './actions';
 import { joinParts, personParts } from './format';
 import { promptInstall, usePwa } from './pwa';
 
+/* Wide screens only, so a phone never loads the QR code library for it. */
+const PhoneQr = lazy(() => import('./PhoneQr').then((m) => ({ default: m.PhoneQr })));
+
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
 
 export function Home() {
@@ -39,6 +43,7 @@ export function Home() {
   const parts = person ? personParts(person, t) : [];
   const nextUp = MODULES.find((m) => !results[m.id]);
   const speaking = useSpeaking();
+  const wide = useMediaQuery('(min-width: 900px)');
 
   return (
     <div className="sk-home">
@@ -161,8 +166,22 @@ export function Home() {
           </Card>
         )}
 
+        {wide && (
+          <Suspense fallback={null}>
+            <PhoneQr />
+          </Suspense>
+        )}
+
         <nav aria-label={t('nav.more')}>
           <List edge="flush" hasDividers className="sk-navlist">
+            {!wide && (
+              <ListItem
+                label={<>{t('sample.open')}</>}
+                href={`#/r/${EXAMPLE}`}
+                startContent={<Eye {...glyph} />}
+                endContent={<ChevronRight className="sk-flip" {...glyph} />}
+              />
+            )}
             <ListItem
               label={<>{t('nav.about')}</>}
               href="#/about"
