@@ -12,7 +12,7 @@ const fr: Dict = {
   'intro.measure': 'Mesurer avec une carte',
   'intro.measureAgain': 'Mesurer à nouveau',
   'danger.title': 'Une question d\'abord',
-  'danger.q': 'Perte soudaine de la vue, douleur à l\'œil ou blessure à l\'œil ?',
+  'danger.q': 'Ces derniers jours : perte soudaine de la vue, douleur à l\'œil ou blessure à l\'œil ?',
   'dist.title': 'À quelle distance se placer',
   'dist.lead': 'La personne se tient loin du téléphone. Choisissez la distance et mesurez-la.',
   'dist.2': '2 mètres',

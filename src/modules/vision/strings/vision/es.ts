@@ -12,7 +12,7 @@ const es: Dict = {
   'intro.measure': 'Medir con una tarjeta',
   'intro.measureAgain': 'Medir otra vez',
   'danger.title': 'Primero, una pregunta',
-  'danger.q': '¿Pérdida repentina de la vista, dolor en un ojo o una herida en el ojo?',
+  'danger.q': 'En los últimos días: ¿pérdida repentina de la vista, dolor en un ojo o una herida en el ojo?',
   'dist.title': 'A qué distancia pararse',
   'dist.lead': 'La persona se para lejos del teléfono. Elija la distancia y mídala.',
   'dist.2': '2 metros',

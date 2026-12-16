@@ -17,7 +17,7 @@ const en: Dict = {
   'intro.measure': 'Measure with a card',
   'intro.measureAgain': 'Measure again',
   'danger.title': 'One question first',
-  'danger.q': 'Sudden loss of sight, eye pain or an eye injury?',
+  'danger.q': 'In the last few days: sudden loss of sight, eye pain or an eye injury?',
   'dist.title': 'How far to stand',
   'dist.lead': 'The person stands far from the phone. Choose the distance and measure it.',
   'dist.2': '2 metres',

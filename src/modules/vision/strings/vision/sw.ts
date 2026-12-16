@@ -12,7 +12,7 @@ const sw: Dict = {
   'intro.measure': 'Pima kwa kadi',
   'intro.measureAgain': 'Pima tena',
   'danger.title': 'Swali moja kwanza',
-  'danger.q': 'Je, kuna kupoteza uwezo wa kuona ghafla, maumivu ya jicho au jeraha la jicho?',
+  'danger.q': 'Katika siku chache zilizopita: je, kumekuwa na kupoteza uwezo wa kuona ghafla, maumivu ya jicho au jeraha la jicho?',
   'dist.title': 'Asimame umbali gani',
   'dist.lead': 'Mtu anasimama mbali na simu. Chagua umbali na uupime.',
   'dist.2': 'Mita 2',
