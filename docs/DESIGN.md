@@ -1,7 +1,7 @@
 # SehatKit design system
 
 SehatKit's UI is built on **Astryx** (`@astryxdesign/core`), with a custom theme in `src/themes/sehat`.
-Read `AGENTS.md` for the Astryx CLI; use `npx astryx component <Name>` before using a component.
+Run `npx astryx help` for the Astryx CLI; use `npx astryx component <Name>` before using a component.
 
 ## Direction: "field clinic, editorial calm"
 
