@@ -88,7 +88,7 @@ const sw: Dict = {
   'advice.diff': 'Jicho moja dhaifu linaweza kuwa "jicho legevu". Kwa watoto, lazima litibiwe mapema.',
   'advice.diffAdult': 'Mwombe mhudumu wa afya ya macho apime jicho lililo dhaifu zaidi, hata kama unaona vizuri macho yote mawili yakiwa wazi.',
   'advice.child': 'Macho ya watoto hutibiwa vizuri zaidi wakiwa wadogo. Fanya uchunguzi kamili mapema.',
-  'advice.urgent': 'Nenda kliniki ya macho au hospitali hivi karibuni. Sababu nyingi, kama mtoto wa jicho, zinatibika.',
+  'advice.urgent': 'Nenda kliniki ya macho au hospitali leo. Sababu nyingi, kama mtoto wa jicho, zinatibika.',
   'advice.danger': 'Baadhi ya matatizo ya macho lazima yatibiwe haraka ili kuokoa uwezo wa kuona. Usisubiri. Usisugue wala kubonyeza jicho.',
   'advice.pinholeHelps': 'Tundu dogo lilisaidia. Miwani huenda ikasaidia jicho hili kuona vizuri zaidi.',
   'advice.pinholeNo': 'Tundu dogo halikusaidia. Huenda kuna tatizo jingine la jicho, kwa hiyo uchunguzi ni muhimu.',

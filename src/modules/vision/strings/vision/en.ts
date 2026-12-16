@@ -93,7 +93,7 @@ const en: Dict = {
   'advice.diff': 'One weak eye can be a "lazy eye". In children it must be treated early.',
   'advice.diffAdult': 'Have an eye health worker check the weaker eye, even if you see well with both eyes open.',
   'advice.child': 'Children\'s eyes can be helped most when they are young. Get a full eye test soon.',
-  'advice.urgent': 'Go to an eye clinic or hospital soon. Many causes, like cataract, can be treated.',
+  'advice.urgent': 'Go to an eye clinic or hospital today. Many causes, like cataract, can be treated.',
   'advice.danger': 'Some eye problems must be treated quickly to save sight. Do not wait. Do not rub or press the eye.',
   'advice.pinholeHelps': 'The tiny hole helped. Glasses will likely help this eye see better.',
   'advice.pinholeNo': 'The tiny hole did not help. Another eye problem is possible, so an eye check is important.',

@@ -88,7 +88,7 @@ const es: Dict = {
   'advice.diff': 'Un ojo débil puede ser un "ojo vago". En niños hay que tratarlo pronto.',
   'advice.diffAdult': 'Pida a un trabajador de salud visual que revise el ojo más débil, aunque vea bien con los dos ojos abiertos.',
   'advice.child': 'Los ojos de los niños se tratan mejor cuando son pequeños. Haga un examen completo pronto.',
-  'advice.urgent': 'Vaya pronto a una clínica de ojos o a un hospital. Muchas causas, como las cataratas, tienen tratamiento.',
+  'advice.urgent': 'Vaya hoy a una clínica de ojos o a un hospital. Muchas causas, como las cataratas, tienen tratamiento.',
   'advice.danger': 'Algunos problemas de los ojos deben tratarse rápido para salvar la vista. No espere. No frote ni apriete el ojo.',
   'advice.pinholeHelps': 'El agujerito ayudó. Es probable que unos lentes ayuden a este ojo a ver mejor.',
   'advice.pinholeNo': 'El agujerito no ayudó. Puede haber otro problema del ojo, así que un examen es importante.',

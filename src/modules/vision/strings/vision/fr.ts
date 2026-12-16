@@ -88,7 +88,7 @@ const fr: Dict = {
   'advice.diff': 'Un œil faible peut être un « œil paresseux ». Chez l\'enfant, il faut le soigner tôt.',
   'advice.diffAdult': 'Faites examiner l\'œil le plus faible par un agent de santé des yeux, même si vous voyez bien avec les deux yeux ouverts.',
   'advice.child': 'Les yeux des enfants se soignent mieux quand ils sont petits. Faites vite un examen complet.',
-  'advice.urgent': 'Allez bientôt dans une clinique des yeux ou un hôpital. Beaucoup de causes, comme la cataracte, se soignent.',
+  'advice.urgent': 'Allez aujourd\'hui dans une clinique des yeux ou un hôpital. Beaucoup de causes, comme la cataracte, se soignent.',
   'advice.danger': 'Certains problèmes des yeux doivent être soignés vite pour sauver la vue. N\'attendez pas. Ne frottez pas l\'œil et n\'appuyez pas dessus.',
   'advice.pinholeHelps': 'Le petit trou a aidé. Des lunettes aideront sans doute cet œil à mieux voir.',
   'advice.pinholeNo': 'Le petit trou n\'a pas aidé. Il peut y avoir un autre problème de l\'œil, donc un examen est important.',
