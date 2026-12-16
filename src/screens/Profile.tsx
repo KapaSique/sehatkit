@@ -16,7 +16,7 @@ import type { Person } from '../core/types';
 import { useT } from '../i18n';
 import { Screen } from '../ui';
 import { STROKE } from '../ui/icons';
-import { wholeNumber } from '../ui/text';
+import { WholeNumberInput } from '../ui/WholeNumberInput';
 import './results.css';
 
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
@@ -156,19 +156,12 @@ function ProfileForm({ person }: { person: Person }) {
                 />
                 <label className="sk-age__value">
                   <span className="sr-only">{unitLabel}</span>
-                  <input
+                  <WholeNumberInput
                     id="pf-age"
                     className="sk-age__input"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={MAX[unit]}
-                    value={ageN ?? ''}
+                    value={ageN === null ? '' : String(ageN)}
                     placeholder="–"
-                    onChange={(e) => {
-                      const typed = wholeNumber(e.target.value);
-                      setAgeN(typed === '' ? null : clamp(Number(typed)));
-                    }}
+                    onValue={(v) => setAgeN(v === '' ? null : clamp(Number(v)))}
                   />
                   <Text type="supporting" color="secondary" weight="semibold" {...({ 'aria-hidden': true } as object)}>
                     {unitLabel}

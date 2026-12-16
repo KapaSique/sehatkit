@@ -314,11 +314,6 @@
     color: var(--color-text-primary);
     -moz-appearance: textfield;
   }
-  .vision-input::-webkit-inner-spin-button,
-  .vision-input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
   .vision-input:focus-visible {
     border-color: var(--color-accent);
   }

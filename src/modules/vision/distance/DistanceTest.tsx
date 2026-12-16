@@ -28,7 +28,7 @@ import { useT } from '../../../i18n';
 import { Button, Callout, Card, ChoiceGrid, Screen, StatusBadge } from '../../../ui';
 import { Facts } from '../../../ui/Facts';
 import { STROKE } from '../../../ui/icons';
-import { wholeNumber } from '../../../ui/text';
+import { WholeNumberInput } from '../../../ui/WholeNumberInput';
 import { useStepFocus } from '../../../ui/useStepFocus';
 import { CalibrateScreen } from '../calibrate/CalibrateScreen';
 import { AcuityScale } from '../components/AcuityScale';
@@ -230,14 +230,10 @@ export function DistanceTest({ person, onComplete, onExit }: ModuleProps) {
             <Text type="label" weight="semibold">
               {t('age.label')}
             </Text>
-            <input
+            <WholeNumberInput
               className="vision-input"
-              type="number"
-              inputMode="numeric"
-              min={3}
-              max={110}
               value={ageInput}
-              onChange={(e) => setAgeInput(wholeNumber(e.target.value))}
+              onValue={setAgeInput}
               aria-invalid={ageInput !== '' && !ok}
               autoFocus
             />

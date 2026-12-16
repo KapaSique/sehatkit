@@ -30,7 +30,7 @@ import type { ModuleProps } from '../../../core/types';
 import { useT } from '../../../i18n';
 import { Button, Callout, ChoiceGrid, Screen } from '../../../ui';
 import { NEED_ICON, STROKE, TIME_ICON } from '../../../ui/icons';
-import { wholeNumber } from '../../../ui/text';
+import { WholeNumberInput } from '../../../ui/WholeNumberInput';
 import { useStepFocus } from '../../../ui/useStepFocus';
 import { PPG_FS, analysePpg } from '../logic/ppg';
 import { triagePulse } from '../logic/triage';
@@ -460,14 +460,10 @@ function AgeStep({ onAge, onBack }: { onAge: (years: number) => void; onBack: ()
         <>
           <label className="pulse-field">
             <Text type="label">{t('age.label')}</Text>
-            <input
+            <WholeNumberInput
               className="pulse-input"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={120}
               value={input}
-              onChange={(e) => setInput(wholeNumber(e.target.value))}
+              onValue={setInput}
               aria-invalid={input !== '' && !ok}
               autoFocus
             />

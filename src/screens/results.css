@@ -512,11 +512,6 @@
   .sk-age__input:focus {
     outline: none;
   }
-  .sk-age__input::-webkit-inner-spin-button,
-  .sk-age__input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
   .sk-age__input::placeholder {
     color: var(--color-text-disabled);
   }
