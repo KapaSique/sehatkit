@@ -203,7 +203,7 @@ const sw: Dict = {
   'about.how.title': 'Jinsi inavyofanya kazi',
   'about.how.1': 'Weka anayepimwa (unaweza kuruka hatua hii).',
   'about.how.2': 'Fanya kipimo kimoja au zaidi. Simu inakuongoza, kwa sauti ukitaka.',
-  'about.how.3': 'Kila kipimo kinatoa matokeo rahisi: iko sawa, fuatilia, muone mhudumu wa afya, au nenda kliniki hivi karibuni.',
+  'about.how.3': 'Kila kipimo kinatoa matokeo rahisi: iko sawa, fuatilia, muone mhudumu wa afya, au nenda kliniki leo.',
   'about.how.4': 'Mwonyeshe mhudumu wa afya kadi ya rufaa yenye msimbo wake wa QR.',
   'about.sci.title': 'Sayansi nyuma ya kila kipimo',
   'about.sci.vision': 'Chati ya herufi inayopimwa kwa logMAR, njia inayotumika katika utafiti wa macho (ETDRS). Matokeo hufuata makundi ya Shirika la Afya Duniani (WHO) ya upungufu wa kuona: kuona vibaya kuliko 6/12 kunamaanisha unapaswa kumwona mhudumu wa macho.',

@@ -12,7 +12,7 @@ export type TestId = 'vision' | 'near' | 'hearing' | 'color' | 'pulse' | 'breath
  * - pass: nothing found
  * - monitor: borderline, re-screen later / self-care advice
  * - refer: see a health worker / clinic when possible
- * - urgent: see a clinic soon
+ * - urgent: go to a clinic today
  * - inconclusive: test could not be completed reliably
  */
 export type Status = 'pass' | 'monitor' | 'refer' | 'urgent' | 'inconclusive';

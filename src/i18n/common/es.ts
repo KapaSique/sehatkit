@@ -203,7 +203,7 @@ const es: Dict = {
   'about.how.title': 'Cómo funciona',
   'about.how.1': 'Agrega a quién se va a revisar (puedes omitir este paso).',
   'about.how.2': 'Haz uno o más chequeos. El celular te guía, con voz si quieres.',
-  'about.how.3': 'Cada chequeo da un resultado sencillo: todo bien, vigilar, ver a un promotor de salud, o ir pronto a una clínica.',
+  'about.how.3': 'Cada chequeo da un resultado sencillo: todo bien, vigilar, ver a un promotor de salud, o ir hoy a una clínica.',
   'about.how.4': 'Muestra la tarjeta de referencia con su código QR a un promotor de salud.',
   'about.sci.title': 'La ciencia detrás de cada chequeo',
   'about.sci.vision': 'Tabla de letras calificada en logMAR, el método que se usa en la investigación de la vista (ETDRS). Los resultados siguen las categorías de la OMS para la discapacidad visual: ver peor que 6/12 significa que debes ver a un especialista de la vista.',

@@ -209,7 +209,7 @@ const en: Dict = {
   'about.how.title': 'How it works',
   'about.how.1': 'Add who is being checked (you can skip this).',
   'about.how.2': 'Do one or more checks. The phone guides you, with voice if you want.',
-  'about.how.3': 'Each check gives a simple result: looks fine, keep an eye, see a health worker, or see a clinic soon.',
+  'about.how.3': 'Each check gives a simple result: looks fine, keep an eye, see a health worker, or go to a clinic today.',
   'about.how.4': 'Show the referral card with its QR code to a health worker.',
   'about.sci.title': 'The science behind each check',
   'about.sci.vision': 'Letter chart scored in logMAR, the method used in eye research (ETDRS). Results follow the WHO categories of visual impairment: seeing worse than 6/12 means you should see an eye worker.',
