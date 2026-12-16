@@ -112,6 +112,8 @@ const fr: Dict = {
   'overall.inconclusive.next': 'Réessayez dans un endroit calme avec une bonne lumière. Si cela ne marche toujours pas, voyez un agent de santé.',
   'overall.pass.title': 'Tout va bien',
   'overall.pass.next': 'Aucun problème n’a été trouvé dans ces tests. Refaites-les dans un an, ou plus tôt si vous voyez un changement.',
+  'overall.partial.title': 'Aucun problème trouvé pour l’instant',
+  'overall.partial.next': 'Tests faits : {done}. Pas encore faits : {left}. Les autres peuvent encore montrer un problème.',
   'card.title': 'Fiche de référence',
   'card.heading': 'Référence après test de santé',
   'card.person': 'Nom',

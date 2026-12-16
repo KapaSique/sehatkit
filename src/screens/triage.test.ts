@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ageLabel, needsReferral, screeningWorst, severity, worstStatus } from './triage';
+import { ageLabel, needsReferral, overallVerdict, screeningWorst, severity, worstStatus } from './triage';
+import type { Status, TestId, TestResult } from '../core/types';
 
 describe('triage', () => {
   it('orders severity urgent > refer > monitor > inconclusive > pass', () => {
@@ -34,5 +35,56 @@ describe('triage', () => {
     expect(ageLabel(0.5)).toEqual({ key: 'age.months', n: 6 });
     expect(ageLabel(1.99)).toEqual({ key: 'age.months', n: 24 });
     expect(ageLabel(34.7)).toEqual({ key: 'age.years', n: 34 });
+  });
+});
+
+describe('overall verdict', () => {
+  const ids = ['vision', 'near', 'hearing', 'color', 'breath', 'pulse'] as const;
+  const res = (testId: TestId, status: Status, metrics: TestResult['metrics'] = {}, summary?: string) => ({ testId, status, metrics, summary });
+  const all = (over: Partial<Record<TestId, ReturnType<typeof res>>> = {}) => ids.map((id) => over[id] ?? res(id, 'pass'));
+  const keys = (v: ReturnType<typeof overallVerdict>) => v?.lines.map((l) => l.key);
+  const readers = res('near', 'monitor', { add: 2 }, 'result.presbyopia');
+
+  it('has nothing to say without results', () => {
+    expect(overallVerdict([], 6)).toBeNull();
+  });
+
+  it('says "all looks fine" only when every check is done', () => {
+    expect(overallVerdict(all(), 6)).toMatchObject({ status: 'pass', partial: false, title: 'overall.pass.title' });
+    for (let done = 1; done < 6; done++) {
+      const v = overallVerdict(all().slice(0, done), 6);
+      expect(v).toEqual({
+        status: 'pass',
+        partial: true,
+        title: 'overall.partial.title',
+        lines: [{ key: 'overall.partial.next', params: { done, left: 6 - done } }],
+      });
+    }
+  });
+
+  it('names the reading glasses next to "nothing serious was found"', () => {
+    expect(overallVerdict(all({ near: readers }), 6)?.lines).toEqual([
+      { key: 'near:res.addLead', params: { p: '+2.00' } },
+      { key: 'overall.monitor.next' },
+    ]);
+    expect(keys(overallVerdict([readers], 6))).toEqual(['near:res.addLead', 'overall.monitor.next', 'overall.partial.next']);
+  });
+
+  it('keeps the visit to a health worker first', () => {
+    expect(keys(overallVerdict(all({ near: readers, hearing: res('hearing', 'refer') }), 6))).toEqual(['overall.refer.next', 'near:res.addLead']);
+    expect(keys(overallVerdict([readers, res('pulse', 'urgent')], 6))).toEqual(['overall.urgent.next']);
+  });
+
+  it('promises no glasses the near check did not suggest', () => {
+    const lines = (r: ReturnType<typeof res>) => keys(overallVerdict(all({ near: r }), 6));
+    expect(lines(res('near', 'pass', { add: 1 }, 'result.passAdd'))).toEqual(['overall.pass.next']);
+    expect(lines(res('near', 'monitor', { add: 0 }))).toEqual(['overall.monitor.next']);
+    expect(lines(res('near', 'monitor', {}))).toEqual(['overall.monitor.next']);
+    expect(lines(res('near', 'monitor', { add: 1 }, 'result.notCalibrated'))).toEqual(['overall.monitor.next']);
+    expect(lines(res('near', 'refer', { add: 2.5 }, 'result.readersNo'))).toEqual(['overall.refer.next']);
+  });
+
+  it('an unfinished check is not called fine', () => {
+    expect(overallVerdict([res('pulse', 'inconclusive')], 6)).toMatchObject({ partial: false, title: 'overall.inconclusive.title' });
   });
 });

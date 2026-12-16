@@ -1,4 +1,5 @@
 import type { Screening, Status, TestId, TestResult } from '../core/types';
+import { formatAdd } from '../modules/vision/logic/readingAdd';
 
 /**
  * Overall triage across several screening results.
@@ -26,6 +27,52 @@ export function orderedResults(s: Pick<Screening, 'results'>, order: readonly Te
 
 export function screeningWorst(s: Pick<Screening, 'results'>): Status | null {
   return worstStatus(Object.values(s.results).flatMap((r) => (r ? [r.status] : [])));
+}
+
+/** One text of the verdict: an i18n key (namespace `common` unless it names another) with its params. */
+export interface VerdictText {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
+export interface Verdict {
+  status: Status;
+  /** Nothing was found, but some checks are still open: never "all looks fine". */
+  partial: boolean;
+  title: string;
+  /** What to do, most important first. */
+  lines: VerdictText[];
+}
+
+type VerdictResult = Pick<TestResult, 'testId' | 'status' | 'metrics'> & { summary?: string };
+
+/** Ready-made reading glasses the near check suggests as the fix, in dioptres (0 = none). */
+function suggestedReaders(results: readonly VerdictResult[]): number {
+  const near = results.find((r) => r.testId === 'near');
+  // "monitor" is the near check's "glasses will likely help"; worse results send the person to an eye worker instead
+  if (near?.status !== 'monitor' || near.summary === 'result.notCalibrated') return 0;
+  const add = Number(near.metrics.add);
+  return Number.isFinite(add) ? Math.max(0, add) : 0;
+}
+
+/**
+ * What the results say together, for the results screen, the referral card and its viewer. `total` = checks the app
+ * offers: with some of them open, good results are reported as "so far", without "check again in a year".
+ */
+export function overallVerdict(results: readonly VerdictResult[], total: number): Verdict | null {
+  const status = worstStatus(results.map((r) => r.status));
+  if (!status) return null;
+  const left = Math.max(0, total - results.length);
+  const open: VerdictText[] = left > 0 ? [{ key: 'overall.partial.next', params: { done: results.length, left } }] : [];
+  if (status === 'pass' && left > 0) return { status, partial: true, title: 'overall.partial.title', lines: open };
+
+  const next: VerdictText = { key: `overall.${status}.next` };
+  const add = suggestedReaders(results);
+  const readers: VerdictText[] = add > 0 ? [{ key: 'near:res.addLead', params: { p: formatAdd(add) } }] : [];
+  let lines = [next];
+  if (status === 'monitor') lines = [...readers, next, ...open];
+  else if (status === 'refer') lines = [next, ...readers];
+  return { status, partial: false, title: `overall.${status}.title`, lines };
 }
 
 /** A person should be referred when any result is "refer" or "urgent". */

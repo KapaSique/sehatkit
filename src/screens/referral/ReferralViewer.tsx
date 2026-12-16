@@ -10,12 +10,12 @@ import { navigate } from '../../core/router';
 import { useSettings } from '../../core/settings';
 import { newPerson, saveResult, startScreening } from '../../core/store';
 import { useT } from '../../i18n';
-import { getModule } from '../../modules/registry';
+import { getModule, MODULES } from '../../modules/registry';
 import { Callout, Screen } from '../../ui';
 import { STROKE } from '../../ui/icons';
 import { OverallBanner, PersonLine } from '../Results';
 import { formatDate, personParts, useLang } from '../format';
-import { worstStatus } from '../triage';
+import { overallVerdict } from '../triage';
 import { decodeReferral } from './codec';
 import { ReferralRows } from './ReferralRows';
 import '../results.css';
@@ -52,7 +52,7 @@ export function ReferralViewer({ payload }: { payload?: string }) {
     );
   }
 
-  const worst = worstStatus(data.results.map((r) => r.status));
+  const verdict = overallVerdict(data.results, MODULES.length);
   const parts = personParts(data, t);
   const attention = data.results
     .filter((r) => r.status !== 'pass')
@@ -93,7 +93,7 @@ export function ReferralViewer({ payload }: { payload?: string }) {
         }
       />
 
-      {worst ? <OverallBanner status={worst} attention={attention} /> : <Callout>{t('viewer.empty')}</Callout>}
+      {verdict ? <OverallBanner verdict={verdict} done={data.results.length} attention={attention} /> : <Callout>{t('viewer.empty')}</Callout>}
 
       {data.results.length > 0 && (
         <VStack as="section" gap={3} {...({ 'aria-labelledby': 'viewer-res' } as object)}>

@@ -112,6 +112,8 @@ const sw: Dict = {
   'overall.inconclusive.next': 'Jaribu tena mahali pa utulivu penye mwanga mzuri. Kama bado haifanyi kazi, muone mhudumu wa afya.',
   'overall.pass.title': 'Yote yako sawa',
   'overall.pass.next': 'Hakuna tatizo lililopatikana katika vipimo hivi. Pima tena baada ya mwaka, au mapema zaidi ukiona mabadiliko.',
+  'overall.partial.title': 'Hakuna tatizo lililopatikana hadi sasa',
+  'overall.partial.next': 'Vipimo vilivyofanywa: {done}. Bado havijafanywa: {left}. Vilivyobaki bado vinaweza kuonyesha tatizo.',
   'card.title': 'Kadi ya rufaa',
   'card.heading': 'Rufaa ya kipimo cha afya',
   'card.person': 'Jina',

@@ -112,6 +112,8 @@ const es: Dict = {
   'overall.inconclusive.next': 'Intenta otra vez en un lugar tranquilo y con buena luz. Si aún no funciona, ve a un promotor de salud.',
   'overall.pass.title': 'Todo se ve bien',
   'overall.pass.next': 'No se encontraron problemas en estos chequeos. Repite el chequeo en un año, o antes si notas un cambio.',
+  'overall.partial.title': 'Por ahora no se encontraron problemas',
+  'overall.partial.next': 'Chequeos hechos: {done}. Aún sin hacer: {left}. Los que faltan todavía pueden mostrar un problema.',
   'card.title': 'Tarjeta de referencia',
   'card.heading': 'Referencia del chequeo de salud',
   'card.person': 'Nombre',

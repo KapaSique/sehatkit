@@ -22,7 +22,7 @@ import { STATUS_ICON, STROKE } from '../ui/icons';
 import { startNextPerson } from './actions';
 import { formatDate, joinParts, metricRows, personParts } from './format';
 import { CheckGlyph, Figures } from './referral/ReferralRows';
-import { worstStatus } from './triage';
+import { overallVerdict, type Verdict } from './triage';
 import './results.css';
 
 const glyph = { size: 18, strokeWidth: STROKE, 'aria-hidden': true } as const;
@@ -40,7 +40,7 @@ export function Results() {
     return r ? [{ mod: m, r }] : [];
   });
   const todo = MODULES.filter((m) => !current?.results[m.id]);
-  const worst = worstStatus(done.map((d) => d.r.status));
+  const verdict = overallVerdict(done.map((d) => d.r), MODULES.length);
   const attention = done.filter((d) => d.r.status !== 'pass');
 
   // Announce the result that was just saved (after mount, so screen readers pick up the change).
@@ -60,7 +60,7 @@ export function Results() {
 
   // The verdict is read aloud (when voice guidance is on), and can be repeated.
   const say = useSpeak();
-  const verdictText = worst ? `${t(`overall.${worst}.title`)}. ${t(`overall.${worst}.next`)}` : '';
+  const verdictText = verdict ? [`${t(verdict.title)}.`, ...verdict.lines.map((l) => t(l.key, l.params))].join(' ') : '';
   useSpeakOnChange(verdictText);
 
   return (
@@ -102,9 +102,10 @@ export function Results() {
 
       {parts.length > 0 && <PersonLine name={person?.name} parts={parts} />}
 
-      {worst ? (
+      {verdict ? (
         <OverallBanner
-          status={worst}
+          verdict={verdict}
+          done={done.length}
           attention={attention.map((a) => ({ id: a.mod.id, title: t(`${a.mod.ns}:${a.mod.title}`), status: a.r.status }))}
           onSpeak={settings.voice ? () => say(verdictText) : undefined}
         />
@@ -187,37 +188,45 @@ export function PersonLine({ name, parts, meta }: { name?: string; parts: string
 
 /** Overall verdict: the heading is the action, in the status colour, with the status icon and word. */
 export function OverallBanner({
-  status,
+  verdict,
+  done,
   attention,
   headingLevel = 2,
   onSpeak,
 }: {
-  status: Status;
+  verdict: Verdict;
+  /** Number of checks with a result. */
+  done: number;
   attention: { id: TestId; title: string; status: Status }[];
   headingLevel?: 2 | 3;
   /** Shows a read-aloud button (plain, no orb: the orb never appears on results). */
   onSpeak?: () => void;
 }) {
   const t = useT();
-  const Glyph = STATUS_ICON[status];
+  const { status, partial } = verdict;
+  const Glyph = partial ? ListChecks : STATUS_ICON[status];
   return (
     <section className={`sk-verdict sk-tone--${status}`} aria-labelledby="verdict-title">
       <VStack gap={2} className="sk-verdict__band">
         <HStack gap={2} vAlign="center">
           <Glyph size={20} strokeWidth={2.25} aria-hidden="true" />
           <Text type="label" weight="semibold">
-            {t(`status.${status}`)}
+            {partial ? t('home.progress', { done, total: MODULES.length }) : t(`status.${status}`)}
           </Text>
         </HStack>
         <Heading level={headingLevel} type="display-3" textWrap="balance" className="sk-verdict__title" {...({ id: 'verdict-title' } as object)}>
-          {t(`overall.${status}.title`)}
+          {t(verdict.title)}
         </Heading>
       </VStack>
       <VStack gap={4} className="sk-verdict__body">
         <HStack gap={3} vAlign="start">
-          <Text type="large" weight="normal" textWrap="pretty" display="block" className="sk-grow">
-            {t(`overall.${status}.next`)}
-          </Text>
+          <VStack gap={2} className="sk-grow">
+            {verdict.lines.map((l) => (
+              <Text key={l.key} type="large" weight="normal" textWrap="pretty" display="block">
+                {t(l.key, l.params)}
+              </Text>
+            ))}
+          </VStack>
           {onSpeak && (
             <IconButton label={t('listen')} tooltip={t('listen')} variant="secondary" size="lg" icon={<Volume2 size={20} strokeWidth={STROKE} aria-hidden="true" />} onClick={onSpeak} />
           )}

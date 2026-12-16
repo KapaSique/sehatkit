@@ -118,6 +118,8 @@ const en: Dict = {
   'overall.inconclusive.next': 'Try again in a quiet place with good light. If it still does not work, see a health worker.',
   'overall.pass.title': 'All looks fine',
   'overall.pass.next': 'No problems were found in these checks. Check again in a year, or sooner if you notice a change.',
+  'overall.partial.title': 'No problems found so far',
+  'overall.partial.next': 'Checks done: {done}. Not done yet: {left}. The others may still find a problem.',
   'card.title': 'Referral card',
   'card.heading': 'Health check referral',
   'card.person': 'Name',

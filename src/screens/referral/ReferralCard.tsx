@@ -4,19 +4,19 @@ import { HStack } from '@astryxdesign/core/HStack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { VStack } from '@astryxdesign/core/VStack';
-import { Camera, Home as HomeIcon, Lock, Printer, QrCode, Share2 } from 'lucide-react';
+import { Camera, Home as HomeIcon, ListChecks, Lock, Printer, QrCode, Share2 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../core/router';
 import { useCurrent } from '../../core/store';
 import { useT } from '../../i18n';
-import { getModule } from '../../modules/registry';
+import { getModule, MODULES } from '../../modules/registry';
 import { Screen } from '../../ui';
 import { STATUS_ICON, STROKE } from '../../ui/icons';
 import { LogoMark } from '../LogoMark';
 import { formatDate, personParts, STATUS_GLYPH, useLang } from '../format';
 import { toast } from '../toast';
-import { worstStatus } from '../triage';
+import { overallVerdict } from '../triage';
 import { encodeReferral, referralUrl, screeningToReferral } from './codec';
 import { ReferralRows } from './ReferralRows';
 import '../results.css';
@@ -70,16 +70,16 @@ export function ReferralCard() {
     );
   }
 
-  const worst = worstStatus(data.results.map((r) => r.status))!;
+  const verdict = overallVerdict(data.results, MODULES.length)!;
   const who = data.name || t('card.someone');
-  const Verdict = STATUS_ICON[worst];
+  const VerdictIcon = verdict.partial ? ListChecks : STATUS_ICON[verdict.status];
 
   const share = async () => {
     const lines = data.results.map((r) => {
       const m = getModule(r.testId);
       return `${m?.icon ?? '•'} ${m ? t(`${m.ns}:${m.title}`) : r.testId}: ${STATUS_GLYPH[r.status]} ${t(`status.${r.status}`)}`;
     });
-    const text = `${t('card.shareTitle', { name: who })}\n${t(`overall.${worst}.title`)}\n\n${lines.join('\n')}\n\n${t('disclaimer')}`;
+    const text = `${t('card.shareTitle', { name: who })}\n${t(verdict.title)}\n\n${lines.join('\n')}\n\n${t('disclaimer')}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: t('card.heading'), text, url });
@@ -115,16 +115,18 @@ export function ReferralCard() {
       }
     >
       <article className="sk-ticket sk-printable" aria-labelledby="rcard-title">
-        <VStack gap={1} className={`sk-ticket__strip sk-tone--${worst}`}>
+        <VStack gap={1} className={`sk-ticket__strip sk-tone--${verdict.status}`}>
           <HStack gap={2} vAlign="start">
-            <Verdict size={22} strokeWidth={2.25} aria-hidden="true" className="sk-ticket__stripicon" />
+            <VerdictIcon size={22} strokeWidth={2.25} aria-hidden="true" className="sk-ticket__stripicon" />
             <Text type="large" weight="semibold" textWrap="balance">
-              {t(`overall.${worst}.title`)}
+              {t(verdict.title)}
             </Text>
           </HStack>
-          <Text type="supporting" textWrap="pretty" display="block">
-            {t(`overall.${worst}.next`)}
-          </Text>
+          {verdict.lines.map((l) => (
+            <Text key={l.key} type="supporting" textWrap="pretty" display="block">
+              {t(l.key, l.params)}
+            </Text>
+          ))}
         </VStack>
 
         <VStack as="header" gap={2}>
