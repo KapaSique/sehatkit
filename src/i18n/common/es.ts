@@ -213,7 +213,7 @@ const es: Dict = {
   'about.sci.breath': 'Cuenta las respiraciones de un niño durante un minuto completo. La respiración rápida puede ser señal de neumonía. Límites de la OMS en AIEPI (IMCI): 60 o más en menores de 2 meses, 50 o más de 2 a 11 meses, 40 o más de 1 a 5 años.',
   'about.sci.pulse': 'Con la yema del dedo sobre la cámara y el flash, el celular ve pequeños cambios de color con cada latido (fotopletismografía) y los cuenta.',
   'about.sci.generic': 'Prueba sencilla de revisión, comparada con guías de salud publicadas.',
-  'about.sci.triage': 'Cuando un resultado no está claro, SehatKit dice “ve a un promotor de salud”. Nunca supone que estás bien.',
+  'about.sci.triage': 'Cuando un chequeo no da un resultado claro, SehatKit dice “No se completó” y te pide intentarlo otra vez. Nunca supone que estás bien.',
   'about.privacy.title': 'Privacidad',
   'about.privacy.1': 'Sin servidor, sin cuenta, sin rastreo.',
   'about.privacy.2': 'Todo se guarda solo en este celular. Puedes borrarlo cuando quieras en Ajustes.',

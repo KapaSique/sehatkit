@@ -4,7 +4,7 @@ const es: Dict = {
   'title': 'Vista de cerca y lentes para leer',
   'blurb': '¿Le cuesta leer letra pequeña? Sepa si unos lentes de lectura baratos pueden ayudar.',
   'intro.lead': 'Esta prueba revisa qué tan bien ve de cerca y qué lentes para leer le pueden ayudar.',
-  'intro.impact': 'Unos 826 millones de personas en el mundo no ven bien de cerca porque no tienen lentes para leer (OMS, 2019). Unos lentes ya hechos y baratos pueden resolverlo.',
+  'intro.impact': 'Unos 826 millones de personas ven mal de cerca por una presbicia (vista cansada) que no se ha corregido (OMS). Los lentes para leer pueden corregirla.',
   'intro.self': 'Puede hacerla sin ayuda. Dura unos 2 minutos.',
   'age.title': 'Su edad',
   'age.lead': 'Los ojos cambian con la edad. Su edad nos ayuda a elegir los lentes correctos.',

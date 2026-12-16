@@ -219,7 +219,7 @@ const en: Dict = {
   'about.sci.breath': 'Count a child’s breaths for one full minute. Fast breathing can be a sign of pneumonia. WHO IMCI limits: 60 or more under 2 months, 50 or more from 2 to 11 months, 40 or more from 1 to 5 years.',
   'about.sci.pulse': 'With a fingertip on the camera and flash, the phone sees tiny colour changes with each heartbeat (photoplethysmography) and counts them.',
   'about.sci.generic': 'Simple screening test, checked against published health guidelines.',
-  'about.sci.triage': 'When a result is unclear, SehatKit says “see a health worker”. It never guesses that you are fine.',
+  'about.sci.triage': 'When a check does not give a clear result, SehatKit says “Not completed” and asks you to try again. It never guesses that you are fine.',
   'about.privacy.title': 'Privacy',
   'about.privacy.1': 'No server, no account, no tracking.',
   'about.privacy.2': 'Everything is saved only on this phone. You can delete it at any time in Settings.',

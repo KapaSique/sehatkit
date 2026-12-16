@@ -4,7 +4,7 @@ const sw: Dict = {
   'title': 'Kuona karibu na miwani ya kusoma',
   'blurb': 'Ni vigumu kusoma maandishi madogo? Jua kama miwani ya kusoma ya bei nafuu inaweza kusaidia.',
   'intro.lead': 'Kipimo hiki kinaangalia jinsi unavyoona karibu, na miwani gani ya kusoma inaweza kukusaidia.',
-  'intro.impact': 'Watu wapatao milioni 826 duniani hawaoni vizuri karibu kwa sababu hawana miwani ya kusoma (WHO, 2019). Miwani iliyo tayari ya bei nafuu inaweza kutatua hili.',
+  'intro.impact': 'Watu wapatao milioni 826 hawaoni vizuri karibu kwa sababu ya presbiopia (macho kudhoofika kwa umri) ambayo haijarekebishwa (WHO). Miwani ya kusoma inaweza kuirekebisha.',
   'intro.self': 'Unaweza kufanya peke yako. Inachukua dakika 2 hivi.',
   'age.title': 'Umri wako',
   'age.lead': 'Macho hubadilika kadiri umri unavyoongezeka. Umri wako unatusaidia kuchagua miwani sahihi.',

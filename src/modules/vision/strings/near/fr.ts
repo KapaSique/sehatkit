@@ -4,7 +4,7 @@ const fr: Dict = {
   'title': 'Vision de près et lunettes de lecture',
   'blurb': 'Lire les petits caractères est difficile ? Voyez si des lunettes de lecture bon marché peuvent aider.',
   'intro.lead': 'Ce test vérifie si vous voyez bien de près, et quelles lunettes de lecture peuvent vous aider.',
-  'intro.impact': 'Environ 826 millions de personnes dans le monde voient mal de près faute de lunettes de lecture (OMS, 2019). Des lunettes toutes faites et bon marché peuvent régler cela.',
+  'intro.impact': 'Environ 826 millions de personnes voient mal de près à cause d\'une presbytie non corrigée (OMS). Des lunettes de lecture peuvent la corriger.',
   'intro.self': 'Vous pouvez le faire seul. Cela dure environ 2 minutes.',
   'age.title': 'Votre âge',
   'age.lead': 'Les yeux changent avec l\'âge. Votre âge nous aide à choisir les bonnes lunettes.',

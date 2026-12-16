@@ -213,7 +213,7 @@ const sw: Dict = {
   'about.sci.breath': 'Hesabu pumzi za mtoto kwa dakika nzima moja. Kupumua haraka kunaweza kuwa dalili ya nimonia. Viwango vya IMCI vya Shirika la Afya Duniani (WHO): 60 au zaidi chini ya miezi 2, 50 au zaidi kuanzia miezi 2 hadi 11, 40 au zaidi kuanzia mwaka 1 hadi miaka 5.',
   'about.sci.pulse': 'Kidole kikiwa kwenye kamera na mwanga wa tochi, simu huona mabadiliko madogo ya rangi kwa kila mpigo wa moyo (photoplethysmography) na kuyahesabu.',
   'about.sci.generic': 'Kipimo rahisi cha uchunguzi wa awali, kilichopimwa dhidi ya miongozo ya afya iliyochapishwa.',
-  'about.sci.triage': 'Matokeo yasipokuwa wazi, SehatKit husema “muone mhudumu wa afya”. Haikisii kamwe kwamba uko sawa.',
+  'about.sci.triage': 'Kipimo kisipotoa matokeo yaliyo wazi, SehatKit husema “Haikukamilika” na kukuomba ujaribu tena. Haikisii kamwe kwamba uko sawa.',
   'about.privacy.title': 'Faragha',
   'about.privacy.1': 'Hakuna seva, hakuna akaunti, hakuna ufuatiliaji.',
   'about.privacy.2': 'Kila kitu kinahifadhiwa kwenye simu hii tu. Unaweza kukifuta wakati wowote kwenye Mipangilio.',

@@ -5,6 +5,7 @@ export const motionSupported = (): boolean => typeof window !== 'undefined' && '
 /**
  * iOS 13+ needs an explicit permission prompt, which must be triggered by a user gesture (call from a click).
  * Other platforms grant motion access without a prompt.
+ * False does not prove a refusal: Chromium also answers "denied" on a computer without a sensor, with no prompt shown.
  */
 export async function requestMotionPermission(): Promise<boolean> {
   const DME = (typeof window !== 'undefined' ? window.DeviceMotionEvent : undefined) as unknown as

@@ -213,7 +213,7 @@ const fr: Dict = {
   'about.sci.breath': 'Comptez les respirations d’un enfant pendant une minute entière. Une respiration rapide peut être un signe de pneumonie. Limites de la PCIME (IMCI) de l’OMS : 60 ou plus avant 2 mois, 50 ou plus de 2 à 11 mois, 40 ou plus de 1 à 5 ans.',
   'about.sci.pulse': 'Avec le bout du doigt sur la caméra et le flash, le téléphone voit de petits changements de couleur à chaque battement du cœur (photopléthysmographie) et les compte.',
   'about.sci.generic': 'Test de dépistage simple, comparé aux recommandations de santé publiées.',
-  'about.sci.triage': 'Quand un résultat n’est pas clair, SehatKit dit « voir un agent de santé ». Il ne devine jamais que tout va bien.',
+  'about.sci.triage': 'Quand un test ne donne pas de résultat clair, SehatKit dit « Test non terminé » et vous propose de réessayer. Il ne devine jamais que tout va bien.',
   'about.privacy.title': 'Vie privée',
   'about.privacy.1': 'Pas de serveur, pas de compte, pas de suivi.',
   'about.privacy.2': 'Tout est gardé seulement sur ce téléphone. Vous pouvez tout effacer à tout moment dans les Réglages.',

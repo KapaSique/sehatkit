@@ -2,13 +2,14 @@ import type { Dict } from '../../../../core/types';
 
 /**
  * Strings for namespace 'near' (near vision + reading glasses). English is the source.
- * Impact figure: WHO, World report on vision (2019) — 826 million people with unaddressed near-vision impairment.
+ * Impact figure: WHO, World report on vision (2019) — 826 million people with near vision loss from uncorrected
+ * presbyopia.
  */
 const en: Dict = {
   'title': 'Near vision & reading glasses',
   'blurb': 'Hard to read small print? Find out if cheap reading glasses can help.',
   'intro.lead': 'This test checks how well you see up close, and which reading glasses may help you.',
-  'intro.impact': 'About 826 million people in the world cannot see well up close because they have no reading glasses (WHO, 2019). Cheap ready-made glasses can fix this.',
+  'intro.impact': 'About 826 million people have near vision loss from presbyopia that has not been corrected (WHO). Reading glasses can correct it.',
   'intro.self': 'You can do this alone. It takes about 2 minutes.',
   'age.title': 'Your age',
   'age.lead': 'Eyes change with age. Your age helps us choose the right glasses.',
