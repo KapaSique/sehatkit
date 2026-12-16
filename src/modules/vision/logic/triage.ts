@@ -73,6 +73,9 @@ export function pinholeImproves(base: EyeAcuity, pinhole: EyeAcuity): boolean {
   return r1(effectiveLogMAR(base) - effectiveLogMAR(pinhole)) >= 0.2 - EPS;
 }
 
+/** An eye the triage below calls "a little below normal": 6/9 or worse. */
+export const belowNormal = (logMAR: number): boolean => logMAR >= LOGMAR_6_9 - 0.01;
+
 export function triageDistance(i: DistanceInput): Triage {
   if (screenLimited(i.right, LOGMAR_6_12) || screenLimited(i.left, LOGMAR_6_12)) {
     return { status: 'inconclusive', summary: 'result.screen', advice: ['advice.screen'] };
@@ -95,11 +98,11 @@ export function triageDistance(i: DistanceInput): Triage {
     b.raise('refer', 'result.diff');
     b.add('advice.diff');
   }
-  if (i.age !== undefined && i.age < 6 && worse >= LOGMAR_6_9 - 0.01) {
+  if (i.age !== undefined && i.age < 6 && belowNormal(worse)) {
     b.raise('refer', 'result.child');
     b.add('advice.child');
   }
-  if (worse >= LOGMAR_6_9 - 0.01) {
+  if (belowNormal(worse)) {
     b.raise('monitor', 'result.monitor');
     if (b.t.status === 'monitor') b.add('advice.monitor');
   }

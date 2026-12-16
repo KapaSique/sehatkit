@@ -70,6 +70,7 @@ const en: Dict = {
   'scale.better': 'Better',
   'scale.worse': 'Worse',
   'cat.none': 'Normal range',
+  'cat.slight': 'A little below normal',
   'cat.mild': 'Mild vision loss',
   'cat.moderate': 'Moderate vision loss',
   'cat.severe': 'Severe vision loss',

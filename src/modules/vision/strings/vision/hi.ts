@@ -65,6 +65,7 @@ const hi: Dict = {
   'scale.better': 'बेहतर',
   'scale.worse': 'कमज़ोर',
   'cat.none': 'सामान्य',
+  'cat.slight': 'सामान्य से थोड़ी कम',
   'cat.mild': 'हल्की कमज़ोरी',
   'cat.moderate': 'मध्यम कमज़ोरी',
   'cat.severe': 'गंभीर कमज़ोरी',

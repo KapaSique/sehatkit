@@ -65,6 +65,7 @@ const ur: Dict = {
   'scale.better': 'بہتر',
   'scale.worse': 'کمزور',
   'cat.none': 'نارمل حد',
+  'cat.slight': 'نارمل سے تھوڑی کم',
   'cat.mild': 'ہلکی کمزوری',
   'cat.moderate': 'درمیانی کمزوری',
   'cat.severe': 'شدید کمزوری',

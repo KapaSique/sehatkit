@@ -65,6 +65,7 @@ const ar: Dict = {
   'scale.better': 'أفضل',
   'scale.worse': 'أضعف',
   'cat.none': 'ضمن الطبيعي',
+  'cat.slight': 'أقل قليلًا من الطبيعي',
   'cat.mild': 'ضعف بصر خفيف',
   'cat.moderate': 'ضعف بصر متوسط',
   'cat.severe': 'ضعف بصر شديد',

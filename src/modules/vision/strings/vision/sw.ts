@@ -65,6 +65,7 @@ const sw: Dict = {
   'scale.better': 'Bora',
   'scale.worse': 'Dhaifu',
   'cat.none': 'Kawaida',
+  'cat.slight': 'Chini kidogo ya kawaida',
   'cat.mild': 'Upungufu mdogo wa kuona',
   'cat.moderate': 'Upungufu wa wastani wa kuona',
   'cat.severe': 'Upungufu mkubwa wa kuona',

@@ -16,6 +16,8 @@ export interface ScaleRow {
   text: string;
   /** Category in words — the information is never carried by colour alone. */
   category: string;
+  /** Glyph and colour of the category when they differ from the band the value falls in. */
+  tone?: Tone;
 }
 
 type Tone = 'pass' | 'monitor' | 'refer' | 'urgent';
@@ -79,7 +81,7 @@ export function AcuityScale({ rows, kind }: { rows: ScaleRow[]; kind: 'distance'
       <ul className={`vision-figs ${rows.length === 1 ? 'vision-figs--one' : ''}`}>
         {rows.map((r) => {
           const { big, sub } = figureOf(kind, r);
-          const tone = toneOf(bands, effectiveLogMAR(r.value));
+          const tone = r.tone ?? toneOf(bands, effectiveLogMAR(r.value));
           const Glyph = STATUS_ICON[tone];
           return (
             <li key={r.label} className="vision-fig">

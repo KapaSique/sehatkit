@@ -65,6 +65,7 @@ const es: Dict = {
   'scale.better': 'Mejor',
   'scale.worse': 'Peor',
   'cat.none': 'Normal',
+  'cat.slight': 'Un poco por debajo de lo normal',
   'cat.mild': 'Pérdida leve de visión',
   'cat.moderate': 'Pérdida moderada de visión',
   'cat.severe': 'Pérdida grave de visión',

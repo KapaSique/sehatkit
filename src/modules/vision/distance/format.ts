@@ -2,6 +2,7 @@ import type { MetricFormatter } from '../../../core/types';
 import type { TFn } from '../../../i18n';
 import { snellen, whoCategory } from '../logic/acuity';
 import { decodeAcuity, effectiveLogMAR, type EyeAcuity } from '../logic/staircase';
+import { belowNormal } from '../logic/triage';
 import type { ScaleRow } from '../components/AcuityScale';
 
 /** Short Snellen text for summaries: "6/12", "<6/60" (could not see the largest). */
@@ -33,12 +34,19 @@ export function distanceRows(
   const r = decodeAcuity(m.r);
   const l = decodeAcuity(m.l);
   if (!r || !l) return null;
-  const row = (label: string, e: EyeAcuity): ScaleRow => ({
-    label,
-    value: e,
-    text: acuityLong(e, t),
-    category: t(`vision:cat.${whoCategory(effectiveLogMAR(e))}`),
-  });
+  const row = (label: string, e: EyeAcuity): ScaleRow => {
+    const logMAR = effectiveLogMAR(e);
+    const who = whoCategory(logMAR);
+    // 6/9 to 6/12 is no vision loss for the WHO, but the verdict calls it "a little below normal": so does the eye
+    const slight = who === 'none' && belowNormal(logMAR);
+    return {
+      label,
+      value: e,
+      text: acuityLong(e, t),
+      category: t(`vision:cat.${slight ? 'slight' : who}`),
+      tone: slight ? 'monitor' : undefined,
+    };
+  };
   const rows = [row(t('vision:eye.right'), r), row(t('vision:eye.left'), l)];
   const pr = decodeAcuity(m.pr);
   const pl = decodeAcuity(m.pl);
