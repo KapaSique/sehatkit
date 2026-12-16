@@ -93,6 +93,19 @@ export function metricRows(
   return rows;
 }
 
+/**
+ * Display parts of a formatted value: "45 per minute" → 45 + "per minute"; "6/7.5 · logMAR 0.1" → 6/7.5 and a second
+ * line "logMAR 0.1". Only a leading number is set large; words ("normal", "no") stay at reading size.
+ * So a string must never open with a number that is not the result itself ("6 में से 0" would show a large 6).
+ */
+export function splitValue(value: string): { num?: string; unit?: string; sub?: string } {
+  const m = /^([+\-−]?\p{Nd}[\p{Nd}.,/:]*)(?:\s+(.+))?$/u.exec(value);
+  if (!m) return {};
+  const rest = m[2]?.trim();
+  if (rest?.startsWith('·')) return { num: m[1], sub: rest.slice(1).trim() };
+  return { num: m[1], unit: rest };
+}
+
 /** "Amina · 34 years · Female · Camp 4" — only the parts that are known. */
 export function personParts(p: Pick<Person, 'name' | 'age' | 'sex' | 'place'>, t: (k: string, params?: Record<string, string | number>) => string): string[] {
   const parts: string[] = [];

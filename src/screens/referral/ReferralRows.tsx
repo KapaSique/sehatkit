@@ -4,7 +4,7 @@ import { translate, useT } from '../../i18n';
 import { getModule } from '../../modules/registry';
 import { StatusBadge } from '../../ui';
 import { ModuleIcon } from '../../ui/ModuleIcon';
-import { metricRows, useLang, type MetricRow } from '../format';
+import { metricRows, splitValue, useLang, type MetricRow } from '../format';
 import type { ReferralResult } from './codec';
 import '../results.css';
 
@@ -15,18 +15,6 @@ export function CheckGlyph({ id, size = 20 }: { id: TestId; size?: number }) {
       <ModuleIcon id={id} size={size} />
     </span>
   );
-}
-
-/**
- * Display parts of a formatted value: "45 per minute" → 45 + "per minute"; "6/7.5 · logMAR 0.1" → 6/7.5 and a second
- * line "logMAR 0.1". Only a leading number is set large; words ("normal", "no") stay at reading size.
- */
-function splitValue(value: string): { num?: string; unit?: string; sub?: string } {
-  const m = /^([+\-−]?\p{Nd}[\p{Nd}.,/:]*)(?:\s+(.+))?$/u.exec(value);
-  if (!m) return {};
-  const rest = m[2]?.trim();
-  if (rest?.startsWith('·')) return { num: m[1], sub: rest.slice(1).trim() };
-  return { num: m[1], unit: rest };
 }
 
 /** Key numbers of one result: small label, then the value large with its unit muted. */

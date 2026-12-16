@@ -174,7 +174,7 @@ const ur: Dict = {
   'metric.m.n': 'کوئی آواز نہیں سنی',
   'metric.r': 'دایاں کان',
   'metric.l': 'بایاں کان',
-  'metric.heard': '{total} میں سے {n} سنیں',
+  'metric.heard': 'سنیں: {total} میں سے {n}',
   'metric.db': '{v} dB',
 };
 

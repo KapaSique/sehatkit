@@ -174,7 +174,7 @@ const hi: Dict = {
   'metric.m.n': 'कोई आवाज़ नहीं सुनी',
   'metric.r': 'दायाँ कान',
   'metric.l': 'बायाँ कान',
-  'metric.heard': '{total} में से {n} सुनीं',
+  'metric.heard': 'सुनीं: {total} में से {n}',
   'metric.db': '{v} dB',
 };
 
